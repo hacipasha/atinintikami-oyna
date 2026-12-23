@@ -2,7 +2,16 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- Added to the home screen the game opens like an app, without the browser's bars. -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<link rel="icon" href="ikon-192.png">
+<meta name="theme-color" content="#2b1420">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Atın İntikamı">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Atın İntikamı</title>
 <meta name="claude:search" content="A first-person western quick-draw duel game in Turkish for phones. The home screen is a sunset frontier town where online players and computer gunslingers stand side by side; the player taps one to duel, designs a character, buys hats, coats and guns with gold won in duels, and sees a profile. The phone is lowered like a holstered gun, raised at the bell, aimed by turning and fired by tapping; touch and mouse also work. Also known as a gunslinger or cowboy showdown game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bevan&family=Bitter:wght@500;700&display=swap">
@@ -230,6 +239,12 @@ body:has(#menu:not([hidden])>:is(#card,#evs,#set,#eng,#inv,#tows):not([hidden]))
 #door .l svg,#door .r svg{display:block;width:109px;height:290px}#door .r svg{transform:scaleX(-1)}
 @keyframes dleft{0%{transform:rotateY(0)}12%{transform:rotateY(-7deg)}75%,to{transform:rotateY(82deg)}}@keyframes dright{0%{transform:rotateY(0)}12%{transform:rotateY(7deg)}75%,to{transform:rotateY(-82deg)}}
 @keyframes dwalk{to{transform:scale(calc(var(--s)*8))}}@keyframes ddark{from{opacity:.94}to{opacity:0}}@keyframes dfade{to{opacity:0}}@keyframes droom{from{transform:scale(.8)}}
+/* Full screen: the notch above and the home bar below stay clear of anything to read or press. */
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+#top{padding-top:calc(10px + var(--st))}#tabs{padding-bottom:calc(var(--sb)*.6)}#hud{padding-top:calc(14px + var(--st))}#toast{top:calc(74px + var(--st))}
+#cb{bottom:calc(64px + var(--sb)*.6)}#cb.hi:not(.up){bottom:calc(130px + var(--sb)*.6)}#cb.up{top:calc(20px + var(--st));bottom:auto}body:has(#menu:not([hidden])>#prof:not([hidden])) #cb:not(.up){top:calc(78px + var(--st));bottom:auto}
+#chat{padding-bottom:var(--sb)}#login{padding-top:var(--st)}#duo{padding:var(--st) 0 var(--sb)}#friend{padding-top:var(--st)}
+#set,#evs,#tows,#end .sheet,#friend .sheet,#login .sheet{padding-bottom:calc(24px + var(--sb))}
 </style>
 </head>
 <body>
@@ -3189,6 +3204,18 @@ else if(!P.n)login('name');
 function invited(){if(gate)return;const t=/^#iki-(\d{5})$/.exec(location.hash);if(t&&!duo&&!net&&st==='menu'){$('code').value=t[1];friend('İkiye iki maça davetlisin. Katıl’a dokun.');return}const c=/^#duel-(\d{4})$/.exec(location.hash);if(c&&!net&&st==='menu'){$('code').value=c[1];friend(c[1]+' kodlu odaya davetlisin. Katıl’a dokun.')}}
 invited();addEventListener('hashchange',invited);
 requestAnimationFrame(frame);
+// A game on the home screen is never closed, so it would stay old: back at the town it looks for a newer page.
+if(!onClaude){
+  let asked=0;
+  const fresh=async()=>{
+    if(document.hidden||Date.now()-asked<2e4||st!=='menu'||gate||net||duo||invite||fit||!$('chat').hidden)return;asked=Date.now();
+    try{
+      const at=(await fetch(location.pathname,{method:'HEAD',cache:'no-store'})).headers.get('last-modified'),mine=Date.parse(document.lastModified);
+      if(at&&Date.parse(at)-mine>2000&&sessionStorage.getItem('duel-new')!==at&&st==='menu'&&!net&&!duo){sessionStorage.setItem('duel-new',at);location.reload()}
+    }catch{}
+  };
+  setTimeout(fresh,1500);setInterval(fresh,6e4);document.addEventListener('visibilitychange',fresh);
+}
 }
 </script>
 </body>

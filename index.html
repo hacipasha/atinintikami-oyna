@@ -2753,10 +2753,12 @@ function coltAim(now,down){
   const side=(c,w,v)=>poly(c,...v.map(([z,y])=>Q(-w,y,z))),strip=(c,l,r,v)=>{for(let i=1;i<v.length;i++)poly(c,Q(l,v[i-1][1],v[i-1][0]),Q(r,v[i-1][1],v[i-1][0]),Q(r,v[i][1],v[i][0]),Q(l,v[i][1],v[i][0]))};
   const edge=(v,w=2)=>{g.strokeStyle=INK;g.lineWidth=w*s;g.lineJoin=g.lineCap='round';g.beginPath();v.forEach(q=>g.lineTo(...q));g.stroke()};
   const dig=(j,o={})=>digit(j.map(q=>Q(q[0],q[1],q[2])),j.map(q=>px(q[2])*q[3]),{lw:1.9*s,...o});
-  // barrel, ejector housing, front sight
+  // barrel, ejector housing
   const tip=Q(0,0,.9);flare(tip,58);
   rod(.0066,.004,-.0165,.715,.862);rod(.0112,0,0,.7,.9);
-  poly(INK,Q(-.003,.009,.868),Q(-.003,.027,.886),Q(.003,.027,.897),Q(.003,.009,.9));poly('#ffd873',Q(-.0016,.011,.874),Q(-.0016,.025,.888),Q(.0018,.025,.894),Q(.0018,.011,.896));
+  // a long soft gleam where the light meets the barrel
+  const gleam=(a,w,q)=>poly(mix(A,'#ffffff',q),...[[.716,a-w],[.716,a+w],[.898,a+w],[.898,a-w]].map(([z,t])=>Q(Math.cos(t)*.0112,Math.sin(t)*.0112,z)));
+  gleam(2.05,.13,.28);gleam(2.42,.05,.12);
   // trigger finger: out from the knuckle, forward along the far side, then in through the guard; it squeezes on the shot
   const pull=clamp(1-t/.16,0,1)*.004;
   // The hand is drawn flat, in points of a 520 wide screen, hung on one spot of the grip.

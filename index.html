@@ -130,16 +130,18 @@ label{display:grid;gap:5px;font-size:14px}
 .pick button{background:#4a2433;box-shadow:none;padding:8px 6px;font-size:15px}
 .pick button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
 /* leaderboard: three wanted posters nailed to a board, then the list */
-#rank{background:#3a1c28}#rank h1{margin:12px 0 0;font-size:30px;text-shadow:0 3px 0 #2b1420}
+#rank{background:#3a1c28}#rank h1{margin:20px 0 0;font-size:30px;text-shadow:0 3px 0 #2b1420}
 #rank .chips{margin:0;padding:30px 14px 0;width:min(100%,460px);flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 #rank .chips button{position:relative;padding:8px 4px;font-size:clamp(13px,4vw,15px);white-space:nowrap}#rank .chips button:nth-child(2){padding:8px 14px}
 #rank .chips svg{position:absolute;left:50%;top:-27px;width:52px;height:36px;margin-left:-26px;pointer-events:none}
 .wanted{width:min(100%,460px);display:grid;grid-template-columns:1fr 1.18fr 1fr;align-items:end;gap:10px;padding:18px 14px 16px;flex:none}
-.wanted div{position:relative;padding:12px 6px 9px;background:#f3d9a4;color:var(--ink);text-align:center;box-shadow:0 5px 0 #2b142088;clip-path:polygon(0 1%,34% 0,67% 1.4%,100% 0,99% 38%,100% 71%,98.6% 100%,62% 98.8%,31% 100%,1% 99%,0 64%,1.2% 30%)}
-.wanted div:nth-child(1){transform:rotate(-2.5deg)}.wanted div:nth-child(3){transform:rotate(2deg)}
-.wanted div::before{content:"";position:absolute;left:50%;top:4px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#6b3518}
-.wanted i{display:block;font:400 15px/1.3 Bevan,Georgia,serif}.wanted div:nth-child(2) i{font-size:20px}
-.wanted canvas{position:static;display:block;width:100%;height:92px;margin:4px 0 6px;background:#e0b873;touch-action:pan-y}.wanted div:nth-child(2) canvas{height:122px}
+.wanted>div{position:relative;padding:12px 6px 9px;background:#f3d9a4;color:var(--ink);text-align:center;box-shadow:0 5px 0 #2b142088;clip-path:polygon(0 1%,34% 0,67% 1.4%,100% 0,99% 38%,100% 71%,98.6% 100%,62% 98.8%,31% 100%,1% 99%,0 64%,1.2% 30%)}
+.wanted>div:nth-child(1){transform:rotate(-2.5deg)}.wanted>div:nth-child(3){transform:rotate(2deg)}
+.wanted>div::before{content:"";position:absolute;left:50%;top:4px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#6b3518}
+.wanted .ph{position:relative;padding:0;margin:4px 0 6px;background:none;box-shadow:none;clip-path:none;transform:none!important}.wanted .ph::before{display:none}.wanted .ph canvas{margin:0}
+.wt{position:absolute;left:-14%;top:74%;width:128%;transform:translateY(-50%) rotate(-19deg);overflow:visible;pointer-events:none}.wanted>div,#list li,#mine{cursor:pointer;pointer-events:auto}
+.wanted i{display:block;font:400 15px/1.3 Bevan,Georgia,serif}.wanted>div:nth-child(2) i{font-size:20px}
+.wanted canvas{position:static;display:block;width:100%;height:92px;margin:4px 0 6px;background:#e0b873;touch-action:pan-y}.wanted>div:nth-child(2) canvas{height:122px}
 .wanted b{display:block;font-size:15px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wanted span{display:block;font:400 17px/1.3 Bevan,Georgia,serif;color:#a3281c}.wanted .mine b{text-decoration:underline 2px;text-underline-offset:3px}
 #list{list-style:none;margin:0;padding:0 14px;width:min(100%,460px);flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;pointer-events:auto;font-size:16px}
@@ -203,7 +205,9 @@ body:has(#menu:not([hidden])>#prof:not([hidden])) #cb:not(.up){top:78px;bottom:a
 #red{position:fixed;inset:0;background:#d8412f;opacity:0;pointer-events:none}
 /* Saloon: one room, 900 by 560, as tall as the screen allows and scrolled sideways. People stand on it in percents. */
 #inngo small{display:block;margin-top:1px;font-size:11px;line-height:1.1;font-weight:400;color:#7ddc8a}
-#cav{position:absolute;left:auto;right:20px;top:18px;width:68px;height:68px;border-radius:50%;background:#ffc98a;box-shadow:0 0 0 3px var(--gold);pointer-events:none}#card h2,#ct{padding-right:84px}
+/* The one you tapped stands on the sheet, as you do over your own profile; the street clears for them. */
+#cbig{position:fixed;left:50%;width:240px;margin-left:-120px;z-index:4;pointer-events:none}body:has(#card:not([hidden])) :is(#town>*,#rank){visibility:hidden}#rank:not([hidden])~#card .stats{grid-template-columns:repeat(2,minmax(0,1fr))}#card.view #cg{display:none}#card.view .two{grid-template-columns:1fr}body:has(:is(#town,#rank):not([hidden])) #card{box-shadow:none}body:has(#card:not([hidden])) #inn>:is(h1,#innx){visibility:hidden}
+@media(max-height:640px){.wanted canvas{height:64px}.wanted>div:nth-child(2) canvas{height:86px}.wanted{padding:10px 14px 8px}#rank h1{margin-top:16px;font-size:24px}#card{gap:9px;padding:14px 18px 14px}#card h2{font-size:28px}#card button{min-height:44px;padding:8px 12px}}
 #inn{isolation:isolate;z-index:0;background:#24111b;pointer-events:auto;position:relative}#inr{flex:1;min-height:0;width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain}#inr::-webkit-scrollbar{display:none}
 #inw{position:relative;height:100%;aspect-ratio:900/560;margin:0 auto;overflow:hidden}#inw>svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}#inw .front{z-index:20}#inw .tbl{z-index:82}
 #inn h1{position:absolute;z-index:3;left:50%;top:10px;transform:translateX(-50%);padding:5px 18px 7px;background:#5a2c1c;border:3px solid var(--gold);border-radius:6px;font-size:22px;pointer-events:none;text-align:center;white-space:nowrap}#inn h1 small{display:block;font:500 13px/1.2 Bitter,Georgia,serif;color:#ffe9c4}
@@ -247,7 +251,7 @@ body:has(#login:not([hidden])) #cb{display:none}
 .iosapp #top{padding-top:max(18px,var(--st) + 7px)}.iosapp #hud{padding-top:max(22px,var(--st) + 10px)}.iosapp #cb.up{top:max(26px,var(--st) + 12px)}.iosapp #duo,.iosapp #login,.iosapp #friend{padding-top:max(12px,var(--st))}
 :root{--tb:max(0px,var(--sb) - 24px)}
 #top{padding-top:max(10px,var(--st) - 3px)}#tabs{padding-bottom:var(--tb)}#hud{padding-top:max(14px,var(--st) + 2px)}#toast{top:calc(64px + max(10px,var(--st) - 3px))}
-#cb{bottom:calc(64px + var(--tb))}#cb.hi:not(.up){bottom:calc(130px + var(--tb))}#cb.up{top:max(20px,var(--st) + 4px);bottom:auto}body:has(#menu:not([hidden])>#prof:not([hidden])) #cb:not(.up){top:calc(68px + max(10px,var(--st) - 3px));bottom:auto}
+#cb{bottom:calc(64px + var(--tb))}#cb:not(.up){width:44px;height:44px}#cb.hi:not(.up){bottom:calc(63px + var(--tb))}#town #row{padding-bottom:58px!important}#cb.up{top:max(20px,var(--st) + 4px);bottom:auto}body:has(#menu:not([hidden])>#prof:not([hidden])) #cb:not(.up){top:calc(68px + max(10px,var(--st) - 3px));bottom:auto}
 #chat{padding-bottom:var(--tb)}#login{padding-top:var(--st)}#duo{padding:var(--st) 0 var(--sb)}#friend{padding-top:var(--st)}
 #set,#evs,#tows,#end .sheet,#friend .sheet,#login .sheet{padding-bottom:max(24px,var(--sb))}
 </style>
@@ -269,17 +273,16 @@ body:has(#login:not([hidden])) #cb{display:none}
       <div><p id="lvt"></p><div class="xp"><i id="xp"></i></div></div>
       <section id="abil" aria-labelledby="abh"><div class="abh"><h3 id="abh">Özellikler</h3><span id="abp" role="status"></span></div><div id="abl"></div></section>
       <div class="stats" id="stats"></div>
-      <div class="pick how" role="group" aria-label="Kontrol"></div>
       <button id="bf" class="alt">Kodla özel düello</button>
       <button id="lo" class="alt" hidden>Çıkış yap</button>
       <details><summary>Nasıl oynanır</summary><ol>
         <li>Zil 3 ile 5 saniye arasında çalar. Çalınca Emaneti çek düğmesine bas.</li>
         <li>Zil çalmadan basan düelloyu kaybeder.</li>
-        <li>Telefonu çevirerek ya da parmağını kaydırarak nişan al, dokunarak ateş et.</li>
+        <li>Telefonun silahın: nereye çevirirsen oraya nişan alır. Ekrana dokununca ateş eder.</li>
         <li>Silahı karakterin kendisi kurar ve doldurur. Hazır olana kadar ateş edemezsin.</li></ol>
         <p class="note">Sesi aç, sessiz modu ve ekran döndürmeyi kapat.</p></details>
     </div></main>
-  <main class="tab" id="rank" hidden><h1>Aranıyor</h1><div class="chips" id="rby" role="group" aria-label="Sıralama ölçüsü"></div><div class="wanted" id="top3"></div><ol id="list"></ol><div id="mine" hidden></div><p class="note" id="rn"></p></main>
+  <main class="tab" id="rank" hidden><h1>Sıralama</h1><div class="chips" id="rby" role="group" aria-label="Sıralama ölçüsü"></div><div class="wanted" id="top3"></div><ol id="list"></ol><div id="mine" hidden></div><p class="note" id="rn"></p></main>
   <main class="tab" id="inn" hidden><button id="innx" class="alt" aria-label="Kasabaya dön">&lsaquo;</button><h1>Salon<small id="innn"></small></h1><div id="inr"><div id="inw"><svg viewBox="0 0 900 560" aria-hidden="true"><path fill="#6b3524" d="M0 0h900v380H0z"/><path stroke="#5a2a1d" stroke-width="3" d="M75 0v380M150 0v380M225 0v380M300 0v380M600 0v380M675 0v380M750 0v380M825 0v380"/><path fill="#431f1a" d="M0 0h900v26H0z"/>
 <path fill="#3a1a18" d="M262 62h346v220H262z"/><path fill="#8a4a2c" d="M252 52h366v14H252zM252 52h14v230h-14zM604 52h14v230h-14z"/><path fill="#8fb3ab" d="M372 78h126v150H372z"/><path fill="#b5d3c8" d="m384 228 60-150h26l-60 150z"/><path fill="none" stroke="#d99a3c" stroke-width="6" d="M372 78h126v150H372z"/><path fill="#8a4a2c" d="M266 138h104v8H266zM266 204h104v8H266zM500 138h104v8H500zM500 204h104v8H500z"/><g><path fill="#4f9a5b" d="M272 112h5v-9h5v9h5v26h-15z"/><path fill="#c8902f" d="M291 112h5v-9h5v9h5v26h-15z"/><path fill="#8f1f2e" d="M310 112h5v-9h5v9h5v26h-15z"/><path fill="#3f7f86" d="M329 112h5v-9h5v9h5v26h-15z"/><path fill="#d9c7a6" d="M348 112h5v-9h5v9h5v26h-15z"/><path fill="#4f9a5b" d="M506 112h5v-9h5v9h5v26h-15z"/><path fill="#c8902f" d="M525 112h5v-9h5v9h5v26h-15z"/><path fill="#8f1f2e" d="M544 112h5v-9h5v9h5v26h-15z"/><path fill="#3f7f86" d="M563 112h5v-9h5v9h5v26h-15z"/><path fill="#d9c7a6" d="M582 112h5v-9h5v9h5v26h-15z"/><path fill="#4f9a5b" d="M272 178h5v-9h5v9h5v26h-15z"/><path fill="#c8902f" d="M291 178h5v-9h5v9h5v26h-15z"/><path fill="#8f1f2e" d="M310 178h5v-9h5v9h5v26h-15z"/><path fill="#3f7f86" d="M329 178h5v-9h5v9h5v26h-15z"/><path fill="#d9c7a6" d="M348 178h5v-9h5v9h5v26h-15z"/><path fill="#4f9a5b" d="M506 178h5v-9h5v9h5v26h-15z"/><path fill="#c8902f" d="M525 178h5v-9h5v9h5v26h-15z"/><path fill="#8f1f2e" d="M544 178h5v-9h5v9h5v26h-15z"/><path fill="#3f7f86" d="M563 178h5v-9h5v9h5v26h-15z"/><path fill="#d9c7a6" d="M582 178h5v-9h5v9h5v26h-15z"/></g>
 <path fill="#2f1620" d="M40 96h120v130H40z"/><path fill="#f3a45c" d="M48 104h104v114H48z"/><circle cx="104" cy="186" r="24" fill="#ffe0a0"/><path fill="#b0543c" d="M48 196l30-14 26 12 48-16v40H48z"/><path stroke="#2f1620" stroke-width="7" d="M100 104v114M48 160h104"/>
@@ -297,9 +300,10 @@ body:has(#login:not([hidden])) #cb{display:none}
       <button id="two">İkiye iki oyna</button>
       <label>Arkadaşın kod gönderdiyse<span class="join"><input id="tcode" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="5 haneli kod"><button id="tj" class="alt">Katıl</button></span></label></div></main>
   <nav id="tabs"><button data-t="town">Kasaba</button><button data-t="inn" id="inngo">Salon</button><button data-t="wear">Karakter</button><button data-t="shop">Dükkân</button><button data-t="team">Çete</button></nav>
-  <div class="sheet" id="card" role="dialog" aria-labelledby="cn" hidden><canvas id="cav" aria-hidden="true"></canvas><h2 id="cn"></h2><p id="ct"></p><div class="stats" id="cs"></div><div class="pick how" role="group" aria-label="Kontrol"></div><div class="two"><button id="cx" class="alt">Kapat</button><button id="cg"></button></div><button id="cm" class="alt">Çetene çağır, ikiye iki</button><button id="csm" class="alt" hidden>Sustur</button></div>
+  <canvas id="cbig" aria-hidden="true" hidden></canvas>
+  <div class="sheet" id="card" role="dialog" aria-labelledby="cn" hidden><h2 id="cn"></h2><p id="ct"></p><div class="stats" id="cs"></div><div class="two"><button id="cx" class="alt">Kapat</button><button id="cg"></button></div><button id="cm" class="alt">Çetene çağır, ikiye iki</button><button id="csm" class="alt" hidden>Sustur</button></div>
   <div class="sheet" id="evs" role="dialog" aria-labelledby="evh" hidden><h2 id="evh">Etkinlikler</h2><p>Şu an etkinlik yok. Yenisi başlayınca burada görünür.</p><button id="evx" class="alt">Kapat</button></div>
-  <div class="sheet" id="set" role="dialog" aria-labelledby="sth" hidden><h2 id="sth">Ayarlar</h2><button class="sw" role="switch" id="swm">Müzik<i></i></button><button class="sw" role="switch" id="swf">Ses efektleri<i></i></button><button class="sw" role="switch" id="swv">Titreşim<i></i></button><button class="sw" role="switch" id="swp">Premium (deneme)<i></i></button><h3>Nasıl nişan alacaksın?</h3><div class="pick how" role="group" aria-label="Kontrol"></div><button id="swx" class="alt">Kapat</button></div>
+  <div class="sheet" id="set" role="dialog" aria-labelledby="sth" hidden><h2 id="sth">Ayarlar</h2><button class="sw" role="switch" id="swm">Müzik<i></i></button><button class="sw" role="switch" id="swf">Ses efektleri<i></i></button><button class="sw" role="switch" id="swv">Titreşim<i></i></button><button class="sw" role="switch" id="swp">Premium (deneme)<i></i></button><button id="swx" class="alt">Kapat</button></div>
   <div class="sheet" id="tows" role="dialog" aria-labelledby="twh" hidden><h2 id="twh">Kasabalar</h2>
     <div id="twa"><h3>Müsait kasabalar</h3><p>Arkadaşının kasabasını seçersen aynı sokakta buluşursunuz.</p><div id="twl" class="twl"></div><div id="two2"><h3>Oyuncuların kasabaları</h3><div id="twq" class="twl"></div></div><div class="two"><button id="twx" class="alt">Kapat</button><button id="two3">Yeni Kasaba Aç<svg viewBox="0 0 24 24" aria-hidden="true"><path class="t" d="M12 1l2.900 2.200 3.600-.1 1 3.500 3 2-1.200 3.400 1.200 3.400-3 2-1 3.500-3.600-.1L12 23l-2.900-2.200-3.600.1-1-3.500-3-2L2.700 12 1.500 8.600l3-2 1-3.500 3.600.1z"/><path fill="none" stroke="#2b1420" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round" d="M7.500 12.300l3.200 3.200 5.900-6.500"/></svg></button></div></div>
     <form id="twp" hidden><p id="twpc"></p><button type="button" id="twow"><canvas id="twoc" aria-hidden="true"></canvas><span><small id="twos"></small><b id="twon"></b></span></button><label id="twpl">Kasabanın şifresi<input id="twpi" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false"></label><div class="two"><button type="button" class="alt" data-back>Geri</button><button id="twpg">Gir</button></div></form>
@@ -312,7 +316,6 @@ body:has(#login:not([hidden])) #cb{display:none}
 <div class="ui" id="friend" hidden>
   <div class="sheet">
     <h2>Kodla özel düello</h2>
-    <div class="pick how" role="group" aria-label="Kontrol"></div>
     <button id="mk">Oda kur</button>
     <div class="join"><input id="code" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Oda kodu" aria-label="Oda kodu"><button id="jn" class="alt">Katıl</button></div>
     <p class="note" id="fnote" aria-live="polite">Biriniz oda kurar, diğeri kodla katılır.</p>
@@ -496,12 +499,11 @@ async function sync(){
 })();
 
 let gate='';
-let W=0,H=0,k=10,foeI=0,mode='touch',st='menu',tSt=0;
+let W=0,H=0,k=10,foeI=0,mode='motion',st='menu',tSt=0;
 let raw=null,ref=0,yaw=0,pitch=0,mYaw=0,mPitch=0;
 let me,foe,bell=0,bellAt=0,drawMs=0,shots=0,hits=0,kick=0,flash=0,hurtT=-1e9,hurtA=0,relT=0,relS=0,reloading=false,want=0,fx=[],endAt=0,early=false;
 
-let net=null,how='motion';
-try{how=localStorage.getItem('duel-how')||how}catch{}
+let net=null;
 // On claude.ai the page uses Claude's own room. Anywhere else it brings its own (baglanti.js).
 const onClaude=!!window.claude?.use;
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
@@ -731,6 +733,8 @@ function iosAsk(){
   const q=[window.DeviceOrientationEvent,window.DeviceMotionEvent].filter(E=>E?.requestPermission).map(E=>E.requestPermission());
   return Promise.all(q).then(r=>r.every(x=>x==='granted'));
 }
+// There is one way to play: the phone is the gun. Only a computer, which has no such sensor, aims with its mouse.
+const PHONE=matchMedia('(pointer:coarse)').matches;
 // Turns the sensor on from the player's own tap. 'on' = it sends angles, 'again' = one more tap is needed, 'off' = not here.
 async function sensor(){
   audio();
@@ -756,8 +760,8 @@ async function sensor(){
     if(!raw)throw 0;
     sensor.asked=0;return'on';
   }catch{
-    sensor.asked=0;how='touch';hows();
-    toast(!matchMedia('(pointer:coarse)').matches?'Bu cihazda hareket sensörü yok, dokunmatik seçildi.':permSt==='denied'?'Hareket izni kapalı, dokunmatik seçildi. İzni sayfanın izinler menüsünden açabilirsin.':'Sensör burada çalışmıyor, dokunmatik seçildi. Oyunu telefonunda Safari ya da Chrome’da aç.');
+    sensor.asked=0;
+    if(PHONE)toast(permSt==='denied'?'Hareket izni kapalı. Oynamak için sayfanın izinler menüsünden aç.':onClaude?'Hareket sensörü burada çalışmadı. Oyunu telefonunda Safari ya da Chrome’da aç.':'Oynamak için hareket izni lazım. Oyunu tamamen kapatıp aç, telefon sorunca izin ver.');
     return'off';
   }
 }
@@ -1133,6 +1137,12 @@ function row(){
   R.scrollLeft=x;
   [...R.children].slice(0,L.length).forEach((b,i)=>sprite(b.firstChild,L[i]));
 }
+let bigKey='';
+function cardFig(){
+  const c=card&&!$('card').hidden?card:null,v=$('cbig');v.hidden=!c;if(!c){bigKey='';return}
+  const top=$('top').getBoundingClientRect().bottom,at=$('card').offsetTop,hh=Math.min(at-top-6,300),key=[c.look,at,hh]+'';
+  if(key===bigKey)return;bigKey=key;v.style.top=at-hh+'px';v.style.height=hh+'px';sprite(v,{look:c.look});
+}
 function pickOne(p){backTown=null;card=p;tabs()}
 // ---- Saloon. Everyone inside is an online player: where they stand, what they say and do rides on their
 // presence (b) like the town chat, so nothing is kept. Only the barkeeper belongs to the house.
@@ -1199,9 +1209,6 @@ function innEnter(){
 }
 function innOut(){doorShut();clearInterval(innTalk);for(const n of guys.values()){clearTimeout(n.bt);if(n.el.contains($('innk')))$('inw').append($('innk'));n.l.remove();n.el.remove()}guys.clear()}
 function stat(id,L){$(id).innerHTML=L.map(q=>`<div><b>${q[0]}</b>${q[1]}</div>`).join('')}
-function hows(){
-  document.querySelectorAll('.how').forEach(e=>{e.innerHTML=[['motion','Telefon silah olsun'],['touch','Dokunmatik']].map(([v,t])=>`<button data-h="${v}" aria-pressed="${how===v}">${t}</button>`).join('')});
-}
 function go2(t){$('evs').hidden=$('set').hidden=$('tows').hidden=true;const was=tab;tab=t;tryOn=null;if(fit&&t!=='wear'&&t!=='shop'){fit=null;toast('Kaydetmediğin değişiklik geri alındı.')}card=null;engOpen=false;if(t==='rank')by='w';if(t==='shop'&&part==='skin')part='hat';tabs();$('items').scrollTop=0;if(was!==t&&(was==='inn'||t==='inn')){if(was==='inn')innOut();here();chatBtn()}}
 // Draws whichever tab is open. live = only people changed, so leave the other tabs alone.
 function tabs(live){
@@ -1210,16 +1217,16 @@ function tabs(live){
   $('town').hidden=tab!=='town';$('wear').hidden=tab!=='wear'&&tab!=='shop';$('prof').hidden=tab!=='prof';$('rank').hidden=tab!=='rank';$('team').hidden=tab!=='team';$('inn').hidden=tab!=='inn';if(tab==='inn')innDraw();if(tab==='rank')ranks();if(tab==='team'){$('tmn').textContent=nameOf();sprite($('tme'),{look:P.look})}
   $('inngo').innerHTML=`Salon<small>${townies().filter(c=>c.b).length+(tab==='inn'?1:0)} İçeride</small>`; // how many are inside, seen from every tab
   if(tab==='town'){row();if(lobby)$('count').textContent=crowd.length||myTown!==1?(myInfo?myInfo.n:myTown+'. Kasaba')+', '+(townies().length+1)+'/'+CAP+' oyuncu':'Şu an tek oyuncu sensin';if(myInfo?.h)$('count').insertAdjacentHTML('afterbegin',LOCK)}
-  if(!live){hows();if(tab==='wear'||tab==='shop')wardrobe();if(tab==='prof')profile()}
+  if(!live){if(tab==='wear'||tab==='shop')wardrobe();if(tab==='prof')profile()}
   $('card').hidden=!card||!!invite;
   if(card){
     const c=card,b=c.bot!=null;
-    $('cn').textContent=c.name;bust($('cav'),c.look,45,60);
-    $('ct').textContent=b?'Bot rakip.':c.busy?(taken(c)?(c.busy===3?'Meşgul, rakip bekliyor.':c.busy===4?'Meşgul, birazdan kasabada.':'Meşgul, şu an düelloda.'):'Ekranı kapalı, cevap vermeyebilir.'):'Çevrimiçi.';
-    stat('cs',b?[[c.lv,'Seviye'],[c.tag,'Ustalık'],[c.prize,'Başına ödül']]:[[level(c.xp),'Seviye'],[c.w+'/'+(c.w+c.l),'Galibiyet'],[c.bo,'Başına ödül']]);
-    $('cg').textContent=b?'Düello':'Meydan oku';$('cg').disabled=!b&&taken(c);$('cm').hidden=b;$('cm').disabled=!b&&taken(c);$('csm').hidden=b||tab!=='inn';$('csm').textContent=muted.has(c.peer)?'Sesini aç':'Sustur';
+    $('cn').textContent=c.name;
+    $('ct').textContent=c.view?'Şu an bu kasabada değil.':b?'Bot rakip.':c.busy?(taken(c)?(c.busy===3?'Meşgul, rakip bekliyor.':c.busy===4?'Meşgul, birazdan kasabada.':'Meşgul, şu an düelloda.'):'Ekranı kapalı, cevap vermeyebilir.'):'Çevrimiçi.';
+    stat('cs',b?[[c.lv,'Seviye'],[c.tag,'Ustalık'],[c.prize,'Başına ödül']]:[[c.xp==null?'–':level(c.xp),'Seviye'],[c.w+'/'+(c.w+c.l),'Galibiyet'],[c.bo,'Başına ödül'],...(tab==='rank'?[[sec(c.be),'En hızlı çekiş']]:[])]);
+    $('card').classList.toggle('view',!!c.view);$('cg').textContent=b?'Düello':'Meydan oku';$('cg').disabled=!b&&taken(c);$('cm').hidden=b||!!c.view;$('cm').disabled=!b&&taken(c);$('csm').hidden=b||tab!=='inn';$('csm').textContent=muted.has(c.peer)?'Sesini aç':'Sustur';
   }
-  powers();$('cb').classList.toggle('hi',tab==='town'); // above the name plates, which stand right on the tabs
+  powers();cardFig();$('cb').classList.toggle('hi',tab==='town'); // above the name plates, which stand right on the tabs
   $('inv').hidden=!invite;if(invite)$('evs').hidden=$('set').hidden=$('tows').hidden=true;
   if(invite&&$('iv').dataset.c!==invite.code){$('iv').dataset.c=invite.code;$('iv').textContent=invite.name+(invite.code.length===5?' çetesine çağırıyor':' seni çağırıyor');$('it').textContent=invite.code.length===5?'İkiye iki maç. Boş yerleri bot doldurur.':'Seviye '+level(invite.xp)+', '+invite.w+' galibiyet. Başına ödül: '+invite.bo+' altın.';audio();snd.ok();buzz(150)}
 }
@@ -1269,9 +1276,9 @@ const BY={bo:['Başına ödül',c=>c.w+c.l?c.bo:0,v=>v],w:['Galibiyet',c=>c.w,v=
 // King's crown that sits on the wins button: velvet behind, gold points, a jewelled band.
 const CROWN='<svg viewBox="0 0 52 36" aria-hidden="true"><g stroke="#2b1420" stroke-width="2" stroke-linejoin="round"><path fill="#a3281c" d="M11 26Q13 11 26 9Q39 11 41 26Z"/><path fill="#ffc65c" d="M8 29L4 12L15 19L26 6L37 19L48 12L44 29Z"/><path fill="#e09a34" d="M8 26Q26 22.500 44 26L43 34Q26 30.500 9 34Z"/><g fill="#ffe9c4"><circle cx="4.500" cy="10.500" r="3"/><circle cx="26" cy="5" r="3.500"/><circle cx="47.500" cy="10.500" r="3"/></g></g><path fill="#fff" opacity=".45" d="M10.500 24L7.500 16L14.500 21L25 9.500V22.200Q17 22.400 10.500 24Z"/><path fill="#d8412f" stroke="#2b1420" d="M26 25L29.500 28L26 31L22.500 28Z"/><g fill="#4fb0a5" stroke="#2b1420"><circle cx="16" cy="28.800" r="2"/><circle cx="36" cy="28.800" r="2"/></g></svg>';
 let postT=0;
-function post(){if(!lobby?.score||!(P.w+P.l))return;clearTimeout(postT);postT=setTimeout(()=>lobby?.score(pid,{n:nameOf(),k:P.look,be:P.best,w:P.w,l:P.l,bo:P.bounty,t:Date.now()}),400)}
+function post(){if(!lobby?.score||!(P.w+P.l))return;clearTimeout(postT);postT=setTimeout(()=>lobby?.score(pid,{n:nameOf(),k:P.look,be:P.best,w:P.w,l:P.l,bo:P.bounty,x:P.xp,t:Date.now()}),400)}
 function board(){
-  const read=c=>({name:typeof c.n==='string'&&c.n.trim().slice(0,12)||'Silahşor',look:okLook(c.k),be:n0(c.be),w:n0(c.w),l:n0(c.l),bo:n0(c.bo)});
+  const read=c=>({name:typeof c.n==='string'&&c.n.trim().slice(0,12)||'Silahşor',look:okLook(c.k),be:n0(c.be),w:n0(c.w),l:n0(c.l),bo:n0(c.bo),xp:c.x==null?null:n0(c.x)});
   const L=[{me:1,name:nameOf(),look:P.look,be:P.best,w:P.w,l:P.l,bo:P.bounty}];
   if(lobby?.score)for(const [id,c] of scores){if(id!==pid)L.push(read(c))}
   else for(const c of crowd)if(!c.mine)L.push(c);
@@ -1283,6 +1290,14 @@ function bust(cv,look,span=50,low=54){
   const w=cv.clientWidth,h=cv.clientHeight,d=2,u=h/span;if(!w||!h)return;
   cv.width=w*d;cv.height=h*d;const old=g;g=cv.getContext('2d');g.scale(d,d);figure({look},w/2,h+low*u,u*100/18);g=old;
 }
+// A tap on anybody in the ranking opens them; one who is in this town right now can be challenged from there.
+function opens(e,c){
+  e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',c.name+', profilini aç');
+  e.onclick=()=>{if(c.me)return go2('prof');const on=crowd.find(q=>!q.mine&&q.peer&&q.name===c.name&&q.look+''===c.look+'');pickOne(on||{...c,view:1})};
+  e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();e.onclick()}};
+}
+// A worn rubber stamp across the first three; each is worn in its own way.
+const WANT=i=>`<svg class="wt" viewBox="0 0 120 40" aria-hidden="true"><filter id="wf${i}" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="${i+3}" result="n"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 4.600" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter><g filter="url(#wf${i})"><rect x="9" y="5" width="102" height="30" rx="3" fill="#f3d9a4" fill-opacity=".55" stroke="#b81f14" stroke-width="3.400"/><rect x="13.500" y="9.500" width="93" height="21" rx="1" fill="none" stroke="#b81f14" stroke-width="1.200"/><text x="60" y="27.500" text-anchor="middle" font-family="Bevan,Georgia,serif" font-size="20" textLength="82" lengthAdjust="spacingAndGlyphs" fill="#b81f14">WANTED</text></g></svg>`;
 function ranks(){
   const L=board(),key=by+innerWidth+JSON.stringify(L);
   if(key===rankKey&&$('top3').children.length)return;rankKey=key;
@@ -1290,8 +1305,9 @@ function ranks(){
   $('rby').replaceChildren(...Object.keys(BY).map(q=>{const b=el('button',BY[q][0]);if(q==='w')b.insertAdjacentHTML('beforeend',CROWN);b.setAttribute('aria-pressed',q===by);b.onclick=()=>{by=q;ranks()};return b}));
   $('top3').replaceChildren(...[1,0,2].map(i=>{
     const c=L[i],d=el('div'),v=el('canvas');if(c?.me)d.className='mine';
-    d.append(el('i',i+1+'.'),v,el('b',c?c.name:'Yeri boş'),el('span',c?show(c.v):'–'));if(c)draw.push([v,c.look]);return d}));
-  const line=(e,c,i)=>{const v=el('canvas');e.replaceChildren(el('u',i+1),v,el('b',c.name+(c.me?' (sen)':'')),el('span',show(c.v)));draw.push([v,c.look]);return e};
+    const ph=el('div');ph.className='ph';ph.append(v);if(c)ph.insertAdjacentHTML('beforeend',WANT(i));if(c)opens(d,c);
+    d.append(el('i',i+1+'.'),ph,el('b',c?c.name:'Yeri boş'),el('span',c?show(c.v):'–'));if(c)draw.push([v,c.look]);return d}));
+  const line=(e,c,i)=>{const v=el('canvas');e.replaceChildren(el('u',i+1),v,el('b',c.name+(c.me?' (sen)':'')),el('span',show(c.v)));draw.push([v,c.look]);opens(e,c);return e};
   const at=L.findIndex(c=>c.me);
   $('list').replaceChildren(...L.slice(3).map((c,i)=>line(el('li'),c,i+3)));
   $('mine').hidden=at<3;if(at>=3)line($('mine'),L[at],at);
@@ -3014,37 +3030,24 @@ function frame(now){
 }
 
 // ---- Input ----
-let drag=null;
 function press(e){
   if(e.target.closest?.('button,.sheet'))return;
   audio();
   if(st==='lost'&&performance.now()-dyT>DIE.skip)endAt=0;
-  if(st!=='fight')return;
-  if(e.pointerType==='mouse'||mode==='motion')fire();
-  else drag={id:e.pointerId,x:e.clientX,y:e.clientY,m:0};
+  if(st==='fight')fire();
 }
-function move(e){
-  if(mode==='motion'||st!=='fight')return;
-  if(e.pointerType==='mouse'){mYaw=(e.clientX-W/2)/k;mPitch=clamp((H/2-e.clientY)/k,-35,35);return}
-  if(!drag||drag.id!==e.pointerId)return;
-  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m+=Math.hypot(dx,dy);drag.x=e.clientX;drag.y=e.clientY;
-  mYaw=clamp(mYaw+dx/k,-60,60);mPitch=clamp(mPitch-dy/k,-35,35);
-}
-function release(e){
-  if(drag&&drag.id===e.pointerId){if(e.type==='pointerup'&&drag.m<9)fire();drag=null}
-}
-addEventListener('pointerdown',press);addEventListener('pointermove',move);addEventListener('pointerup',release);addEventListener('pointercancel',release);
+function move(e){if(mode==='mouse'&&st==='fight'&&e.pointerType==='mouse'){mYaw=(e.clientX-W/2)/k;mPitch=clamp((H/2-e.clientY)/k,-35,35)}}
+addEventListener('pointerdown',press);addEventListener('pointermove',move);
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('resize',size);
 document.addEventListener('visibilitychange',()=>{here();music();if(document.hidden&&!['menu','end','lobby','duo'].includes(st))menu()});
 function friend(t){if(t)$('fnote').textContent=t;hows();show('friend')}
-// Runs a duel start in the chosen control mode, from the player's own tap.
+// Runs a duel start once the sensor is on, from the player's own tap.
 let waking=false;
 async function withMode(then){
-  if(how!=='motion'){audio();mode='touch';return then()}
   if(waking)return;waking=true;const s=await sensor();waking=false;
-  if(s==='again')return;
-  mode=s==='on'?'motion':'touch';then();
+  if(s==='on')mode='motion';else if(s==='off'&&!PHONE)mode='mouse';else return;
+  then();
 }
 function enter(code,call){
   if(!call)try{location.hash='duel-'+code}catch{}
@@ -3053,12 +3056,11 @@ function enter(code,call){
 const newCode=()=>String(Math.floor(rnd(1000,10000)));
 $('bf').onclick=()=>friend();$('fb').onclick=menu;$('who').onclick=()=>go2('prof');
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t!=='inn')go2(b.dataset.t);else if(tab!=='inn')innEnter()};
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-h]');if(!b)return;const box=b.parentNode;how=b.dataset.h;try{localStorage.setItem('duel-how',how)}catch{}hows();box.querySelector(`[data-h=${how}]`).focus();if(how==='motion'&&!waking){waking=true;sensor().then(s=>{waking=false;if(s==='on')toast('Sensör açık. Telefonun artık silahın.')})}});
 $('pw').onclick=()=>{card=null;engOpen=true;tabs(true)};$('ex').onclick=()=>{engOpen=false;powers()};
 $('ef').onclick=()=>{if(P.gold<EN.fill||!lackMs())return;P.gold-=EN.fill;P.full=0;audio();snd.load();save()};
 const musicSwitch=()=>{SONG.on=!SONG.on;try{localStorage.setItem('duel-music',SONG.on?'on':'off')}catch{}music()};
 const switches=()=>{for(const [id,on] of[['swm',SONG.on],['swf',OPT.fx],['swv',OPT.vib],['swp',PREM]])$(id).setAttribute('aria-checked',on);$('swv').hidden=!navigator.vibrate};
-$('gset').onclick=()=>{card=null;engOpen=false;tabs(true);hows();switches();$('set').hidden=false};$('swx').onclick=()=>{$('set').hidden=true;$('gset').focus()};$('gev').onclick=()=>{card=null;engOpen=false;tabs(true);$('evs').hidden=false};$('evx').onclick=()=>{$('evs').hidden=true;$('gev').focus()};$('grank').onclick=()=>go2('rank');$('gear').onclick=()=>{if(st==='fight')gearOpen($('gpick').hidden)};$('gshop').onclick=()=>go2('shop');
+$('gset').onclick=()=>{card=null;engOpen=false;tabs(true);switches();$('set').hidden=false};$('swx').onclick=()=>{$('set').hidden=true;$('gset').focus()};$('gev').onclick=()=>{card=null;engOpen=false;tabs(true);$('evs').hidden=false};$('evx').onclick=()=>{$('evs').hidden=true;$('gev').focus()};$('grank').onclick=()=>go2('rank');$('gear').onclick=()=>{if(st==='fight')gearOpen($('gpick').hidden)};$('gshop').onclick=()=>go2('shop');
 $('swm').onclick=()=>{musicSwitch();switches()};
 $('swf').onclick=()=>{OPT.fx=!OPT.fx;try{localStorage.setItem('duel-fx',OPT.fx?'on':'off')}catch{}audio();if(fxOut)fxOut.gain.value=OPT.fx?1:0;snd.ok();switches()};
 $('swv').onclick=()=>{OPT.vib=!OPT.vib;try{localStorage.setItem('duel-vib',OPT.vib?'on':'off')}catch{}buzz(60);switches()};
@@ -3066,6 +3068,12 @@ $('cx').onclick=()=>{const t=backTown;backTown=null;card=null;tabs(true);if(t&&t
 $('cg').onclick=()=>{const c=card;if(!c)return;if(c.bot!=null){if(energy()<1)return;foeI=c.bot;withMode(()=>{card=null;begin()})}else{card=null;enter(newCode(),{peer:c.peer,name:c.name});tabs(true)}};
 $('iyes').onclick=()=>{const v=invite;if(!v)return;withMode(()=>{refused.add(v.peer+v.code);invite=null;card=null;tabs(true);v.code.length===5?joinDuo(v.code):joinRoom(v.code)})};
 $('ino').onclick=()=>{if(!invite)return;refused.add(invite.peer+invite.code);here({no:invite.code});invite=null;tabs(true)};
+// Tabs and windows come up from below, the way they go down under a finger. The saloon has its own doors.
+{const up=new MutationObserver(L=>{
+  const seen=new Set();for(const m of L){const e=m.target;if(seen.has(e))continue;seen.add(e);if(m.oldValue===null||e.hidden||calm||st!=='menu')continue;
+    for(const q of e.id==='card'?[e,$('cbig')]:[e])q.animate([{transform:`translateY(${e.classList.contains('tab')?e.offsetHeight:innerHeight-e.offsetTop}px)`},{transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.3,1)'})}
+});
+for(const i of['wear','prof','rank','team','card','set','evs','tows','eng','inv'])up.observe($(i),{attributes:true,attributeFilter:['hidden'],attributeOldValue:true})}
 // A tab follows the finger down and closes; what scrolls under the finger scrolls back to its top first.
 {let s=null;
 const ends=(el,box)=>{for(;el&&el!==box;el=el.parentElement)if(el.scrollTop>0)return false;return box.scrollTop<=0};

@@ -3099,7 +3099,9 @@ function gun(){
   // pose: hammer back for the six-shooter; pump or bolt forward for the long guns
   pose+=((w?!busy:!!(me.cocked||me.cockAt||st!=='fight'))-pose)*step;
   rp+=((reloading&&(st==='fight'||st==='watch')?1:0)-rp)*(calm?1:.2);if(rp<.004)rp=0;
-  if(!w||rp<.97)AIM[w](now,(w?rp*H*.62:0)+(st==='lost'?160:0));
+  // A little smaller than life, shrunk towards the corner the arm comes from, so it hides less of the rival. Full size to reload.
+  const z=1-.1*(1-rp),cx=W/2+Math.min(W,520)/2;
+  if(!w||rp<.97){g.save();g.translate(cx,H);g.scale(z,z);g.translate(-cx,-H);AIM[w](now,(w?rp*H*.62:0)+(st==='lost'?160:0));g.restore()}
   if(w&&rp>.01)sideLoad(now,(1-rp)*H*.6);
 }
 
@@ -3163,9 +3165,9 @@ function draw(now){
   if(st==='fight'||st==='won'||st==='lost'||st==='watch')gun();
   if((st==='fight'||st==='watch')&&!reloading){
     const x=W/2,y=H/2,ok=me.cocked,on=ok&&(duo?duo.foes.some(f=>f.hp>0&&hitPart(yaw,pitch,f)):hitPart()),R=me.w.spread?me.w.spread*k:0;
-    for(const [c,w] of[['#2b1420',5],[on?'#ff5a3c':ok?'#fff6df':'#b79c94',2.5]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();if(R)for(let q=0;q<4;q++){const a=q*Math.PI/2+.3;g.moveTo(x+Math.cos(a)*R,y+Math.sin(a)*R);g.arc(x,y,R,a,a+Math.PI/2-.6)}for(const [a,b] of[[1,0],[-1,0],[0,1],[0,-1]]){g.moveTo(x+a*9,y+b*9);g.lineTo(x+a*22,y+b*22)}g.stroke()}
+    for(const [c,w] of[['#2b1420',4],[on?'#ff5a3c':ok?'#fff6df':'#b79c94',2]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();if(R)for(let q=0;q<4;q++){const a=q*Math.PI/2+.3;g.moveTo(x+Math.cos(a)*R,y+Math.sin(a)*R);g.arc(x,y,R,a,a+Math.PI/2-.6)}for(const [a,b] of[[1,0],[-1,0],[0,1],[0,-1]]){g.moveTo(x+a*6.5,y+b*6.5);g.lineTo(x+a*16,y+b*16)}g.stroke()}
     // Ring fills while the character gets the weapon ready.
-    if(!ok&&me.cockAt){const q=clamp((now-me.last)/(me.cockAt-me.last),0,1);g.strokeStyle='#ffc65c';g.lineWidth=5;g.beginPath();g.arc(x,y,32,-Math.PI/2,-Math.PI/2+q*Math.PI*2);g.stroke()}
+    if(!ok&&me.cockAt){const q=clamp((now-me.last)/(me.cockAt-me.last),0,1);g.strokeStyle='#ffc65c';g.lineWidth=4;g.beginPath();g.arc(x,y,25,-Math.PI/2,-Math.PI/2+q*Math.PI*2);g.stroke()}
   }
 }
 

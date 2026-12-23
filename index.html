@@ -415,9 +415,7 @@ const T={
 // Weapons. bullet = ms per round while reloading, open = ms to open the gun first. gap = ms between two shots: the character works the hammer, pump or lever alone.
 // Every weapon is free: none may be better, only different.
 const WEAPON=[
-  {mag:6,gap:700,bullet:330,open:420,dmg:{head:43,body:20,leg:11}},
-  {mag:2,gap:1100,bullet:600,open:220,pellets:8,spread:3.6,dmg:{head:6,body:4,leg:3}},
-  {mag:4,gap:1500,bullet:430,open:220,dmg:{head:60,body:32,leg:18}}
+  {mag:6,gap:700,bullet:330,open:420,dmg:{head:43,body:20,leg:11}}
 ];
 // Look = one index per part, in KEYS order. Item = [name, price, colour]; price 0 is free.
 const PART={
@@ -433,7 +431,8 @@ const PART={
     ['Mavi bandana',130,'#27538c',10],['Siyah bandana',130,'#231d2b',10],['Yeşil ekose atkı',210,'#2f6047',9],['Kırmızı çizgili atkı',180,'#b3261e',2],['Gece mavisi örgü atkı',220,'#2f3f66',3],['Beyaz kürk yaka',480,'#e4dcd2',5],['Siyah puantiyeli',90,'#231d2b',1],['Bordo ipek fular',240,'#7a1f33',13],['Kırmızı omuz atkısı',250,'#b3261e',14]]},
   hat:{t:'Şapka',i:[['Kovboy',0,'#c89058',0],['Geniş kenar',0,'#4a2433',1],['Melon',150,'#3a3440',2],['Sombrero',300,'#e0a84a',3],['Silindir',400,'#221a2b',4],['Beyaz kovboy',500,'#f4ead6',0],['Kızıl kovboy',100,'#d8412f',0],['Tüylü fötr',220,'#4f5a3a',5],['Hasır',90,'#e3bd6e',8],['Püsküllü fes',180,'#b3261e',10],['Süvari şapkası',350,'#2c4a78',7],['Kürk kalpak',380,'#6b4a35',6],['Kurt postu',900,'#8b8790',9],['Kasket',140,'#7d6a55',11],['Efe başlığı',450,'#e0a52e',12],['Madenci bareti',320,'#8c7448',13],['Çiçekli şapka',280,'#ead9b4',14],['Oyalı yemeni',120,'#f3e6cf',15]]},
   gun:{t:'Kaplama',i:[['Çelik',0,['#8a8090','#5d5564','#2f2a36','#6b3320','#8f4a2c']],['Kara',250,['#5a5664','#34303d','#17141d','#2b1a18','#43302a']],['Fildişi',450,['#b9b4c0','#8a8592','#514c5a','#d8c8a6','#f4ead0']],['Altın',800,['#ffe08a','#d9a02e','#8f5f16','#4a1f1a','#7a332a']]]},
-  wep:{t:'Silah',i:[['Altıpatlar',0,'6 mermi, dengeli'],['Pompalı',0,'2 mermi, geniş saçma'],['Tüfek',0,'4 mermi, ağır vurur']]},
+  // Everybody carries the six-shooter. The part keeps its place: saved looks depend on the order.
+  wep:{t:'Silah',i:[['Altıpatlar',0,'6 mermi, dengeli']]},
   pants:{t:'Pantolon ve etek',i:[['Koyu kumaş',0,'#3b2f42',0],['Kot',0,'#3f5f86',1],['Kadife',0,'#7a5236',0],['Kareli',120,'#7b3b42',7],['İnce çizgili',120,'#5a5664',2],['Süvari',200,'#35507a',5],['Deri tozluk',320,'#9a5f32',3],['Benekli tozluk',450,'#f0e4d0',4],['Sırmalı',500,'#1f1a26',6],['Zeybek dizliği',380,'#27365e',8],['Yamalı',90,'#6f6450',9],['Uzun etek',0,'#4f3350',10],['Fırfırlı etek',360,'#a5282a',11],['Çiçekli şalvar',180,'#7a2438',12]]},
   body:{t:'Kadın / erkek',i:[['Erkek',0],['Kadın',0]]},
   boots:{t:'Ayakkabı',i:[['Kahve çizme',0,'#5a2c1e',0],['Siyah çizme',0,'#2a2028',1],['Çarık',90,'#8a5a30',2],['Bağcıklı bot',160,'#7a3b2a',3],['Mahmuzlu çizme',220,'#6e4020',4],['Süvari çizmesi',300,'#221c26',5],['Kürklü bot',340,'#6b4630',6],['İşlemeli çizme',380,'#a3282a',7],['Körüklü efe çizmesi',450,'#2c1a16',8],['Yılan derisi',520,'#8f9a62',9],['Altın çizme',850,'#d9a02e',10]]},
@@ -442,21 +441,21 @@ const PART={
 const KEYS=Object.keys(PART); // saved looks depend on this order: add new parts at the end
 // Gear is owned, not worn, so it stays out of KEYS and of the saved look. Item = [name, price, what it does].
 PART.gear={t:'Ekipman',i:[['Urgan',500,'Rakibi 2 saniye ayaklarından asar.']]};
-const SHOP=['hat','wep','gear','gun','scarf','coat','belt','pants','boots','hair','beard']; // the weapons are free, the rest costs gold
-const SHOWN=['body','hat','scarf','coat','belt','pants','boots','hair','beard','skin','gun','wep'];
+const SHOP=['hat','gear','gun','scarf','coat','belt','pants','boots','hair','beard']
+const SHOWN=['body','hat','scarf','coat','belt','pants','boots','hair','beard','skin','gun'];
 const it=(look,key)=>PART[key].i[look[KEYS.indexOf(key)]]||PART[key].i[0];
 const FOES=[
   {name:'Nuri',tag:'Acemi',lv:1,prize:40,look:[1,0,1,0,5,8,0,0,3,0,4,1],react:1200,gap:1750,acc:.38,dmg:[9,14],speed:4.5},
-  {name:'Sadık',tag:'Usta',lv:6,prize:80,look:[2,0,2,10,8,1,0,1,6,0,9,7],react:900,gap:1350,acc:.48,dmg:[14,23],speed:7.5},
-  {name:'Leman',tag:'Efsane',lv:14,prize:140,look:[0,4,0,14,2,6,1,2,8,1,7,10],react:680,gap:1700,acc:.55,dmg:[21,30],speed:10.5},
+  {name:'Sadık',tag:'Usta',lv:6,prize:80,look:[2,0,2,10,8,1,0,0,6,0,9,7],react:900,gap:1350,acc:.48,dmg:[14,23],speed:7.5},
+  {name:'Leman',tag:'Efsane',lv:14,prize:140,look:[0,4,0,14,2,6,1,0,8,1,7,10],react:680,gap:1700,acc:.55,dmg:[21,30],speed:10.5},
   {name:'Kadir',tag:'Acemi',lv:2,prize:45,look:[1,0,2,20,3,13,0,0,10,0,3,1],react:1150,gap:1700,acc:0.39,dmg:[9,15],speed:4.8},
   {name:'Gülcan',tag:'Çırak',lv:3,prize:50,look:[0,7,0,24,14,17,0,0,13,1,2,4],react:1080,gap:1600,acc:0.41,dmg:[10,16],speed:5.3},
-  {name:'Rıza',tag:'Çırak',lv:4,prize:60,look:[3,0,3,18,13,15,0,1,2,0,0,3],react:1020,gap:1700,acc:0.43,dmg:[12,18],speed:5.2},
+  {name:'Rıza',tag:'Çırak',lv:4,prize:60,look:[3,0,3,18,13,15,0,0,2,0,0,3],react:1020,gap:1700,acc:0.43,dmg:[12,18],speed:5.2},
   {name:'Feride',tag:'Kalfa',lv:5,prize:70,look:[1,3,0,8,25,16,0,0,11,1,7,5],react:960,gap:1450,acc:0.45,dmg:[13,20],speed:6.5},
   {name:'Cemal',tag:'Usta',lv:8,prize:90,look:[2,0,1,16,18,9,1,0,9,0,8,4],react:860,gap:1400,acc:0.49,dmg:[15,23],speed:7.8},
-  {name:'Zühtü',tag:'Usta',lv:9,prize:100,look:[4,8,2,12,8,10,0,2,5,0,5,9],react:830,gap:1600,acc:0.5,dmg:[17,25],speed:8},
+  {name:'Zühtü',tag:'Usta',lv:9,prize:100,look:[4,8,2,12,8,10,0,0,5,0,5,9],react:830,gap:1600,acc:0.5,dmg:[17,25],speed:8},
   {name:'Perihan',tag:'Keskin',lv:11,prize:115,look:[2,5,0,27,12,5,0,0,1,1,9,10],react:770,gap:1500,acc:0.52,dmg:[18,27],speed:9},
-  {name:'Bahri',tag:'Keskin',lv:12,prize:125,look:[1,1,2,13,16,12,1,2,6,0,6,7],react:730,gap:1600,acc:0.53,dmg:[20,28],speed:9.5},
+  {name:'Bahri',tag:'Keskin',lv:12,prize:125,look:[1,1,2,13,16,12,1,0,6,0,6,7],react:730,gap:1600,acc:0.53,dmg:[20,28],speed:9.5},
   {name:'Haydar',tag:'Efsane',lv:16,prize:160,look:[3,1,3,17,20,1,1,0,0,0,1,12],react:640,gap:1650,acc:0.57,dmg:[23,32],speed:11}
 ];
 const FRIEND={prize:100,xp:100,speed:7.5};

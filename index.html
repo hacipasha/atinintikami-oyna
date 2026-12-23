@@ -932,7 +932,7 @@ function results(){
   save();powers();if(net)send({bo:P.bounty}); // the next round is for the new sum
   $('eh').textContent=win?'Kazandın':early?'Erken çektin':'Vuruldun';
   $('ep').textContent=win?(net&&net.o.ea?foe.name+' zil çalmadan çekti, düelloyu sen aldın.':foe.name+' yere serildi.'):early?'Zil çalmadan çektin, düelloyu kaybettin.':foe.name+' bu sefer senden hızlıydı.';
-  $('gain').textContent=(win?'+'+gold+' altın':'Altın sadece kazanana')+(nl>lv?', seviye '+nl+' oldun, enerjin doldu':'');
+  $('gain').textContent=[win?'+'+gold+' altın':'',nl>lv?(win?'seviye ':'Seviye ')+nl+' oldun, enerjin doldu':''].filter(Boolean).join(', ');$('gain').hidden=!win&&nl<=lv;
   // Drawing early costs the duel, but it is no damage of anybody's.
   const cap=v=>clamp(Math.round(v),0,100),dealt=cap(net?net.my.dd:100-foe.hp),taken=cap(net?net.o.dd:early?0:100-me.hp);
   $('res').innerHTML=[[dealt,'Verdiğin hasar',1],[taken,'Rakibin hasarı',1],[early?'Erken':sec(drawMs),'Çekiş'],[hits+'/'+shots,'İsabet'],net?[net.o.ea?'Erken':sec(net.o.dr),'Rakip çekiş']:[sec(P.best),'En hızlı']].map(r=>`<div${r[2]?' class="h"':''}><b>${r[0]}</b>${r[1]}</div>`).join('');
@@ -1772,7 +1772,7 @@ function duoEnd(){
   const F=D.foes.map(f=>f.name).join(' ve ');
   $('eh').textContent=win?'Kazandınız':'Kaybettiniz';
   $('ep').textContent=win?F+' yere serildi.':F+' bu sefer daha hızlıydı.';
-  $('gain').textContent=(win?'+'+gold+' altın':'Altın sadece kazanana')+(nl>lv?', seviye '+nl+' oldun, enerjin doldu':'');
+  $('gain').textContent=[win?'+'+gold+' altın':'',nl>lv?(win?'seviye ':'Seviye ')+nl+' oldun, enerjin doldu':''].filter(Boolean).join(', ');$('gain').hidden=!win&&nl<=lv;
   const taken=Math.min(100,D.foes.reduce((v,f)=>v+D.S[f.slot].d[D.seat],0));
   $('res').innerHTML=[[D.my.d.reduce((a,b)=>a+b,0),'Verdiğin hasar',1],[taken,'Rakiplerin sana hasarı',1],[early?'Erken':sec(drawMs),'Çekiş',1],[hits+'/'+D.my.s,'İsabet',1]].map(r=>`<div${r[2]?' class="h"':''}><b>${r[0]}</b>${r[1]}</div>`).join('');
 }

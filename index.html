@@ -44,6 +44,7 @@ button.alt{background:#4a2433;box-shadow:0 4px 0 #1d0c15}
 #tabs button{min-height:56px;padding:6px 0;border-radius:0;background:none;box-shadow:none;font-size:clamp(13px,3.7vw,15px);color:#e8c3a6}
 #tabs button[aria-pressed=true]{color:var(--gold)}
 .tab{flex:1;width:100%;min-height:0;display:flex;flex-direction:column;align-items:center}
+#tabs{position:relative;z-index:3}#top{position:relative;z-index:3}.tab{position:relative}.tab:not(#town)::before{content:"";position:absolute;z-index:2;top:7px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#ffe9c4;box-shadow:0 0 0 1.5px #2b142066;pointer-events:none}
 #town h1{margin-top:3vh;text-align:center;font-size:clamp(30px,8.6vw,44px);text-shadow:0 3px 0 #5a2230;padding:0 14px}
 #town>p{margin-top:6px;padding:4px 12px;background:var(--ink);border-radius:4px;font-size:14px}
 #row{margin-top:auto;width:100%;display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;padding:0 14px 14px;pointer-events:auto;touch-action:pan-x;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -108,8 +109,8 @@ ol{margin:8px 0 0;padding-left:22px;font-size:15px}summary{cursor:pointer;min-he
 #tip{margin-top:12px;padding:6px 14px;background:var(--ink);border-radius:4px;font-weight:700}
 #ammo.w1 s:not(.x){background:#d8412f}#ammo.w1 s{width:15px;border-radius:3px 3px 1px 1px}#ammo.w2 s{height:32px;border-radius:7px 7px 1px 1px}
 #card{max-height:92%}
-#res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;font-size:14px}
-#res b{display:block;white-space:nowrap;font:400 21px/1.3 Bevan,Georgia,serif;color:var(--gold)}
+#res{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;text-align:center;font-size:14px}
+#res div{grid-column:span 2}#res .h{grid-column:span 3}#res .h:nth-child(-n+2){padding:8px 4px;border-radius:6px;background:#4a2433}#res b{display:block;white-space:nowrap;font:400 21px/1.3 Bevan,Georgia,serif;color:var(--gold)}
 input{width:100%;min-height:52px;padding:10px 14px;border:0;border-radius:6px;background:#ffe9c4;color:#2b1420;font:700 18px/1.2 Bitter,Georgia,serif;user-select:text;-webkit-user-select:text}
 input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 label{display:grid;gap:5px;font-size:14px}
@@ -391,8 +392,6 @@ const PART={
 const KEYS=Object.keys(PART); // saved looks depend on this order: add new parts at the end
 // Gear is owned, not worn, so it stays out of KEYS and of the saved look. Item = [name, price, what it does].
 PART.gear={t:'Ekipman',i:[['Urgan',500,'Rakibi 2 saniye ayaklarından asar.']]};
-// TEMPORARY: clothes cost nothing for now. Delete the next line and the prices written above are back.
-for(const q of['hat','scarf','coat','belt','pants','boots'])for(const x of PART[q].i){x.was=x[1];x[1]=0}
 const SHOP=['hat','wep','gear','gun','scarf','coat','belt','pants','boots','hair','beard']; // the weapons are free, the rest costs gold
 const SHOWN=['body','hat','scarf','coat','belt','pants','boots','hair','beard','skin','gun','wep'];
 const it=(look,key)=>PART[key].i[look[KEYS.indexOf(key)]]||PART[key].i[0];
@@ -932,12 +931,14 @@ function results(){
   $('eh').textContent=win?'Kazandın':early?'Erken çektin':'Vuruldun';
   $('ep').textContent=win?(net&&net.o.ea?foe.name+' zil çalmadan çekti, düelloyu sen aldın.':foe.name+' yere serildi.'):early?'Zil çalmadan çektin, düelloyu kaybettin.':foe.name+' bu sefer senden hızlıydı.';
   $('gain').textContent=(win?'+'+gold+' altın':'Altın sadece kazanana')+(nl>lv?', seviye '+nl+' oldun, enerjin doldu':'');
-  $('res').innerHTML=[[early?'Erken':sec(drawMs),'Çekiş'],[hits+'/'+shots,'İsabet'],net?[net.o.ea?'Erken':sec(net.o.dr),'Rakip çekiş']:[sec(P.best),'En hızlı']].map(r=>`<div><b>${r[0]}</b>${r[1]}</div>`).join('');
+  // Drawing early costs the duel, but it is no damage of anybody's.
+  const cap=v=>clamp(Math.round(v),0,100),dealt=cap(net?net.my.dd:100-foe.hp),taken=cap(net?net.o.dd:early?0:100-me.hp);
+  $('res').innerHTML=[[dealt,'Verdiğin hasar',1],[taken,'Rakibin hasarı',1],[early?'Erken':sec(drawMs),'Çekiş'],[hits+'/'+shots,'İsabet'],net?[net.o.ea?'Erken':sec(net.o.dr),'Rakip çekiş']:[sec(P.best),'En hızlı']].map(r=>`<div${r[2]?' class="h"':''}><b>${r[0]}</b>${r[1]}</div>`).join('');
 }
 const sec=v=>v?(v/1000).toFixed(2).replace('.',',')+' sn':'–';
 
 // ---- Town: who is here, and the sheets around it ----
-let tab='town',part='hat',tryOn=null,card=null,lobby=null,crowd=[],invite=null,refused=new Set(),rowKey='';
+let tab='town',part='hat',tryOn=null,fit=null,card=null,lobby=null,crowd=[],invite=null,refused=new Set(),rowKey='';
 let toastT=0;
 function toast(t){$('toast').textContent=t;$('toast').hidden=!t;clearTimeout(toastT);if(t)toastT=setTimeout(()=>$('toast').hidden=true,5200)}
 const NOTE={set textContent(t){toast(t)}};
@@ -1163,7 +1164,7 @@ function stat(id,L){$(id).innerHTML=L.map(q=>`<div><b>${q[0]}</b>${q[1]}</div>`)
 function hows(){
   document.querySelectorAll('.how').forEach(e=>{e.innerHTML=[['motion','Telefon silah olsun'],['touch','Dokunmatik']].map(([v,t])=>`<button data-h="${v}" aria-pressed="${how===v}">${t}</button>`).join('')});
 }
-function go2(t){$('set').hidden=$('tows').hidden=true;const was=tab;tab=t;tryOn=null;card=null;engOpen=false;if(t==='rank')by='w';if(t==='shop'&&part==='skin')part='hat';tabs();$('items').scrollTop=0;if(was!==t&&(was==='inn'||t==='inn')){if(was==='inn')innOut();here();chatBtn()}}
+function go2(t){$('set').hidden=$('tows').hidden=true;const was=tab;tab=t;tryOn=null;if(fit&&t!=='wear'&&t!=='shop'){fit=null;toast('Kaydetmediğin değişiklik geri alındı.')}card=null;engOpen=false;if(t==='rank')by='w';if(t==='shop'&&part==='skin')part='hat';tabs();$('items').scrollTop=0;if(was!==t&&(was==='inn'||t==='inn')){if(was==='inn')innOut();here();chatBtn()}}
 // Draws whichever tab is open. live = only people changed, so leave the other tabs alone.
 function tabs(live){
   bar();
@@ -1186,21 +1187,22 @@ function tabs(live){
 }
 const has=(q,i)=>!PART[q].i[i][1]||P.own.includes(q+i);
 function wardrobe(){
-  const shop=tab==='shop';$('wear').classList.toggle('shop',shop);const fem=P.look[KEYS.indexOf('body')]===1,ks=(shop?SHOP:SHOWN).filter(q=>(!shop||q==='wep'||PART[q].i.some(x=>x[1]||x.was))&&!(fem&&q==='beard'));
+  const shop=tab==='shop',now=fit||P.look;$('wear').classList.toggle('shop',shop);const fem=now[KEYS.indexOf('body')]===1,ks=(shop?SHOP:SHOWN).filter(q=>(!shop||q==='wep'||PART[q].i.some(x=>x[1]))&&!(fem&&q==='beard'));
   if(!ks.includes(part)){part='hat';tryOn=null}
   $('parts').innerHTML=ks.map(q=>`<button data-q="${q}" aria-pressed="${q===part}">${PART[q].t}</button>`).join('');
   {const a=$('parts').querySelector('[aria-pressed=true]'),q=$('parts');if(a)q.scrollLeft=a.offsetLeft-(q.clientWidth-a.offsetWidth)/2}
-  const n=KEYS.indexOf(part),look=tryOn?P.look.map((v,i)=>i===n?tryOn[1]:v):P.look;
-  const L=PART[part].i.map((x,i)=>[x,i]).filter(([x,i])=>shop?x[1]||x.was||part==='wep':has(part,i));if(shop)L.sort((a,b)=>(a[0].was||a[0][1])-(b[0].was||b[0][1])); // cheapest first
-  $('items').innerHTML=L.map(([x,i])=>`<button data-i="${i}" aria-pressed="${part==='gear'?tryOn?.[1]===i:look[n]===i}"><canvas></canvas>${x[0]}${shop?`<small>${part==='gear'?x[1]+' altın'+(P.rope?', '+P.rope+' adet':''):has(part,i)?(P.look[n]===i?(part==='wep'?'Elinde':'Üstünde'):x[1]?'Sende':'Ücretsiz'):x[1]+' altın'}</small>`:''}</button>`).join('');
-  L.forEach(([x,i],j)=>thumb($('items').children[j].firstChild,P.look.map((v,m)=>m===n?i:v)));
+  const n=KEYS.indexOf(part),look=tryOn?now.map((v,i)=>i===n?tryOn[1]:v):now;
+  const L=PART[part].i.map((x,i)=>[x,i]).filter(([x,i])=>shop?x[1]||part==='wep':has(part,i));if(shop)L.sort((a,b)=>a[0][1]-b[0][1]); // cheapest first
+  $('items').innerHTML=L.map(([x,i])=>`<button data-i="${i}" aria-pressed="${part==='gear'?tryOn?.[1]===i:look[n]===i}"><canvas></canvas>${x[0]}${shop?`<small>${part==='gear'?x[1]+' altın'+(P.rope?', '+P.rope+' adet':''):has(part,i)?(now[n]===i?(P.look[n]!==i?'Seçili':part==='wep'?'Elinde':'Üstünde'):x[1]?'Sende':'Ücretsiz'):x[1]+' altın'}</small>`:''}</button>`).join('');
+  L.forEach(([x,i],j)=>thumb($('items').children[j].firstChild,now.map((v,m)=>m===n?i:v)));
   const buy=$('buy'),x=tryOn&&PART[part].i[tryOn[1]];
-  buy.hidden=!(shop&&tryOn);
-  if(!buy.hidden){const own=part!=='gear'&&has(part,tryOn[1]),lack=x[1]-P.gold;
-    buy.disabled=!own&&lack>0||own&&P.look[n]===tryOn[1];
-    if(own)buy.textContent=part==='wep'?(P.look[n]===tryOn[1]?'Elinde':'Eline al'):P.look[n]===tryOn[1]?'Üstünde':'Giy';else buy.innerHTML=`Satın al<span class="coin" aria-label="${x[1]} altın">${x[1]}</span>`;
+  const own=!tryOn||part!=='gear'&&has(part,tryOn[1]),lack=x?x[1]-P.gold:0,dirty=!!fit&&fit.join()!==P.look.join();
+  buy.hidden=shop&&!tryOn&&!dirty;buy.classList.toggle('save',own);
+  buy.disabled=own?!dirty:lack>0;
+  if(own)buy.textContent=dirty?'Kaydet':'Kaydedildi';else buy.innerHTML=`Satın al<span class="coin" aria-label="${x[1]} altın">${x[1]}</span>`;
+  if(shop&&x){
     $('wn').innerHTML=`<b>${x[0]}</b>${part==='gear'?(lack>0?lack+' altın eksik':x[2])+'<br>Sende '+P.rope+' adet':part==='wep'?x[2]:!own&&lack>0?lack+' altın eksik':''}`}
-  else $('wn').textContent=shop?(part==='wep'?'Silahlar ücretsiz, hiçbiri diğerinden üstün değil.':part==='gear'?'Her kullanışta bir tane eksilir. Düelloda sol alttaki heybeye dokun.':'Denemek için birine dokun. Altını düelloda kazanırsın.'):'Dokunduğun hemen üstüne geçer. Yenileri dükkânda.'+(part==='wep'?' Şu an: '+it(look,'wep')[2]+'. Silahlar ücretsiz, hiçbiri diğerinden üstün değil.':'');
+  else $('wn').textContent=shop?(part==='wep'?'Silahlar ücretsiz, hiçbiri diğerinden üstün değil.':part==='gear'?'Her kullanışta bir tane eksilir. Düelloda sol alttaki heybeye dokun.':'Denemek için birine dokun. Altını düelloda kazanırsın.'):'Beğendiğini seç, sonra Kaydet’e dokun. Yenileri dükkânda.'+(part==='wep'?' Şu an: '+it(look,'wep')[2]+'. Silahlar ücretsiz, hiçbiri diğerinden üstün değil.':'');
   sprite($('big'),{look,up:part==='gun'?1:0});
 }
 // A cowboy's lasso: the open loop, its knot and the tail, on a 48 by 48 square.
@@ -1746,7 +1748,8 @@ function duoEnd(){
   $('eh').textContent=win?'Kazandınız':'Kaybettiniz';
   $('ep').textContent=win?F+' yere serildi.':F+' bu sefer daha hızlıydı.';
   $('gain').textContent=(win?'+'+gold+' altın':'Altın sadece kazanana')+(nl>lv?', seviye '+nl+' oldun, enerjin doldu':'');
-  $('res').innerHTML=[[early?'Erken':sec(drawMs),'Çekiş'],[hits+'/'+D.my.s,'İsabet'],[D.my.d.reduce((a,b)=>a+b,0),'Verdiğin hasar']].map(r=>`<div><b>${r[0]}</b>${r[1]}</div>`).join('');
+  const taken=Math.min(100,D.foes.reduce((v,f)=>v+D.S[f.slot].d[D.seat],0));
+  $('res').innerHTML=[[D.my.d.reduce((a,b)=>a+b,0),'Verdiğin hasar',1],[taken,'Rakiplerin sana hasarı',1],[early?'Erken':sec(drawMs),'Çekiş',1],[hits+'/'+D.my.s,'İsabet',1]].map(r=>`<div${r[2]?' class="h"':''}><b>${r[0]}</b>${r[1]}</div>`).join('');
 }
 function duoTags(){
   g.font='700 15px Bitter,Georgia,serif';g.textAlign='center';g.textBaseline='alphabetic';
@@ -2023,12 +2026,14 @@ function bake(pose){
   L.push({z:pose.tw?-50:(zs.reduce((a,b)=>a+b)/4+H.wrist[2][2])/2,palm:1,d:pd,arm:'M'+hull([...ring(H.wrist[0],8),...ring(H.wrist[1],8),...ring(H.wrist[2],8),...ring(H.wrist[3],8)]).map(p=>p.map(q=>q.toFixed(3)).join(' ')).join('L')+'Z',root:flesh2(S(T.P[0]),S(T.P[1]),T.R[0]*MM,T.R[1]*MM),back:H.n[2],mcp:H.chains.slice(0,4).map(c=>[...S(c.P[0]),c.R[0]*MM]),w:[H.wrist[2],H.wrist[3]].map(S)});
   L.sort((a,b)=>a.z-b.z);L.H=H;L.id=++bakes;return L;
 }
-// The three ways a hand is seen in the street.
+// The ways a hand is seen in the street.
 const GRIP={
   // round the wood of a long gun: the palm outside it, the fingers across its front, the thumb behind it
   pole:bake({u:[.1,-.52,.85],n:[-.9,-.16,.26],bend:[[56,74,44],[58,78,46],[60,80,46],[64,82,46]],fan:[2,1,0,-1],tw:1,tdir:[[.56,.1,-.62],[.8,-.22,-.55],[.5,-.62,.3]]}),
   // round the grip of a six-shooter that points at the ground, trigger finger straight
   pistol:bake({u:[-.2,-.95,.22],n:[-.3,.24,.92],bend:[[30,14,6],[62,88,40],[66,90,40],[70,90,40]],fan:[-3,0,-2,-5],tdir:[[.62,.7,-.3],[.9,.3,-.3],[.96,-.1,-.26]]}),
+  // held out at the viewer, gun upright in the fist: thumb side up, fingers closing across the grip
+  aim:bake({u:[.1,-.12,.98],n:[-.95,.16,.12],bend:[[60,68,34],[66,84,46],[68,86,46],[72,88,46]],fan:[4,1,-1,-3],tw:1,tdir:[[.42,.5,-.1],[.62,.42,.5],[.5,.1,.86]]}),
   // hanging at rest
   rest:bake({u:[-.04,-.98,.16],n:[-.5,.12,.86],bend:[[14,20,10],[19,26,12],[24,30,14],[29,32,16]],fan:[3,1,-2,-5],tdir:[[.68,.66,-.3],[.9,.34,-.28],[.98,.06,-.2]]})
 };
@@ -2419,11 +2424,19 @@ beltOn({F,S,E,D,inside,fringe},strap,buckle);
     // aiming straight at the viewer: short forearm, fist, muzzle
     F(sleeve,'M-9.6 76 Q-15.6 75 -14.8 67 L-12.6 58.4 L-4 58.4 L-4.4 68Z');S('#00000045',.6,'M-12.6 60.4 L-4 60.4');
     const hole=y=>{E(G[2],-8,y,3.5);E(G[0],-8,y,2.9);E('#120a10',-8,y,1.9)};
-    const fist=()=>{ // seen from the muzzle: three fingers closed round the grip, thumb over the top, one on the trigger
-      F(ln,'M-12 63.4 Q-12.6 58.4 -10.6 56.2 L-5.400 56.200 Q-3.600 58.400 -4 63.400 Q-8 65.600 -12 63.400Z');F(skin,'M-11.600 63.100 Q-12.100 58.600 -10.400 56.600 L-5.600 56.600 Q-4 58.600 -4.400 63.100 Q-8 65.100 -11.600 63.100Z');
-      for(const y of[61.200,59.300,57.500])limb(1.450,[-10.300,y],[-6.200,y-.15]);limb(1.400,[-4.900,60.200],[-4.500,62.800],[-5.500,64.400])};
-    g.save();g.translate(0,wp===1?-4.6:-2.6);fist();g.restore();
-    if(wp===2)F(G[3],'M-10.8 62 L-5.2 62 L-5.8 55 L-10.2 55Z');hole(64);if(wp===1)hole(59.6);if(!wp){E(G[1],-8,60,2.9,2);F(G[0],'M-8.5 67 L-7.5 67 L-7.5 69 L-8.5 69Z')}
+    const O='#1d0f16';
+    if(!wp){ // the frame and grip behind the fingers, the barrel over them
+      F(O,'M-10 63 L-6 63 L-5.5 50.6 Q-8 49.4 -10.5 50.6Z');F(G[3],'M-9.5 62 L-6.5 62 L-6 51 Q-8 50.2 -10 51Z');F(G[4],'M-9.5 62 L-8.7 62 L-9 50.700 L-10 51Z');
+      g.save();g.translate(-10.1,58.6);g.scale(1.12,1.12);boneHand(GRIP.aim);g.restore();
+      F(O,'M-11.700 63.600 Q-11.700 60 -8 59.600 Q-4.300 60 -4.300 63.600 L-5 67 L-11 67Z');E(G[1],-8,62.900,3.300,2.700);
+      for(const a of[-2.500,-1.570,-.640])E(G[0],-8+Math.cos(a)*2.200,62.700+Math.sin(a)*1.800,.560,.560);
+      hole(64);F(G[0],'M-8.500 67 L-7.500 67 L-7.500 69 L-8.500 69Z');
+    }else{ // a long gun: the fore-end lies in the palm, the fingers come up round it
+      if(wp===2){F(O,'M-11.200 62.500 L-4.800 62.500 L-5.400 54.200 L-10.600 54.200Z');F(G[3],'M-10.700 62 L-5.300 62 L-5.900 54.700 L-10.100 54.700Z');F(G[4],'M-10.700 62 L-9.500 62 L-9.300 54.700 L-10.100 54.700Z')}
+      else{F(O,'M-11.200 59 L-4.800 59 L-5.300 52.200 L-10.700 52.200Z');F(G[3],'M-10.700 58.500 L-5.300 58.500 L-5.800 52.700 L-10.200 52.700Z');F(G[4],'M-10.700 58.500 L-9.500 58.500 L-9.300 52.700 L-10.200 52.700Z')}
+      g.save();g.translate(-10.300,wp===1?54.700:56.700);g.scale(1.12,1.12);boneHand(GRIP.aim);g.restore();
+      hole(64);if(wp===1)hole(59.600);
+    }
   }
   g.restore();
 
@@ -2965,13 +2978,25 @@ $('cx').onclick=()=>{const t=backTown;backTown=null;card=null;tabs(true);if(t&&t
 $('cg').onclick=()=>{const c=card;if(!c)return;if(c.bot!=null){if(energy()<1)return;foeI=c.bot;withMode(()=>{card=null;begin()})}else{card=null;enter(newCode(),{peer:c.peer,name:c.name});tabs(true)}};
 $('iyes').onclick=()=>{const v=invite;if(!v)return;withMode(()=>{refused.add(v.peer+v.code);invite=null;card=null;tabs(true);v.code.length===5?joinDuo(v.code):joinRoom(v.code)})};
 $('ino').onclick=()=>{if(!invite)return;refused.add(invite.peer+invite.code);here({no:invite.code});invite=null;tabs(true)};
+// A tab follows the finger down and closes; what scrolls under the finger scrolls back to its top first.
+{let s=null;
+const ends=(el,box)=>{for(;el&&el!==box;el=el.parentElement)if(el.scrollTop>0)return false;return box.scrollTop<=0};
+addEventListener('touchstart',e=>{const t=e.touches[0],box=e.target.closest?.('.tab');s=e.touches.length===1&&box&&box.id!=='town'&&!e.target.closest('input')&&ends(e.target,box)?{box,x:t.clientX,y:t.clientY,t:performance.now(),on:false,d:0}:null},{passive:true});
+addEventListener('touchmove',e=>{if(!s)return;const t=e.touches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;
+  if(!s.on){if(Math.hypot(dx,dy)<6)return;if(dy<=Math.abs(dx)*1.2){s=null;return}s.on=true;s.box.style.transition='none'}
+  if(e.cancelable)e.preventDefault();s.d=Math.max(0,dy);s.box.style.transform=`translateY(${s.d}px)`},{passive:false});
+const drop=e=>{const q=s;s=null;if(!q?.on)return;const b=q.box,shut=e.type==='touchend'&&(q.d>120||q.d>40&&q.d/(performance.now()-q.t)>.5);
+  b.style.transition=calm?'none':'transform .2s ease-out';b.style.transform=shut?'translateY(100%)':'';
+  setTimeout(()=>{b.style.transition=b.style.transform='';if(shut&&!b.hidden)go2('town')},calm?0:200)};
+addEventListener('touchend',drop);addEventListener('touchcancel',drop)}
 $('parts').onclick=e=>{const b=e.target.closest('button');if(!b)return;part=b.dataset.q;tryOn=null;wardrobe();$('items').scrollTop=0};
-$('items').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(tab==='shop')tryOn=[part,i];else wear(i);wardrobe();$('items').querySelector(`[data-i="${i}"]`)?.focus({preventScroll:true})};
-function wear(i){P.look=P.look.map((v,m)=>m===KEYS.indexOf(part)?i:v);save()}
+$('items').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(tab==='shop')tryOn=[part,i];if(part!=='gear'&&has(part,i))wear(i);wardrobe();$('items').querySelector(`[data-i="${i}"]`)?.focus({preventScroll:true})};
+function wear(i){fit=(fit||P.look).map((v,m)=>m===KEYS.indexOf(part)?i:v)}
 $('buy').onclick=()=>{
-  if(!tryOn)return;const i=tryOn[1],x=PART[part].i[i];
+  if(!tryOn||part!=='gear'&&has(part,tryOn[1])){if(!fit)return;P.look=fit;fit=null;audio();snd.ok();save();return wardrobe()}
+  const i=tryOn[1],x=PART[part].i[i];
   if(part==='gear'){if(P.gold<x[1])return;P.gold-=x[1];P.rope++;audio();snd.load();save();return wardrobe()}
-  if(!has(part,i)){if(P.gold<x[1])return;P.gold-=x[1];P.own=[...P.own,part+i];audio();snd.load()}
+  if(P.gold<x[1])return;P.gold-=x[1];P.own=[...P.own,part+i];audio();snd.load();save(); // bought for good, worn once saved
   wear(i);wardrobe();
 };
 

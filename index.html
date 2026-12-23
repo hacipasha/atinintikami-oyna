@@ -241,10 +241,13 @@ body:has(#menu:not([hidden])>:is(#card,#evs,#set,#eng,#inv,#tows):not([hidden]))
 @keyframes dwalk{to{transform:scale(calc(var(--s)*8))}}@keyframes ddark{from{opacity:.94}to{opacity:0}}@keyframes dfade{to{opacity:0}}@keyframes droom{from{transform:scale(.8)}}
 /* Full screen: the notch above and the home bar below stay clear of anything to read or press. */
 :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
-#top{padding-top:calc(10px + var(--st))}#tabs{padding-bottom:calc(var(--sb)*.6)}#hud{padding-top:calc(14px + var(--st))}#toast{top:calc(74px + var(--st))}
-#cb{bottom:calc(64px + var(--sb)*.6)}#cb.hi:not(.up){bottom:calc(130px + var(--sb)*.6)}#cb.up{top:calc(20px + var(--st));bottom:auto}body:has(#menu:not([hidden])>#prof:not([hidden])) #cb:not(.up){top:calc(78px + var(--st));bottom:auto}
-#chat{padding-bottom:var(--sb)}#login{padding-top:var(--st)}#duo{padding:var(--st) 0 var(--sb)}#friend{padding-top:var(--st)}
-#set,#evs,#tows,#end .sheet,#friend .sheet,#login .sheet{padding-bottom:calc(24px + var(--sb))}
+/* From the home screen an iPhone may lay the page out shorter than its glass: ask for the whole of it. */
+@media(display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh;height:100lvh}canvas#c,.ui{bottom:auto;height:100vh;height:100lvh}}
+:root{--tb:max(0px,var(--sb) - 24px)}
+#top{padding-top:max(10px,var(--st) - 3px)}#tabs{padding-bottom:var(--tb)}#hud{padding-top:max(14px,var(--st) + 2px)}#toast{top:calc(64px + max(10px,var(--st) - 3px))}
+#cb{bottom:calc(64px + var(--tb))}#cb.hi:not(.up){bottom:calc(130px + var(--tb))}#cb.up{top:max(20px,var(--st) + 4px);bottom:auto}body:has(#menu:not([hidden])>#prof:not([hidden])) #cb:not(.up){top:calc(68px + max(10px,var(--st) - 3px));bottom:auto}
+#chat{padding-bottom:var(--tb)}#login{padding-top:var(--st)}#duo{padding:var(--st) 0 var(--sb)}#friend{padding-top:var(--st)}
+#set,#evs,#tows,#end .sheet,#friend .sheet,#login .sheet{padding-bottom:max(24px,var(--sb))}
 </style>
 </head>
 <body>
@@ -2995,7 +2998,7 @@ function draw(now){
 // Sharpness drops by itself on a phone that cannot keep up, so aiming stays smooth.
 let chatSt='',sharp=2,slow=0,seen60=0;
 function size(){
-  const d=Math.min(devicePixelRatio||1,sharp);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);if(st==='menu')tabs();
+  const d=Math.min(devicePixelRatio||1,sharp);W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);if(st==='menu')tabs();
   k=clamp(Math.min(W/33,H/50),7,20);
 }
 let last=performance.now();
@@ -3214,6 +3217,8 @@ if(!onClaude){
       if(at&&Date.parse(at)-mine>2000&&sessionStorage.getItem('duel-new')!==at&&st==='menu'&&!net&&!duo){sessionStorage.setItem('duel-new',at);location.reload()}
     }catch{}
   };
+  // the phone may settle its height only after the first picture
+  setInterval(()=>{if(cv.clientHeight&&(cv.clientHeight!==H||cv.clientWidth!==W))size()},700);
   setTimeout(fresh,1500);setInterval(fresh,6e4);document.addEventListener('visibilitychange',fresh);
 }
 }

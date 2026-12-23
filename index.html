@@ -754,9 +754,9 @@ function drawGun(now,isEarly){
   early=isEarly;
   if(isEarly){spend();me.hp-=T.early;bell=now;foe.next=Infinity;drawMs=0;hurt()}
   else drawMs=now-bell;
-  if(raw)ref=raw.yaw;
+  aimFrom([foe]);
   if(net)send({up:1,ea:isEarly?1:0,dr:Math.round(drawMs)});
-  yaw=pitch=0;go('fight');show('hud');$('fn').textContent=foe.name;$('ammo').className='w'+WEAPON.indexOf(me.w);
+  go('fight');show('hud');$('fn').textContent=foe.name;$('ammo').className='w'+WEAPON.indexOf(me.w);
   tip('');hud();
   if(isEarly){foe.flash=1;snd.shot(true,foe.w);finish(false)}
 }
@@ -1130,7 +1130,9 @@ function innGuy(id,p,b){
   n.p=p;n.el.onclick=()=>n.p.me?0:pickOne(n.p);
   const sub=p.me?'Sen':p.busy?BUSY[p.busy]||BUSY[1]:'Seviye '+level(p.xp),tag=p.name+'|'+sub;
   if(n.tag!==tag){n.tag=tag;const m=document.createElement('small');m.textContent=sub;n.t.textContent=p.name;n.el.setAttribute('aria-label',p.name+', '+sub);n.t.append(m)}
-  const d=Math.hypot(b.x-n.x,(b.y-n.y)*1.4),ms=d*75;
+  // The way is measured from where he stands right now, not from his last goal: a second tap must not hurry him.
+  let d=0;if(b.x!==n.x||b.y!==n.y){const C=getComputedStyle(n.el),I=$('inw');d=Math.hypot(b.x-(parseFloat(C.left)/I.clientWidth*100||n.x),(b.y-(parseFloat(C.top)/I.clientHeight*100||n.y))*1.4)}
+  const ms=d*75;
   if(d>.2){for(const q of[n.el,n.l])q.style.setProperty('--t',ms+'ms');n.el.classList.add('go');clearTimeout(n.wt);n.wt=setTimeout(()=>n.el.classList.remove('go'),ms)}
   n.x=b.x;n.y=b.y;for(const q of[n.el,n.l]){q.style.left=b.x+'%';q.style.top=b.y+'%'}n.el.style.zIndex=Math.round(b.y);{const k=.84+(b.y-72)/17*.16;n.el.style.setProperty('--k',k.toFixed(3));n.l.style.setProperty('--h',$('inw').clientHeight*.43*k+'px')}
   const key=p.look.join()+$('inw').clientHeight;if(n.key!==key&&$('inw').clientHeight>80){n.key=key;sprite(n.c,{look:p.look})}
@@ -1377,10 +1379,21 @@ function aimLim(y){
   if(L.length)y=clamp(y,Math.min(...L)-R,Math.max(...L)+R);
   return clamp(y,-LEASH.side,LEASH.side);
 }
+// With the sensor the muzzle always starts beside a rival, left or right by chance, never on one:
+// 8 to 10 degrees off, so he is still on the screen. The phone's own direction counts from there.
+let start=0,upAt=0;
+function aimFrom(foes){
+  yaw=pitch=mYaw=mPitch=start=upAt=0;if(mode!=='motion'||!raw)return;
+  const L=foes.filter(f=>f.hp>0),all=L.flatMap(f=>[-1,1].map(q=>aimLim(f.x+q*rnd(8,10)))),room=x=>Math.min(...L.map(f=>Math.abs(f.x-x))),ok=all.filter(x=>room(x)>=5.9);
+  if(!all.length)return;
+  yaw=mYaw=start=ok.length?ok[Math.floor(Math.random()*ok.length)]:all.sort((a,b)=>room(b)-room(a))[0];
+}
 function aimStep(now,dt,m){
   if(m){
     // While the arm is still swinging up, keep the street in front of the player.
-    if(now-tSt<250)ref=raw.yaw;
+    // A phone that still lies flat has no direction yet: count from the moment it is up.
+    if(raw.pitch>-34&&raw.pitch<60)upAt||=now;
+    if(!upAt||now-Math.max(tSt,upAt)<250)ref=raw.yaw-start;
     const s=1-Math.exp(-dt*28),wrap=a=>((a%360)+540)%360-180;
     // The view holds its direction when the phone lies flat or faces the sky, where a direction
     // means nothing. Turned past the edge, the edge comes along: turning back works at once.
@@ -1657,7 +1670,7 @@ function duoBar(i,name){const d=document.createElement('div'),s=document.createE
 function duoBars(){document.querySelectorAll('#bars2 [data-i]').forEach(d=>{const h=duo.hp[+d.dataset.i];d.querySelector('b').style.width=h+'%';d.classList.toggle('down',h<=0)})}
 function duoDraw(now,isEarly){
   early=isEarly;if(isEarly){if(!duo.free)spend();drawMs=0;hurt()}else drawMs=now-bell;
-  if(raw)ref=raw.yaw;yaw=pitch=0;
+  aimFrom(duo.foes);
   dsend({up:1,ea:isEarly?1:0,dr:Math.round(drawMs)});
   go('fight');show('hud');$('ammo').className='w'+WEAPON.indexOf(me.w);
   tip('');hud();
@@ -2101,7 +2114,7 @@ function figure(f,ox,oy,kk){
     S(c,.8,a);S(hi,.34,b);
   };
   g.save();g.lineCap='round';g.lineJoin='round';g.translate(ox,oy);
-  if(!f.hung){g.fillStyle='#4a182a55';g.beginPath();g.ellipse(9*u,0,24*u,3.5*u,0,0,7);g.fill()}
+  if(!f.hung){g.fillStyle='#4a182a55';const q=(f.fall||0)**2;g.beginPath();g.ellipse(-36*u*q,0,(24+18*q)*u,3.5*u,0,0,7);g.fill()} // under the feet; it follows a body that falls
   if(f.fall){g.translate(0,-4*u*f.fall);g.rotate(-Math.PI/2*f.fall**2)}
   g.scale(u,-u);
 

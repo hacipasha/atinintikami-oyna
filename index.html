@@ -241,8 +241,7 @@ body:has(#menu:not([hidden])>:is(#card,#evs,#set,#eng,#inv,#tows):not([hidden]))
 @keyframes dwalk{to{transform:scale(calc(var(--s)*8))}}@keyframes ddark{from{opacity:.94}to{opacity:0}}@keyframes dfade{to{opacity:0}}@keyframes droom{from{transform:scale(.8)}}
 /* Full screen: the notch above and the home bar below stay clear of anything to read or press. */
 :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
-/* From the home screen an iPhone may lay the page out shorter than its glass: ask for the whole of it. */
-@media(display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh;height:100lvh}canvas#c,.ui{bottom:auto;height:100vh;height:100lvh}}
+body:has(#login:not([hidden])) #cb{display:none}
 /* An iPhone blurs the top of a page unless something solid is fixed there; the clock's strip takes this colour too. */
 #strip{display:none}.iosapp #strip{display:block;position:fixed;z-index:5;top:0;left:0;right:0;height:max(12px,var(--st));background:#2b1420}
 .iosapp #top{padding-top:max(18px,var(--st) + 7px)}.iosapp #hud{padding-top:max(22px,var(--st) + 10px)}.iosapp #cb.up{top:max(26px,var(--st) + 12px)}.iosapp #duo,.iosapp #login,.iosapp #friend{padding-top:max(12px,var(--st))}
@@ -3215,7 +3214,7 @@ requestAnimationFrame(frame);
 if(!onClaude){
   let asked=0;
   const fresh=async()=>{
-    if(document.hidden||Date.now()-asked<2e4||st!=='menu'||gate||net||duo||invite||fit||!$('chat').hidden)return;asked=Date.now();
+    if(document.hidden||Date.now()-asked<2e4||st!=='menu'&&gate!=='name'||gate&&(gate!=='name'||$('ln').value)||net||duo||invite||fit||!$('chat').hidden)return;asked=Date.now();
     try{
       const at=(await fetch(location.pathname,{method:'HEAD',cache:'no-store'})).headers.get('last-modified'),mine=Date.parse(document.lastModified);
       if(at&&Date.parse(at)-mine>2000&&sessionStorage.getItem('duel-new')!==at&&st==='menu'&&!net&&!duo){sessionStorage.setItem('duel-new',at);location.reload()}
@@ -3223,6 +3222,8 @@ if(!onClaude){
   };
   // the phone may settle its height only after the first picture
   setInterval(()=>{if(cv.clientHeight&&(cv.clientHeight!==H||cv.clientWidth!==W))size()},700);
+  // an iPhone can leave the page pushed up after its keyboard closes
+  addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement?.matches('input'))scrollTo(0,0)},60));
   setTimeout(fresh,1500);setInterval(fresh,6e4);document.addEventListener('visibilitychange',fresh);
 }
 }

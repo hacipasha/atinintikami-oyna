@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<!-- Added to the home screen the game opens like an app, without the browser's bars. -->
+<!-- Added to the home screen the game opens like an app, without the browser's bars. No status-bar-style here:
+     with black-translucent an iPhone draws a blurred band over the top of the page. -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikon-180.png">
 <link rel="icon" href="ikon-192.png">
@@ -11,7 +12,6 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Atın İntikamı">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Atın İntikamı</title>
 <meta name="claude:search" content="A first-person western quick-draw duel game in Turkish for phones. The home screen is a sunset frontier town where online players and computer gunslingers stand side by side; the player taps one to duel, designs a character, buys hats, coats and guns with gold won in duels, and sees a profile. The phone is lowered like a holstered gun, raised at the bell, aimed by turning and fired by tapping; touch and mouse also work. Also known as a gunslinger or cowboy showdown game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bevan&family=Bitter:wght@500;700&display=swap">
@@ -243,6 +243,9 @@ body:has(#menu:not([hidden])>:is(#card,#evs,#set,#eng,#inv,#tows):not([hidden]))
 :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 /* From the home screen an iPhone may lay the page out shorter than its glass: ask for the whole of it. */
 @media(display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh;height:100lvh}canvas#c,.ui{bottom:auto;height:100vh;height:100lvh}}
+/* An iPhone blurs the top of a page unless something solid is fixed there; the clock's strip takes this colour too. */
+#strip{display:none}.iosapp #strip{display:block;position:fixed;z-index:5;top:0;left:0;right:0;height:max(12px,var(--st));background:#2b1420}
+.iosapp #top{padding-top:max(18px,var(--st) + 7px)}.iosapp #hud{padding-top:max(22px,var(--st) + 10px)}.iosapp #cb.up{top:max(26px,var(--st) + 12px)}.iosapp #duo,.iosapp #login,.iosapp #friend{padding-top:max(12px,var(--st))}
 :root{--tb:max(0px,var(--sb) - 24px)}
 #top{padding-top:max(10px,var(--st) - 3px)}#tabs{padding-bottom:var(--tb)}#hud{padding-top:max(14px,var(--st) + 2px)}#toast{top:calc(64px + max(10px,var(--st) - 3px))}
 #cb{bottom:calc(64px + var(--tb))}#cb.hi:not(.up){bottom:calc(130px + var(--tb))}#cb.up{top:max(20px,var(--st) + 4px);bottom:auto}body:has(#menu:not([hidden])>#prof:not([hidden])) #cb:not(.up){top:calc(68px + max(10px,var(--st) - 3px));bottom:auto}
@@ -251,6 +254,7 @@ body:has(#menu:not([hidden])>:is(#card,#evs,#set,#eng,#inv,#tows):not([hidden]))
 </style>
 </head>
 <body>
+<script>if(navigator.standalone)document.documentElement.classList.add('iosapp')</script><div id="strip"></div>
 <canvas id="c" aria-label="Kasaba sokağında düello"></canvas>
 <div id="red"></div>
 

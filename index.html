@@ -1432,26 +1432,28 @@ function aimLim(y){
 }
 // With the sensor the muzzle always starts beside a rival, left or right by chance, never on one:
 // 8 to 10 degrees off, so he is still on the screen. The phone's own direction counts from there.
-let start=0,upAt=0;
+let start=0,upAt=0,pref=0,pWas=0,pAt=0,set=false;
+const CHEST=.5; // where the aim starts in height, in degrees: a rival's chest
 function aimFrom(foes){
-  yaw=pitch=mYaw=mPitch=start=upAt=0;if(mode!=='motion'||!raw)return;
+  yaw=pitch=mYaw=mPitch=start=upAt=0;set=false;if(mode!=='motion'||!raw)return;
   const L=foes.filter(f=>f.hp>0),all=L.flatMap(f=>[-1,1].map(q=>aimLim(f.x+q*rnd(8,10)))),room=x=>Math.min(...L.map(f=>Math.abs(f.x-x))),ok=all.filter(x=>room(x)>=5.9);
   if(!all.length)return;
   yaw=mYaw=start=ok.length?ok[Math.floor(Math.random()*ok.length)]:all.sort((a,b)=>room(b)-room(a))[0];
 }
 function aimStep(now,dt,m){
   if(m){
-    // While the arm is still swinging up, keep the street in front of the player.
-    // A phone that still lies flat has no direction yet: count from the moment it is up.
-    if(raw.pitch>-34&&raw.pitch<60)upAt||=now;
-    if(!upAt||now-Math.max(tSt,upAt)<250)ref=raw.yaw-start;
-    const s=1-Math.exp(-dt*28),wrap=a=>((a%360)+540)%360-180;
-    // The view holds its direction when the phone lies flat or faces the sky, where a direction
-    // means nothing. Turned past the edge, the edge comes along: turning back works at once.
-    let y=mYaw;
-    if(raw.pitch>-34&&raw.pitch<60)y=aimLim(wrap(raw.yaw-ref));
-    ref=raw.yaw-y;mYaw+=(y-mYaw)*s;
-    mPitch+=(clamp(raw.pitch,-13,LEASH.up)-mPitch)*s;
+    // However the phone is held when the gun is out, that is level: nobody holds it bolt upright.
+    // The aim waits at its start until the arm has stopped swinging up. A phone that lies flat or faces
+    // the sky has no direction, so there the view waits, and counts afresh once it is up again.
+    const s=1-Math.exp(-dt*28),wrap=a=>((a%360)+540)%360-180,held=Math.abs(raw.pitch)<(set?80:72);
+    if(Math.abs(raw.pitch-pWas)>5){pWas=raw.pitch;pAt=now}
+    if(!held){if(set)start=mYaw;upAt=0;set=false}else upAt||=now;
+    const up=now-Math.max(tSt,upAt);
+    if(!set&&held&&(up>250&&now-pAt>140||up>900))set=true;
+    let y=start,p=CHEST;
+    if(set){y=aimLim(wrap(raw.yaw-ref));p=clamp(raw.pitch-pref,-13,LEASH.up)}
+    // Turned past the edge, the edge comes along: turning back works at once.
+    ref=raw.yaw-y;pref=raw.pitch-p;mYaw+=(y-mYaw)*s;mPitch+=(p-mPitch)*s;
   }
   mYaw=aimLim(mYaw);mPitch=clamp(mPitch,-LEASH.up,LEASH.up);
   const j=calm?[0,0]:jolt(now);yaw=mYaw+j[0];pitch=mPitch+kick*kick*4+j[1];

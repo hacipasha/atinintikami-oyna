@@ -1126,7 +1126,7 @@ function town(all){
   if(card?.peer){card=crowd.find(c=>c.peer===card.peer)||null}
   if(st==='menu')tabs(true);
 }
-$('row').addEventListener('scroll',()=>{$('tbub').hidden=true},{passive:true});
+$('row').addEventListener('scroll',()=>{rowMoved=performance.now();if(!$('tbub').hidden)$('tbub').hidden=true},{passive:true});
 roomReady.then(room=>{
   if(!room){$('count').textContent='Çevrimdışısın, botlar burada';return}
   lobby=room;here();settled=1;setTimeout(townSettle,2500);
@@ -1166,7 +1166,9 @@ function portrait(cv){
   const {f,w,hh,d,h}=LIVE.get(cv),old=g;g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,hh);
   figure(f,w/2,hh-8,Math.min(hh-14,h||999)/19.6);g=old;
 }
+let rowMoved=-1e9; // while the street is pushed along, nobody in it is repainted: that keeps it smooth
 function living(){
+  if(performance.now()-rowMoved<220)return;
   if(calm||!(st==='menu'||st==='duo')||document.hidden||!LIVE.size)return;
   const L=[...LIVE.keys()];
   for(let i=0;i<L.length;i++){
@@ -2171,20 +2173,30 @@ const gate3=(F,S)=>{F('#6e303855','M-74 0 Q10 -7 104 0 Q10 7 -74 0Z');
     F('#4a2433','M-82 124 L82 124 L82 140 L-82 140Z');F('#8a4a3a','M-80 128 L80 128 L80 137 L-80 137Z');S('#4a2433',5,'M-52 98 L-30 124 M52 98 L30 124');
     S('#2b1420',2.5,'M-34 124 L-34 112 M34 124 L34 112');F('#4a2433','M-47 82 L47 82 L47 113 L-47 113Z');F('#ffe0ae','M-44 85 L44 85 L44 110 L-44 110Z')
   g.save();g.scale(1,-1);g.fillStyle='#4a2433';g.textAlign='center';g.textBaseline='middle';g.font='15.4px Bevan,Georgia,serif';g.fillText('Güle güle',0,-97.5,84);g.restore()};
+// part 1 = sky, 2 = ground
+function skyGround(c,hz,part){
+  const sky=part===1,G=c.createLinearGradient(0,sky?py(48):hz,0,sky?hz:py(-40));
+  for(const [a,q] of sky?[[0,'#1f6f78'],[.45,'#7fb0a0'],[.75,'#ffc98a'],[1,'#ff8f5c']]:[[0,'#eba062'],[.4,'#c96f45'],[1,'#8c4236']])G.addColorStop(a,q);
+  c.fillStyle=G;if(sky)c.fillRect(0,0,W,Math.max(0,hz)+1);else c.fillRect(0,Math.max(0,hz),W,H);
+}
+let BACK=null;
+function backdrop(hz){
+  const key=[cv.width,cv.height,W,H,k,hz]+'';if(BACK?.key===key)return BACK;
+  BACK||=document.createElement('canvas');BACK.width=cv.width;BACK.height=cv.height;BACK.key=key;BACK.d=cv.height/H;
+  const c=BACK.getContext('2d',{alpha:false});c.setTransform(BACK.d,0,0,BACK.d,0,0);skyGround(c,hz,1);skyGround(c,hz,2);return BACK;
+}
 function scene(){
   const full=yaw,gone=st==='menu'?full-HOME:0,layer=f=>{yaw=full-gone*(1-f)};
   layer(.05);
   const hz=py(1);
-  let G=g.createLinearGradient(0,py(48),0,hz);
-  G.addColorStop(0,'#1f6f78');G.addColorStop(.45,'#7fb0a0');G.addColorStop(.75,'#ffc98a');G.addColorStop(1,'#ff8f5c');
-  g.fillStyle=G;g.fillRect(0,0,W,Math.max(0,hz)+1);
+  // Sky and ground stand still at home: painted once and laid down whole, ground under the hills included.
+  const still=st==='menu'&&!sy;if(still)g.drawImage(backdrop(hz),0,0,W,H);else skyGround(g,hz,1);
   g.fillStyle='#ffe6a8';g.beginPath();g.arc(px(-3),py(7),5.2*k,0,7);g.fill();
   g.fillStyle='#ffd9a566';layer(.12);
   for(const [x,y,w] of[[-22,27,15],[6,33,20],[24,22,13],[-48,20,18],[52,30,20]]){g.beginPath();g.ellipse(px(x),py(y),w*k/2,.7*k,0,0,7);g.ellipse(px(x+3),py(y+.8),w*k/3.4,.8*k,0,0,7);g.fill()}
   layer(.2);for(let x=-180;x<180;x+=30){const h=7+((x*x)%5);poly([[x,1],[x+3,h-1],[x+5,h],[x+14,h],[x+16,h-3],[x+22,h-4],[x+25,1]],'#d9785a')}
   layer(.3);for(let x=-172;x<180;x+=37)poly([[x,1],[x+6,4.5],[x+13,4],[x+20,1]],'#b45a50');
-  G=g.createLinearGradient(0,hz,0,py(-40));G.addColorStop(0,'#eba062');G.addColorStop(.4,'#c96f45');G.addColorStop(1,'#8c4236');
-  g.fillStyle=G;g.fillRect(0,Math.max(0,hz),W,H);
+  if(!still)skyGround(g,hz,2);else g.drawImage(BACK,0,Math.round(hz*BACK.d),BACK.width,Math.ceil(2*k*BACK.d),0,Math.round(hz*BACK.d)/BACK.d,W,Math.ceil(2*k*BACK.d)/BACK.d); // the feet of the hills
   // the road leans as you pass: its far end hangs back with the hills, its near end keeps up with the people
   yaw=full;{const a=gone*.7,b=-gone*.9;
     poly([[a-1.5,1],[a+1.5,1],[b+39.3,-70],[b-39.3,-70]],'#f2b27433');

@@ -92,6 +92,9 @@ ol{margin:8px 0 0;padding-left:22px;font-size:15px}summary{cursor:pointer;min-he
 #inv{z-index:4;inset:auto 0 0}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 #toast{position:fixed;left:16px;right:16px;top:74px;margin:auto;max-width:420px;z-index:9;padding:12px 16px;border-radius:6px;background:#ffe9c4;color:var(--ink);font-weight:700;text-align:center;pointer-events:none}
+#abil{display:grid;gap:8px}.abh{display:flex;justify-content:space-between;align-items:center;gap:10px}.abh h3{margin:0;font:400 20px/1.2 Bevan,Georgia,serif;color:#ffe9c4}#abp{font-weight:700;font-size:14px;color:#e8c3a6}#abp.on{background:#ffc65c;color:#2b1420;padding:4px 10px;border-radius:99px}
+#abl{display:grid;gap:8px}.ab{display:grid;grid-template-columns:34px minmax(0,1fr) 48px;gap:4px 12px;align-items:center;background:#4a2433;border-radius:6px;padding:9px 9px 9px 12px}.ab svg{width:32px;height:32px;display:block}.ab b{display:flex;justify-content:space-between;gap:8px;font-size:16px;color:#ffe9c4}.ab b em{font-style:normal;color:#ffc65c;white-space:nowrap}.ab small{display:block;font-size:13px;line-height:1.3;color:#e8c3a6}
+.pips{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:6px}.pips i{height:7px;border-radius:2px;background:#2b1420}.pips i.on{background:#ffc65c}.ab button{width:48px;height:48px;min-height:0;padding:0;font:400 26px/1 Bevan,Georgia,serif;display:grid;place-items:center}.ab button:disabled{background:#3a1c2a;color:#8d6a68;box-shadow:none}
 #gain{font:400 20px/1.3 Bevan,Georgia,serif;color:var(--gold)}
 #msg{justify-content:center;text-align:center;padding:24px;gap:14px;background:#2b1420cc}
 #msg h2{font-size:46px}
@@ -138,6 +141,8 @@ label{display:grid;gap:5px;font-size:14px}
 #mine{width:min(100% - 16px,444px);flex:none;margin:6px 0 10px;border-radius:4px;background:var(--gold);color:var(--ink);border:0;padding:4px 16px 4px 12px}#mine u,#mine span{color:var(--ink)}
 #rank .note{padding:10px 20px;text-align:center;max-width:460px}
 #cb{position:fixed;z-index:2;right:max(9px,10% - 24px);bottom:64px;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--gold),0 4px 0 2px #1d0c15;display:grid;place-items:center}
+body:has(#menu:not([hidden])>#prof:not([hidden])) #cb:not(.up){top:78px;bottom:auto}
+@media(max-width:350px){.ab{grid-template-columns:26px minmax(0,1fr) 44px;gap:4px 8px;padding-left:8px}.ab svg{width:26px;height:26px}.ab b{font-size:15px;gap:4px}.ab button{width:44px;height:44px}}
 #cb.up{top:20px;bottom:auto;z-index:4}
 /* room for the chat button above the Çete tab */
 #row{padding-bottom:12px!important}#cb.hi:not(.up){bottom:130px}#wear .sheet,#prof .sheet{padding-bottom:12px}#wear .sheet::after,#prof .sheet::after{content:"";height:46px}#wear #buy{margin-right:60px}#team .sheet{padding-bottom:14px}#team .join{padding-right:62px}@media(min-width:620px){#team .join,#wear #buy{padding-right:0;margin-right:0}}#mine{padding-right:74px!important}#rank .note{padding:14px 76px 26px}#list{padding-bottom:62px}
@@ -241,6 +246,7 @@ body:has(#menu:not([hidden])>:is(#card,#evs,#set,#eng,#inv,#tows):not([hidden]))
     <div class="sheet fit">
       <div class="sub">Kasabadaki adın<div class="named"><b id="nick"></b><svg viewBox="0 0 18 22" aria-hidden="true"><path d="M4.500 10V6.500a4.500 4.500 0 0 1 9 0V10" fill="none" stroke="#e8c3a6" stroke-width="2.600"/><rect x="1" y="9.500" width="16" height="12" rx="2" fill="#ffc65c"/><path d="M9 13.500v4" stroke="#2b1420" stroke-width="2.600" stroke-linecap="round"/></svg></div><small>Kullanıcı adı değiştirilemez.</small></div>
       <div><p id="lvt"></p><div class="xp"><i id="xp"></i></div></div>
+      <section id="abil" aria-labelledby="abh"><div class="abh"><h3 id="abh">Özellikler</h3><span id="abp" role="status"></span></div><div id="abl"></div></section>
       <div class="stats" id="stats"></div>
       <div class="pick how" role="group" aria-label="Kontrol"></div>
       <button id="bf" class="alt">Kodla özel düello</button>
@@ -362,7 +368,6 @@ const T={
   empty:420,         // ms between the last shot and the hands starting to reload by themselves
   jolt:500,          // ms the aim of a player who was hit keeps shaking
   sway:6,            // how far it shakes, in degrees (a body is about 5 wide, a head 3)
-  early:100,         // health lost for drawing early: all of it, the duel is lost
 };
 // Weapons. bullet = ms per round while reloading, open = ms to open the gun first. gap = ms between two shots: the character works the hammer, pump or lever alone.
 // Every weapon is free: none may be better, only different.
@@ -416,17 +421,22 @@ const energy=()=>EN.max-Math.ceil(lackMs()/EN.step);
 const nextIn=()=>{const m=lackMs(),t=Math.ceil((m%EN.step||EN.step)/1000);return m?Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):''};
 function spend(){if(net||duo?.free)return;P.full=Math.max(Date.now(),P.full)+EN.step;save()}
 const COUNT=['gold','xp','w','l','bounty','rope']; // rope: how many are left, each throw uses one up
-const NEW={n:'',look:[1,0,0,1,1,0,0,0,1,0,0,0],own:[],gold:100,xp:0,w:0,l:0,bounty:100,rope:0,best:0,full:0};
+const NEW={n:'',look:[1,0,0,1,1,0,0,0,1,0,0,0],own:[],gold:100,xp:0,w:0,l:0,bounty:100,rope:0,best:0,full:0,st:[0,0,0,0]};
 let P={...NEW},base=null,store=null,syncing=false,again=false;
 const n0=v=>Number.isFinite(v)?Math.max(0,Math.round(v)):0;
 const okLook=a=>KEYS.map((q,i)=>{const v=Array.isArray(a)?a[i]:0;return Number.isInteger(v)&&PART[q].i[v]?v:0});
+const level=x=>Math.floor(Math.sqrt(x/60))+1, xpAt=l=>60*(l-1)**2;
+// Abilities: points spent on health, reloading, walking and head shots. Never more than the levels have earned.
+const AB_MAX=10;
+const abRead=a=>Array.isArray(a)?[0,1,2,3].map(i=>Math.min(AB_MAX,n0(a[i]))):null;
+function abFit(a,xp){const o=abRead(a)||[0,0,0,0];let over=o.reduce((x,y)=>x+y,0)-(level(xp)-1);for(let i=3;over>0&&i>=0;i--){const v=Math.min(over,o[i]);o[i]-=v;over-=v}return o}
 function clean(d){
   const o={n:typeof d.n==='string'?d.n.slice(0,12):'',look:okLook(d.look),own:[...new Set(Array.isArray(d.own)?d.own.filter(x=>typeof x==='string').slice(0,200):[])],best:n0(d.best),full:Math.min(n0(d.full),Date.now()+EN.max*EN.step)};
   for(const c of COUNT)o[c]=n0(d[c]);
+  o.st=abFit(d.st,o.xp);
   return o;
 }
 try{const d=JSON.parse(localStorage.getItem('duel-save'));if(d){P=clean(d.p);base=d.b&&clean(d.b)}}catch{}
-const level=x=>Math.floor(Math.sqrt(x/60))+1, xpAt=l=>60*(l-1)**2;
 function keep(){try{localStorage.setItem('duel-save',JSON.stringify({p:P,b:base}))}catch{}}
 function save(){keep();bar();here();sync();post()}
 async function sync(){
@@ -439,6 +449,7 @@ async function sync(){
       if(q.exists){
         const d=clean(q.data()),b=base||NEW,same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
         for(const c of COUNT)P[c]=Math.max(0,d[c]+P[c]-b[c]);
+        P.st=abFit(P.st.map((v,i)=>d.st[i]+v-(b.st||NEW.st)[i]),P.xp);
         P.own=[...new Set([...d.own,...P.own])];
         if(same(P.look,b.look))P.look=d.look;
         if(d.n)P.n=d.n; // a name is chosen once: the account's always wins
@@ -737,8 +748,9 @@ function go(s){st=s;tSt=performance.now()}
 function begin(){
   const f=net?{...FRIEND,prize:net.opp.bo,name:net.opp.n,look:net.opp.k}:FOES[foeI];
   const w=WEAPON[P.look[7]||0];
-  me={hp:100,w,ammo:w.mag,cocked:true,cockAt:0,last:-1e9};want=0;meHang=-1e9;
-  foe={...f,hp:100,x:rnd(6,13)*(Math.random()<.5?-1:1),to:0,up:0,flash:0,fall:0,w:WEAPON[f.look[7]||0],next:0,n:0,walk:0,hurt:0};
+  const mx=abHp(P.st),fx0=net?net.opp.a:null;
+  me={hp:mx,max:mx,q:abQuick(P.st),w,ammo:w.mag,cocked:true,cockAt:0,last:-1e9};want=0;meHang=-1e9;
+  foe={...f,speed:f.speed*abPace(fx0),hp:abHp(fx0),max:abHp(fx0),x:rnd(6,13)*(Math.random()<.5?-1:1),to:0,up:0,flash:0,fall:0,w:WEAPON[f.look[7]||0],next:0,n:0,walk:0,hurt:0};
   foe.to=foe.x;
   hurtT=-1e9;dyT=0;shots=hits=drawMs=kick=flash=relT=0;fx=[];early=reloading=pulled=false;rp=ejT=thm=0;
   yaw=pitch=mYaw=mPitch=0;
@@ -752,7 +764,7 @@ function toWait(now,at=now+rnd(...T.wait)){
 function ring(now){spend();go('signal');bell=now;foe.next=net?Infinity:now+foe.react*rnd(.85,1.2);snd.bell();buzz(200);say('Çek!','')}
 function drawGun(now,isEarly){
   early=isEarly;
-  if(isEarly){spend();me.hp-=T.early;bell=now;foe.next=Infinity;drawMs=0;hurt()}
+  if(isEarly){spend();me.hp=0;bell=now;foe.next=Infinity;drawMs=0;hurt()}
   else drawMs=now-bell;
   aimFrom([foe]);
   if(net)send({up:1,ea:isEarly?1:0,dr:Math.round(drawMs)});
@@ -767,7 +779,7 @@ $('mg').onpointerdown=e=>{e.preventDefault();pull()};$('mg').onclick=pull;
 let tipT=0;
 function tip(t,ms=1800){$('tip').hidden=!t;$('tip').textContent=t;tipT=t?performance.now()+ms:0}
 function hud(){
-  if(duo)duoBars();else $('hp').style.width=Math.max(0,me.hp)+'%',$('hf').style.width=Math.max(0,foe.hp)+'%';
+  if(duo)duoBars();else $('hp').style.width=Math.max(0,me.hp/me.max*100)+'%',$('hf').style.width=Math.max(0,foe.hp/foe.max*100)+'%';
   $('ammo').innerHTML=Array.from({length:me.w.mag},(_,i)=>`<s class="${i<me.ammo?'':'x'}"></s>`).join('');gearUI();
 }
 // A hit throws the aim itself, not only the picture: the view swings while the crosshair stays put.
@@ -787,9 +799,10 @@ function fire(){
   let sum=0,head=false;const R=duo?duo.foes.filter(f=>f.hp>0):[foe],got=new Map();const J=calm?jolt(me.last):[0,0];
   for(let i=0;i<(w.pellets||1);i++){
     const a=rnd(0,7),q=w.spread?w.spread*Math.sqrt(Math.random()):0,x=yaw+J[0]+Math.cos(a)*q,y=pitch+J[1]+Math.sin(a)*q,f=R.find(f=>hitPart(x,y,f)),p=f&&hitPart(x,y,f);
-    if(p){wound(f,x,y,p,w);sum+=w.dmg[p];got.set(f,(got.get(f)||0)+w.dmg[p]);head||=p==='head'}
+    if(p){wound(f,x,y,p,w);got.set(f,(got.get(f)||0)+w.dmg[p]*(p==='head'?1+mine(3)*.02:1));head||=p==='head'}
     else if(!w.pellets||i%2)fx.push({x,y,t:0,dust:1});
   }
+  for(const [f,v] of got){got.set(f,Math.round(v));sum+=Math.round(v)}
   if(sum){
     hits++;for(const [f,v] of got){f.hp-=v;f.hurt=1;if(duo){duo.my.d[f.slot]+=v;f.mine=(f.mine||0)+v}}snd.hit();
     fx.push({x:yaw,y:pitch,t:0,txt:(head&&!w.pellets?'Kafa! -':'-')+sum});
@@ -806,7 +819,7 @@ function cock(least=120){
   const n=performance.now();me.cockAt=Math.max(n+least,me.last+me.w.gap);snd.slide();ejT=n;
 }
 function reload(on,now){
-  reloading=on;relS=now;relT=now+me.w.open;me.cocked=false;me.cockAt=0;
+  reloading=on;relS=now;relT=now+me.w.open*me.q;me.cocked=false;me.cockAt=0;
   if(on)snd.open(me.w);else snd.slide();
   if(!on&&me.ammo)me.cockAt=Math.max(now+150,me.last+me.w.gap);
 }
@@ -903,7 +916,7 @@ function hitPart(ax=yaw,ay=pitch,f=foe){
 }
 function foeFire(now){
   foe.n++;foe.flash=1;
-  if(Math.random()<Math.min(.85,foe.acc+foe.n*.03)*(hung(foe)?.25:1)){
+  if(Math.random()<Math.min(.85,foe.acc+foe.n*.03)*(hung(foe)?.25:1)/abPace(P.st)){
     snd.shot(true,foe.w);
     me.hp-=Math.round(rnd(...foe.dmg));hurt();hud();
     if(me.hp<=0)finish(false);
@@ -932,9 +945,9 @@ function results(){
   save();powers();if(net)send({bo:P.bounty}); // the next round is for the new sum
   $('eh').textContent=win?'Kazandın':early?'Erken çektin':'Vuruldun';
   $('ep').textContent=win?(net&&net.o.ea?foe.name+' zil çalmadan çekti, düelloyu sen aldın.':foe.name+' yere serildi.'):early?'Zil çalmadan çektin, düelloyu kaybettin.':foe.name+' bu sefer senden hızlıydı.';
-  $('gain').textContent=[win?'+'+gold+' altın':'',nl>lv?(win?'seviye ':'Seviye ')+nl+' oldun, enerjin doldu':''].filter(Boolean).join(', ');$('gain').hidden=!win&&nl<=lv;
+  $('gain').textContent=[win?'+'+gold+' altın':'',nl>lv?(win?'seviye ':'Seviye ')+nl+' oldun, enerjin doldu, '+(nl-lv)+' özellik puanı kazandın':''].filter(Boolean).join(', ');$('gain').hidden=!win&&nl<=lv;
   // Drawing early costs the duel, but it is no damage of anybody's.
-  const cap=v=>clamp(Math.round(v),0,100),dealt=cap(net?net.my.dd:100-foe.hp),taken=cap(net?net.o.dd:early?0:100-me.hp);
+  const cap=(v,m)=>clamp(Math.round(v),0,m),dealt=cap(net?net.my.dd:foe.max-foe.hp,foe.max),taken=cap(net?net.o.dd:early?0:me.max-me.hp,me.max);
   $('res').innerHTML=[[dealt,'Verdiğin hasar',1],[taken,'Rakibin hasarı',1],[early?'Erken':sec(drawMs),'Çekiş'],[hits+'/'+shots,'İsabet'],net?[net.o.ea?'Erken':sec(net.o.dr),'Rakip çekiş']:[sec(P.best),'En hızlı']].map(r=>`<div${r[2]?' class="h"':''}><b>${r[0]}</b>${r[1]}</div>`).join('');
 }
 const sec=v=>v?(v/1000).toFixed(2).replace('.',',')+' sn':'–';
@@ -1264,7 +1277,24 @@ function ranks(){
   $('rn').hidden=at>=0;$('rn').textContent=P.w+P.l?'Bu listeye girmek için bir düello kazan.':'İlk düellonu yap, afişin buraya asılsın.';
   draw.forEach(([v,l])=>bust(v,l));
 }
+// ---- Abilities: every level is worth one point, and the player says where it goes.
+const INKS='stroke="#1d0c15" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"',ABIL=[
+  ['Dayanıklılık','Canın artar',v=>'+'+v*2+' can',`<path fill="#d8412f" ${INKS} d="M24 42C8 31 4 23 6 15 9 6 20 6 24 14 28 6 39 6 42 15 44 23 40 31 24 42Z"/><path d="M12 19q1-6 6-6" fill="none" stroke="#ffb09a" stroke-width="3" stroke-linecap="round"/>`],
+  ['El çabukluğu','Mermiyi daha hızlı doldurursun',v=>'%'+v*3+' hızlı',[8,19.5,31].map(x=>`<path fill="#e0a53e" ${INKS} d="M${x} 20h9v20h-9z"/><path fill="#b8693c" ${INKS} d="M${x} 20q0-10 4.500-14 4.500 4 4.500 14z"/><path fill="#ffe08a" d="M${x+2} 23h2v14h-2z"/>`).join('')],
+  ['Hareket hızı','Seni vurmak zorlaşır',v=>'%'+v*3+' hızlı',`<path d="M3 17h9M1 25h8M4 33h6" fill="none" stroke="#ffe9c4" stroke-width="3" stroke-linecap="round"/><path fill="#8a4a2c" ${INKS} d="M17 5h15v19q0 5 6 7 7 2 7 9H17z"/><path fill="#c07a48" d="M19 8h4v24h-4z"/><path fill="#2b1420" ${INKS} d="M16 38h30v5H25l-1-2v3h-8z"/><path d="M17 11h15" stroke="#ffc65c" stroke-width="3"/>`],
+  ['Keskin nişan','Kafa vuruşun daha çok hasar verir',v=>'%'+v*2+' fazla',`<circle cx="24" cy="24" r="17" fill="#f6e3c0" ${INKS}/><circle cx="24" cy="24" r="11" fill="#d8412f" ${INKS}/><circle cx="24" cy="24" r="4.500" fill="#ffe9c4" ${INKS}/><path d="M24 2v9M24 37v9M2 24h9M37 24h9" fill="none" stroke="#1d0c15" stroke-width="3" stroke-linecap="round"/>`]];
+const abLeft=()=>Math.max(0,level(P.xp)-1-P.st.reduce((a,b)=>a+b,0));
+// They count in every duel. A page opened before abilities existed knows nothing of them, so with one of those in it nobody's count.
+const abOn=()=>net?!!net.opp?.a:!duo||duo.G.seats.every((s,i)=>!s||isBot(s)||!duo.who[i]||!!duo.who[i].a);
+const mine=i=>abOn()?P.st[i]:0,abHp=a=>100+(a&&abOn()?a[0]*2:0),abPace=a=>1+(a&&abOn()?a[2]*.03:0),abQuick=a=>1-(a&&abOn()?a[1]*.03:0);
+const seatAb=i=>isBot(duo.G.seats[i])?null:duo.who[i]?.a;
+function abilities(){
+  const n=abLeft(),S=P.st;$('abp').textContent=n?n+' puanın var':'Seviye atlayınca puan gelir';$('abp').className=n?'on':'';
+  $('abl').innerHTML=ABIL.map(([t,d,f,s],i)=>`<div class="ab"><svg viewBox="0 0 48 48" aria-hidden="true">${s}</svg><div><b>${t}<em>${f(S[i])}</em></b><small>${d}</small><div class="pips" role="img" aria-label="${S[i]} / ${AB_MAX}">${'<i class="on"></i>'.repeat(S[i])+'<i></i>'.repeat(AB_MAX-S[i])}</div></div><button data-i="${i}" aria-label="${t} artır"${n&&S[i]<AB_MAX?'':' disabled'}>+</button></div>`).join('');
+}
+$('abl').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||!abLeft())return;const S=[...P.st];S[+b.dataset.i]++;P.st=S;audio();snd.ok();save();abilities()};
 function profile(){
+  abilities();
   $('nick').textContent=nameOf();$('lo').hidden=!window.hesap;
   const l=level(P.xp),a=xpAt(l),b=xpAt(l+1);
   $('lvt').textContent='Seviye '+l+', sonraki seviyeye '+(b-P.xp)+' puan';$('xp').style.width=(P.xp-a)/(b-a)*100+'%';
@@ -1286,7 +1316,7 @@ function read(p){
   for(const f in FRESH)o[f]=num(x[f],0,1e15);
   o.r=num(x.r,0,1e6);o.k=okLook(x.k);o.n=typeof x.n==='string'&&x.n.trim().slice(0,12)||'Rakip';o.bo=bountyOf(x.bo);
   o.sy=!!x.sy;o.lock=typeof x.o==='string'?x.o:'';o.b=x.b&&typeof x.b==='object'?{r:num(x.b.r,0,1e6),at:num(x.b.at,0,1e15)}:null;
-  o.p=num(x.p,0,1e15);o.q=Array.isArray(x.q)?x.q:[];o.peer=p.peer;
+  o.a=abRead(x.a);o.p=num(x.p,0,1e15);o.q=Array.isArray(x.q)?x.q:[];o.peer=p.peer;
   return o;
 }
 let joinN=0;
@@ -1299,7 +1329,7 @@ async function joinRoom(code,call){
     const room=await hall.join('duel-'+code);
     if(id!==joinN||st!==from||net){room.leave();return}
     toast('');
-    net={room,code,call,opp:null,o:{...FRESH,r:0},my:{v:1,n:nameOf(),k:P.look,bo:P.bounty,r:0,o:'',sy:0,...FRESH},host:false,off:0,rtt:1e9,n:0,seen:0,probe:0,lostAt:0};
+    net={room,code,call,opp:null,o:{...FRESH,r:0},my:{v:1,a:P.st,n:nameOf(),k:P.look,bo:P.bounty,r:0,o:'',sy:0,...FRESH},host:false,off:0,rtt:1e9,n:0,seen:0,probe:0,lostAt:0};
     const me0=net,fail=()=>{if(net===me0){menu();toast('Bağlantı kesildi. Yeniden katılmayı dene.')}};
     room.onPeers(c=>{if(net===me0)onPeers(c.peers)},fail);
     send({});lobbyWait();
@@ -1338,7 +1368,7 @@ function apply(o){
   const was=net.o;net.o=o;
   if(o.r!==was.r)return;
   if(o.ea&&!was.ea){
-    foe.hp-=T.early;hud();
+    foe.hp=0;hud();
     if(['holster','wait','signal','fight'].includes(st)){send({kt:shared()});go('fight');show('hud');$('fn').textContent=foe.name;finish(true);tip(foe.name+' erken çekti')}
   }
   if(o.s>was.s){foe.flash=1;if(o.dd<=was.dd&&me.hp>0)snd.whiz(foe.w);else snd.shot(true,foe.w)}
@@ -1409,7 +1439,7 @@ function hands(now){
   if(!me.ammo&&!reloading&&now-me.last>T.empty)reload(true,now);
   if(now-me.last>160)cock();
   if(me.cockAt&&now>=me.cockAt){me.cocked=true;me.cockAt=0;snd.cock();buzz(25);if(now-want<260){want=0;fire()}}
-  if(reloading&&now-relT>me.w.bullet){
+  if(reloading&&now-relT>me.w.bullet*me.q){
     if(me.ammo<me.w.mag){me.ammo++;relT=now;snd.load(me.w);buzz(20);hud()}
     else reload(false,now);
   }
@@ -1533,7 +1563,7 @@ async function joinDuo(code,make,call){
   else{toast('Canlı bağlantı kurulamadı. İnternetini kontrol edip yeniden dene.');return}
   if(id!==joinN||st!==from){room.leave();return}
   toast(hall?'':'Çevrimdışısın, çeteleri botlar doldurur.');
-  duo={room,code,solo:!hall,my:{v:2,n:nameOf(),k:P.look,bo:P.bounty,hs:make?1:0,H:null,rd:0,sy:0,want:-1,p:0,q:[],...CLEAN()},
+  duo={room,code,solo:!hall,my:{v:2,a:P.st,n:nameOf(),k:P.look,bo:P.bounty,hs:make?1:0,H:null,rd:0,sy:0,want:-1,p:0,q:[],...CLEAN()},
     id:'',host:!!make,G:newG(),off:0,rtt:1e9,n:0,probe:0,probeT:0,seen:{},gone:{},noHost:0,lostAt:0,last:[],S:[],hp:[100,100,100,100],who:[],foes:[],ai:[],seat:-1,over:false,win:false,vwT:0,key:''};
   if(!duo.solo)try{location.hash='iki-'+code}catch{}
   duo.room.onPeers?.(()=>{},()=>{if(duo?.room===room){menu();toast('Bağlantı kesildi. Yeniden katılmayı dene.')}});
@@ -1571,7 +1601,7 @@ function duoSync(now){
   }
   const G=D.G,by=new Map(ps.map(p=>[p.peer,p]));
   D.seat=G.seats.indexOf(D.id);
-  G.seats.forEach((s,i)=>{const p=by.get(s);if(p){const x=X(p);D.who[i]={id:s,n:typeof x.n==='string'&&x.n.trim().slice(0,12)||'Silahşor',k:okLook(x.k),bo:bountyOf(x.bo),rd:!!x.rd,sy:!!x.sy}}else if(D.who[i]&&D.who[i].id!==s)D.who[i]=null});
+  G.seats.forEach((s,i)=>{const p=by.get(s);if(p){const x=X(p);D.who[i]={id:s,n:typeof x.n==='string'&&x.n.trim().slice(0,12)||'Silahşor',k:okLook(x.k),bo:bountyOf(x.bo),a:abRead(x.a),rd:!!x.rd,sy:!!x.sy}}else if(D.who[i]&&D.who[i].id!==s)D.who[i]=null});
   if(D.seat>=0)G.seats.forEach((s,i)=>{if(i!==D.seat&&side(i)===side(D.seat)&&by.has(s))hear('t',s,D.who[i].n,D.who[i].k,X(by.get(s)).c)});
   // A phone that left keeps the damage it already did.
   D.S=G.seats.map((s,i)=>{
@@ -1579,7 +1609,7 @@ function duoSync(now){
     if(o&&o.r===G.r)D.last[i]=o;
     return D.last[i]&&D.last[i].r===G.r?D.last[i]:CLEAN();
   });
-  D.hp=D.S.map((o,i)=>G.out.includes(i)?0:Math.max(0,100-(o.ea?T.early:0)-D.S.reduce((v,q,j)=>v+(side(j)!==side(i)?q.d[i]:0),0)));
+  D.hp=D.S.map((o,i)=>G.out.includes(i)?0:Math.max(0,o.ea?0:abHp(seatAb(i))-D.S.reduce((v,q,j)=>v+(side(j)!==side(i)?q.d[i]:0),0)));
   if(D.host)duoHost(now,ps,by,X);
 }
 function duoHost(now,ps,by,X){
@@ -1623,7 +1653,7 @@ function duoBots(now){
     if(o.rl){if(now<a.end)return;o.rl=0;a.next=now+450;ch=true}
     if(now<a.next)return;
     o.s++;a.n++;ch=true;
-    if(Math.random()<Math.min(.7,(f.acc+a.n*.02)*.8)*(swing(D.hung[i])?.25:1))o.d[o.tg]+=Math.round(rnd(...f.dmg));
+    if(Math.random()<Math.min(.7,(f.acc+a.n*.02)*.8)*(swing(D.hung[i])?.25:1)/abPace(seatAb(o.tg)))o.d[o.tg]+=Math.round(rnd(...f.dmg));
     a.next=now+Math.max(w.gap,f.gap*rnd(.75,1.25));
     if(o.s%w.mag===0){o.rl=1;a.end=now+T.empty+w.open+w.bullet*(w.mag+.5)}
   });
@@ -1657,15 +1687,15 @@ function duoReady(){
   if(!duo||duo.seat<0)return;audio();
   if(duo.my.rd){dsend({rd:0});return}
   if(!mates()&&energy()<1){toast('Enerjin bitti. Gerçek oyuncuyla oynamak bedava.');return}
-  duo.my.k=P.look;dsend({rd:1,n:nameOf(),k:P.look,bo:P.bounty});
+  duo.my.k=P.look;dsend({rd:1,a:P.st,n:nameOf(),k:P.look,bo:P.bounty});
 }
 function duoStart(){
   const D=duo,G=D.G,t=side(D.seat),w=WEAPON[P.look[7]||0];
   Object.assign(D.my,CLEAN());dsend({...CLEAN(),r:G.r,rd:0,want:-1});
   D.over=D.win=false;D.view=D.seat;D.mate=D.seat^1;D.prev=null;D.free=mates()>0;eyes=null;
-  me={hp:100,w,ammo:w.mag,cocked:true,cockAt:0,last:-1e9};want=0;meHang=-1e9;D.rope={};D.hung={};
+  me={hp:100,max:100,q:abQuick(P.st),w,ammo:w.mag,cocked:true,cockAt:0,last:-1e9};want=0;meHang=-1e9;D.rope={};D.hung={};
   D.foes=[0,1].map(q=>{const i=(1-t)*2+q,k=seatLook(i),lo=q?2.5:-15,hi=q?15:-2.5,x=rnd(lo+1,hi-3*q);
-    return{slot:i,name:seatName(i),look:k,x,to:x,lo,hi,up:0,flash:0,fall:0,hurt:0,walk:0,speed:6.5,hp:100,w:WEAPON[k[7]||0],n:0,next:0,prize:isBot(G.seats[i])?FOES[+G.seats[i][1]].prize:D.who[i]?.bo||100,xp:isBot(G.seats[i])?FOES[+G.seats[i][1]].prize:FRIEND.xp}});
+    return{slot:i,name:seatName(i),look:k,x,to:x,lo,hi,up:0,flash:0,fall:0,hurt:0,walk:0,speed:6.5*abPace(seatAb(i)),hp:100,w:WEAPON[k[7]||0],n:0,next:0,prize:isBot(G.seats[i])?FOES[+G.seats[i][1]].prize:D.who[i]?.bo||100,xp:isBot(G.seats[i])?FOES[+G.seats[i][1]].prize:FRIEND.xp}});
   D.mateName=seatName(D.mate);D.mateLook=seatLook(D.mate);D.mateBot=isBot(G.seats[D.mate]);
   foe=D.foes[0];
   hurtT=-1e9;dyT=0;shots=hits=drawMs=kick=flash=relT=0;fx=[];early=reloading=pulled=false;rp=ejT=thm=0;yaw=pitch=mYaw=mPitch=0;
@@ -1675,7 +1705,7 @@ function duoStart(){
   go('holster');say('Hazırlan','Zil çalınca Emaneti çek düğmesine bas.');
 }
 function duoBar(i,name){const d=document.createElement('div'),s=document.createElement('span'),b=document.createElement('i');s.textContent=name;b.append(document.createElement('b'));d.append(s,b);d.dataset.i=i;return d}
-function duoBars(){document.querySelectorAll('#bars2 [data-i]').forEach(d=>{const h=duo.hp[+d.dataset.i];d.querySelector('b').style.width=h+'%';d.classList.toggle('down',h<=0)})}
+function duoBars(){document.querySelectorAll('#bars2 [data-i]').forEach(d=>{const h=duo.hp[+d.dataset.i];d.querySelector('b').style.width=h/abHp(seatAb(+d.dataset.i))*100+'%';d.classList.toggle('down',h<=0)})}
 function duoDraw(now,isEarly){
   early=isEarly;if(isEarly){if(!duo.free)spend();drawMs=0;hurt()}else drawMs=now-bell;
   aimFrom(duo.foes);
@@ -1688,7 +1718,7 @@ function duoWatch(now){
   const D=duo;st='watch';dyT=0;kick=flash=rp=0;reloading=false;fx=[];hurtT=-1e9;
   const w=WEAPON[D.mateLook[7]||0],o=D.S[D.mate];
   eyes=D.mateLook;D.view=D.mate;meHang=-1e9;D.ws=o.s;D.wr=0;
-  me={hp:100,w,ammo:w.mag-o.s%w.mag,cocked:true,cockAt:0,last:-1e9};
+  me={hp:100,max:100,q:abQuick(seatAb(D.mate)),w,ammo:w.mag-o.s%w.mag,cocked:true,cockAt:0,last:-1e9};
   show('hud');$('ammo').className='w'+WEAPON.indexOf(w);hud();
   tip('Ortağının gözünden: '+D.mateName,1e9);
 }
@@ -1703,8 +1733,8 @@ function watchStep(now,dt){
     D.foes.forEach((f,i)=>{const x=o.vw[2+i],d=x-f.x;f.walk=f.hp>0&&Math.abs(d)>.12?f.walk+dt*9:0;f.x+=d*s});
   }else D.foes.forEach(f=>roam(f,dt));
   if(o.s>D.ws){D.ws=o.s;me.ammo=Math.max(0,me.ammo-1);me.last=now;me.cocked=false;me.cockAt=0;shots++;kick=flash=1;snd.shot(false,w);hud()}
-  if(!!o.rl!==reloading){reloading=!!o.rl;me.cockAt=0;if(reloading){relS=now;relT=now+w.open;me.ammo=0;snd.open(w)}else{me.ammo=w.mag;me.cocked=true;snd.slide()}hud()}
-  if(reloading){if(now-relT>w.bullet&&me.ammo<w.mag){me.ammo++;relT=now;snd.load(w);hud()}}
+  if(!!o.rl!==reloading){reloading=!!o.rl;me.cockAt=0;if(reloading){relS=now;relT=now+w.open*me.q;me.ammo=0;snd.open(w)}else{me.ammo=w.mag;me.cocked=true;snd.slide()}hud()}
+  if(reloading){if(now-relT>w.bullet*me.q&&me.ammo<w.mag){me.ammo++;relT=now;snd.load(w);hud()}}
   else if(!me.cocked&&me.ammo){if(!me.cockAt&&now-me.last>180){me.cockAt=me.last+w.gap;ejT=now;snd.slide()}else if(me.cockAt&&now>me.cockAt){me.cocked=true;me.cockAt=0;snd.cock()}}
 }
 function duoStep(now,dt){
@@ -1780,8 +1810,8 @@ function duoEnd(){
   const F=D.foes.map(f=>f.name).join(' ve ');
   $('eh').textContent=win?'Kazandınız':'Kaybettiniz';
   $('ep').textContent=win?F+' yere serildi.':F+' bu sefer daha hızlıydı.';
-  $('gain').textContent=[win?'+'+gold+' altın':'',nl>lv?(win?'seviye ':'Seviye ')+nl+' oldun, enerjin doldu':''].filter(Boolean).join(', ');$('gain').hidden=!win&&nl<=lv;
-  const taken=Math.min(100,D.foes.reduce((v,f)=>v+D.S[f.slot].d[D.seat],0));
+  $('gain').textContent=[win?'+'+gold+' altın':'',nl>lv?(win?'seviye ':'Seviye ')+nl+' oldun, enerjin doldu, '+(nl-lv)+' özellik puanı kazandın':''].filter(Boolean).join(', ');$('gain').hidden=!win&&nl<=lv;
+  const taken=Math.min(abHp(P.st),D.foes.reduce((v,f)=>v+D.S[f.slot].d[D.seat],0));
   $('res').innerHTML=[[D.my.d.reduce((a,b)=>a+b,0),'Verdiğin hasar',1],[taken,'Rakiplerin sana hasarı',1],[early?'Erken':sec(drawMs),'Çekiş',1],[hits+'/'+D.my.s,'İsabet',1]].map(r=>`<div${r[2]?' class="h"':''}><b>${r[0]}</b>${r[1]}</div>`).join('');
 }
 function duoTags(){
@@ -2708,7 +2738,7 @@ function sideLoad(now,down){
   // loading port: a deep slot with the lifter inside; loaded shells show their brass
   const port='M-66 -8 L16 -8 C32 -8 38 0 38 11 C38 22 32 30 16 30 L-66 30 C-74 30 -78 26 -78 20 L-78 2 C-78 -4 -74 -8 -66 -8Z';
   fill('#ffffff30','M-66 -10 L16 -10 C34 -10 41 0 41 11 C41 24 33 33 16 33 L-66 33 C-76 33 -81 28 -81 20 L-81 2 C-81 -6 -76 -10 -66 -10Z');fill('#120a10',port);
-  const full=me.ammo>=me.w.mag,q=full?1:clamp((now-relT)/me.w.bullet,0,1),inn=ease(.42,.95,q),come=ease(0,.42,q);
+  const full=me.ammo>=me.w.mag,q=full?1:clamp((now-relT)/(me.w.bullet*me.q),0,1),inn=ease(.42,.95,q),come=ease(0,.42,q);
   g.save();g.clip(pathOf(port));fill(metal(14,18,mix(B,A,.3),C,'#17101a'),'M-60 17 L30 17 L36 30 L-60 30Z');
   if(me.ammo){g.save();g.translate(-92+(full?6:0),py);round(84,rh);g.restore()}
   if(!full&&q>=.42){g.save();g.translate(2-inn*94,py);round(84,rh);g.restore()}
@@ -2817,7 +2847,7 @@ inHand(()=>digit([P(296,322),P(278,282),P(251,253),P(222,232),P(200,222)],[23,21
   });
   if(o>=.02){
     // The open cylinder: its back is turned to you, the empties drop out, then one round after another slides home.
-    const X=-.001-.06*o,Y=cy+.004*o,r=R*(1+.32*o),turnBy=(now-relT)/me.w.bullet,seen=st==='watch'&&reloading?clamp(Math.floor(turnBy),0,6):0,n=Math.max(me.ammo,seen),q=reloading&&n<6?clamp(turnBy-seen,0,1):0,at=n-1+(n<6?ease(0,.35,q):0);
+    const X=-.001-.06*o,Y=cy+.004*o,r=R*(1+.32*o),turnBy=(now-relT)/(me.w.bullet*me.q),seen=st==='watch'&&reloading?clamp(Math.floor(turnBy),0,6):0,n=Math.max(me.ammo,seen),q=reloading&&n<6?clamp(turnBy-seen,0,1):0,at=n-1+(n<6?ease(0,.35,q):0);
     const spot=i=>{const a=Math.PI/2+(i-at)*Math.PI/3;return[X+Math.cos(a)*r*.62,Y+Math.sin(a)*r*.62]};
     const disc=(c,x,y,R,z)=>poly(c,...Array.from({length:20},(_,i)=>Q(x+Math.cos(i*.3142)*R,y+Math.sin(i*.3142)*R,z)));
     const gold=['#fff0b0','#e0a53e','#7a4a1c'],copper=['#f0a878','#b8693c','#6b3320'],hr=r*.245;

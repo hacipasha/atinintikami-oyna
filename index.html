@@ -3630,6 +3630,9 @@ function trenSafe(){
   // hinges
   for(const y of[y0+.28,y1-.28]){const bad=q>.65&&y>ym;wall(bad?'#231a20':'#2a323c',x-.03,z0+.03,z0+.13,y-.07-(bad?.05:0),y+.07-(bad?.05:0))}
   // the door: its thickness, its face
+  // every hit is a dent in the steel itself: it lies flat on the door and swings with it
+  const rim=m=>{const d=Math.hypot(m.spot.a-wd/2,m.spot.y-ym);return d>.2&&d<.29||d<.08},dents=ok=>{for(const m of T.marks)if(m.safe&&m.spot?.a!==undefined&&ok(m)){const e=rim(m)?.056:.016,R=m.r*.8,{a,y}=m.spot;disc('#c9d2dc',a,y,R*1.6,e,10);disc('#5b6675',a+.004,y-.005,R*1.25,e+.001,10);disc('#120c12',a,y,R*.85,e+.002,9)}};
+  trenHoles(()=>true,T.marks.filter(m=>m.safe&&m.spot&&m.spot.a===undefined).map(m=>({...m,r:m.r*.8,n:[-1,0,0],p:[x,m.spot.y,m.spot.z]})));
   const h0=y0+.1,h1=y1-.1;if(sn>.03)face(mix('#2f3843','#1d1620',q*.4),[wd,h0,0],[wd,h1,0],[wd,h1,-.09],[wd,h0,-.09]);
   if(G<1.5){
     box(hot?'#a9b7c6':soot(q*.55),0,wd,h0,h1,0);box(hot?'#c3cfdb':mix('#5b6979','#332830',q*.55),.05,wd-.05,h0+.05,h1-.05,.004);box(hot?'#a9b7c6':soot(q*.6),.075,wd-.075,h0+.075,h1-.075,.006);
@@ -3638,13 +3641,13 @@ function trenSafe(){
     for(let i=0;i<7;i++)if(q>.1+i*.11){const a=.14+seed(i+11)*(wd-.28),y=h0+.14+seed(i+21)*(h1-h0-.28),R=.07+.09*seed(i+31);g.globalAlpha=.34;disc('#160d12',a,y,R*1.5,.01,12);g.globalAlpha=.5;disc('#160d12',a,y,R*.9,.011,12);g.globalAlpha=1}
     for(let i=0;i<9;i++)if(q>.06+i*.09){const a=.14+seed(i+41)*(wd-.28),y=h0+.12+seed(i+51)*(h1-h0-.24),R=.035+.04*seed(i+61);disc(soot(.75),a+.006,y-.008,R,.012,9);disc('#6f7f90',a-.004,y+.006,R*.8,.013,9);disc(soot(.35),a+.004,y-.002,R*.68,.014,9);line('#b9c6d4',.006,[[a-R*1.2,y+R*.7,.014],[a+R*.9,y+R*1.5,.014]])}
     for(let i=0;i<6;i++)if(q>.3+i*.1){let a=wd/2+Math.cos(i*1.1+.4)*.26,y=ym+Math.sin(i*1.1+.4)*.26;const L=[[a,y,.015]];for(let j=0;j<5;j++){a+=Math.cos(i*1.1+.4+(seed(i*7+j)-.5)*1.7)*.085;y+=Math.sin(i*1.1+.4+(seed(i*7+j)-.5)*1.7)*.085;L.push([clamp(a,.02,wd-.02),clamp(y,h0+.02,h1-.02),.015])}line('#0f080c',.016,L);line('#8494a5',.005,L.map(([a,y,e])=>[a+.008,y+.008,e]))}
+    dents(m=>!rim(m));
     // wheel and lock: bent, then hanging by one spoke
     const bent=q>.45?(q-.45)*1.1:0,wy=ym-(q>.7?.05:0),wa=wd/2+(q>.7?.03:0),spin=.8+bent*2.2+(hot?T.safeHit*.25:0);
     disc('#231c24',wa+.015,wy-.02,.29,.02);disc('#8f5f16',wa,wy,.285,.03);disc('#ffc65c',wa,wy+.006,.275,.034);disc('#8f5f16',wa,wy,.215,.036);disc(soot(.3+q*.4),wa,wy,.205,.038);
     for(let i=0;i<3;i++){if(i===1&&q>.6)continue;const c=Math.cos(spin+i*1.047),s=Math.sin(spin+i*1.047),e=i===2&&q>.45?.16:.255;for(const [k,wdt] of[['#8f5f16',.05],['#ffc65c',.032]])line(k,wdt,[[wa-c*e,wy-s*e,.045],[wa+c*.255,wy+s*.255,.045]])}
     disc('#8f5f16',wa,wy,.075,.05,14);disc('#ffe08a',wa-.005,wy+.008,.055,.052,14);
-    // bullet marks travel with the door
-    trenHoles(()=>true,T.marks.filter(m=>m.safe).map(m=>({...m,r:m.r*.8,p:P(clamp(m.p[2]-u0,.03,wd-.03),clamp(m.p[1],h0+.03,h1-.03),.055)})));
+    dents(m=>rim(m)); // those that hit the wheel
   }else{ // blown open: it hangs from one hinge, its bare back to the wagon
     box(soot(.8),0,wd,h0,h1,0);for(const y of[h0+.25,ym,h1-.25])box('#1b151b',.1,wd-.05,y-.03,y+.03,-.01);
   }
@@ -3973,8 +3976,17 @@ function trenRay(X,Y){
   }
   return best;
 }
+// what a bullet meets at the safe: the door as it hangs now (a = across from the hinge), the frame, or the dark inside
+function safeSpot(p){
+  const G=TREN.gate||0,x=TR.safeX,u0=-.95,wd=1.05,y0=TR.floor+.1,y1=2.25,y=p[1],z=p[2];
+  if(y>y0&&y<y1){
+    const dx=p[0]-TV.x,dz=z-TV.z,sn=Math.sin(G),cs=Math.cos(G),det=dx*cs+dz*sn,s=det?((x-.015-TV.x)*cs+(u0-TV.z)*sn)/det:1,a=Math.abs(cs)>.01?(TV.z+dz*s-u0)/cs:-1;
+    if(G<1.5&&a>.02&&a<wd-.02)return{a,y};
+    if(G>.02&&z>u0&&z<u0+wd)return null}
+  return{z:clamp(z,-1.02,.17),y:clamp(y,TR.floor+.03,2.32)};
+}
 function trenMark(h,big=1){
-  if(!h||h.s>70)return;if(h.room)big*=.42; // seen from close by
+  if(!h||h.s>70)return;if(h.safe){const q=safeSpot(h.p);if(!q)return noise(.05,900,.2,'bandpass');h={...h,spot:q}}if(h.room)big*=.42; // seen from close by
   const T=TREN,n=h.i===0?[Math.sign(TV.x-h.p[0])||-1,0,0]:h.i===1?[0,TV.y>h.p[1]?1:-1,0]:[0,0,TV.z>h.p[2]?1:-1],N=calm?0:h.k==='dust'?4:Math.round(7*big);
   if(h.k!=='dust'){T.marks.push({...h,r:(h.k==='iron'?.034:.042)*big*rnd(.85,1.15),q:rnd(0,6),n});if(T.marks.length>110)T.marks.shift()}
   for(let i=0;i<N;i++)T.chips.push({k:h.k,p:h.p.map((v,j)=>v+n[j]*.03),v:[0,1,2].map(j=>n[j]*rnd(.6,3.4)+rnd(-1.3,1.3)+(j===1?rnd(.4,2.2):0)),t:0,life:h.k==='dust'?rnd(.5,.9):h.k==='iron'?rnd(.12,.3):rnd(.45,.9),s:rnd(.02,.06)*big,a:rnd(0,6),c:h.k==='iron'?(i%2?'#ffe08a':'#fff6d8'):h.k==='dust'?'#f0c08c':i%3?mix(h.c||'#8a5238','#ffcf9a',.45):'#5a2f22'});
@@ -4006,7 +4018,10 @@ function trenChipsDraw(){
     g.beginPath();g.moveTo(p[0]+Math.cos(a)*s*1.6,p[1]+Math.sin(a)*s*1.6);g.lineTo(p[0]+Math.cos(a+1.8)*s*.5,p[1]+Math.sin(a+1.8)*s*.5);g.lineTo(p[0]-Math.cos(a)*s*1.3,p[1]-Math.sin(a)*s*1.3);g.lineTo(p[0]+Math.cos(a-1.8)*s*.5,p[1]+Math.sin(a-1.8)*s*.5);g.fill()}
 }
 // a bullet from somebody else that strikes the train at x, y, z (z along it)
-const trenStray=(x,y,z,more={})=>trenMark({s:Math.hypot(x-TV.x,z-TV.z),p:[x,y,z],i:0,k:'wood',...more});
+const trenStray=(x,y,z,more={})=>{
+  if(x===TR.x0&&more.C&&holeAt(more.C,y,z)){ // the wall is open here: the bullet flies on to what stands behind
+    if(more.C.gold&&z>-1.05&&z<.2&&y<2.35){x=TR.safeX-.01;more={C:more.C,safe:1,k:'iron'}}else{x=TR.x1-.13;more={C:more.C,back:1,c:'#a87040'}}}
+  trenMark({s:Math.hypot(x-TV.x,z-TV.z),p:[x,y,z],i:0,k:'wood',...more})};
 // the wound is where the bullet went in, in the man's own units
 function trenWound(f,X,Y,part,w,p){
   const L=f.cuts||=[],m=w.pellets?.8:1.3;let x=part==='head'?clamp(X,-5,5):part==='body'?clamp(X,-10,10):(X<0?-1:1)*clamp(Math.abs(X),4,9),y=part==='head'?clamp(Y,78,88):part==='body'?clamp(Y,46,X>-3?74:66):clamp(Y,9,36);

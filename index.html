@@ -2543,7 +2543,8 @@ function figure(f,ox,oy,kk){
   const fringe=(c,x0,y0,x1,y1,n,len)=>{let d='';for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;d+=`M${x} ${y}L${x+(i%2?.4:-.3)} ${y-len*(i%2?1:.86)}`}S(c,.75,d)};
   const fur=(c,hi,x0,y0,x1,y1,n,q)=>furRoll({F,S},white,c,hi,x0,y0,x1,y1,q);
   g.save();g.lineCap='round';g.lineJoin='round';g.translate(ox,oy);
-  if(!f.hung){g.fillStyle='#4a182a55';const q=(f.fall||0)**2;g.beginPath();g.ellipse(-36*u*q,0,(24+18*q)*u,3.5*u,0,0,7);g.fill()} // under the feet; it follows a body that falls
+  const ride=f.ride;
+  if(!f.hung&&!ride){g.fillStyle='#4a182a55';const q=(f.fall||0)**2;g.beginPath();g.ellipse(-36*u*q,0,(24+18*q)*u,3.5*u,0,0,7);g.fill()} // under the feet; it follows a body that falls
   if(f.fall){g.translate(0,-4*u*f.fall);g.rotate(-Math.PI/2*f.fall**2)}
   g.scale(u,-u);
 
@@ -2552,7 +2553,8 @@ function figure(f,ox,oy,kk){
   const [breath,lid]=f.live&&!f.fall&&!calm?life(f):[0,0],air=()=>{if(breath)g.transform(1+breath*.35,0,0,1+breath,0,-45*breath)};
   g.save();air();
   // ---- behind the body: cape, long hair
-  if(cut===6){F('#7d1a24','M-11 77 Q-20 52 -19 15 Q-9 9 0 12 Q9 9 19 15 Q20 52 11 77Z');F(coat,'M-11 77 Q-20 52 -19 15 L-13.5 13 Q-14 48 -8 74Z');F(coat,'M11 77 Q20 52 19 15 L13.5 13 Q14 48 8 74Z');S('#00000040',.6,'M-6 20 Q-7 40 -4 60 M6 20 Q7 40 4 60')}
+  if(ride&&cut===6){F('#7d1a24','M-10 77 Q-17 60 -18 36 Q-10 31 -2 35 L0 77Z');F(coat,'M-10 77 Q-19 58 -20 36 Q-15 32.6 -11 34 Q-12 56 -6 75Z');F(coat,'M10 77 Q15.500 64 15 47 L9 46 L6 75Z')}
+  else if(cut===6){F('#7d1a24','M-11 77 Q-20 52 -19 15 Q-9 9 0 12 Q9 9 19 15 Q20 52 11 77Z');F(coat,'M-11 77 Q-20 52 -19 15 L-13.5 13 Q-14 48 -8 74Z');F(coat,'M11 77 Q20 52 19 15 L13.5 13 Q14 48 8 74Z');S('#00000040',.6,'M-6 20 Q-7 40 -4 60 M6 20 Q7 40 4 60')}
   if(hair===1||hair===3)F(dark,'M-7.4 90 Q-11.5 80 -10.6 66 Q-6 63.5 0 65 Q6 63.5 10.6 66 Q11.5 80 7.4 90Z');
   if(hair===4||hair===7)F(dark,'M-7.4 90 Q-12 82 -11 68 Q-6 63 0 65 Q6 63 11 68 Q12 82 7.4 90Z');
   if(hair===8)for(const m of[-1,1])for(const [x,y,q] of[[5,89,4],[8.6,86,4],[10.4,81,4.2],[10.6,75.6,4.2],[7.6,72,4.4],[3,73,4.6]])E(dark,m*x,y,q);
@@ -2561,7 +2563,7 @@ function figure(f,ox,oy,kk){
   g.save();if(fem)g.scale(.9,1);
 
   // ---- legs: drawn once, mirrored, and sheared from the hip to walk
-  for(const m of[-1,1]){
+  if(!ride)for(const m of[-1,1]){
     g.save();const q=-m*step/36;g.transform(1,0,-q,1,42*q,0);if(m>0)g.scale(-1,1);
     const T=leg===6?FLARE:leg===12?SALVAR:LEG,base=leg===3?'#3a4f70':leg===4?'#4a3a34':leg===8?'#efe2c8':leg===10||leg===11?'#2f2030':cloth;
     // Boots: tall ones go over the trousers, unless chaps, flares or a shalwar hang over them.
@@ -2610,8 +2612,8 @@ function figure(f,ox,oy,kk){
     g.restore();
   }
   F(leg===3||leg===4?'#5e3418':cloth,'M-9.6 48 L9.6 48 L9.4 42 L2 40.4 L0 43 L-2 40.4 L-9.4 42Z');
-  if(leg===12){F(cloth,'M-5 46 L5 46 L3.4 23 Q0 17.6 -3.4 23Z');S('#00000045',.55,'M0 42 L0 21')}
-  if(leg===10||leg===11){
+  if(leg===12&&!ride){F(cloth,'M-5 46 L5 46 L3.4 23 Q0 17.6 -3.4 23Z');S('#00000045',.55,'M0 42 L0 21')}
+  if((leg===10||leg===11)&&!ride){
     g.save();g.scale(1+Math.max(0,-step)*.025,1);F(cloth,SKIRT); // opens with a wide step
     inside(SKIRT,()=>{
       if(leg===10){S('#00000038',.7,'M-6.4 47 Q-8 28 -10.4 6 M-2.6 47 Q-3 28 -4 5 M2.6 47 Q3 28 4 5 M6.4 47 Q8 28 10.4 6');S('#ffffff1c',1,'M-8.6 44 Q-10.6 26 -13 8 M-4.4 44 Q-5.4 26 -7 6 M.4 44 L.4 6');
@@ -2653,7 +2655,10 @@ beltOn({F,S,E,D,inside,fringe},strap,buckle);
     if(cut===0||cut===6||cut===11)S('#00000045',.5,'M12.9 51 L18.4 51.8 M12.6 62 Q14.6 60.4 16.6 61.6');
   };
   const {boneHand}=handKit(skin,white,{F,S,E});
-  F(sleeve,ARM);trim();F(SHADE,ARM);
+  // in the saddle the elbow bends and the hand goes out to the reins
+  const EL=[14.8,60.5],bx=ride?ride[0]/(fem?.9:1)-EL[0]:0,by=ride?ride[1]-EL[1]:0,bl=clamp(Math.hypot(bx,by)/15,.62,1.15),bt=Math.atan2(bx,-by)-.08,bend=draw=>{g.save();g.translate(...EL);g.rotate(bt);g.scale(1,bl);g.translate(-EL[0],-EL[1]);draw();g.restore()};
+  const half=(y,z,draw)=>{g.save();g.beginPath();g.rect(-40,y,100,z-y);g.clip();draw();g.restore()},whole=()=>{F(sleeve,ARM);trim();F(SHADE,ARM)};
+  if(ride){half(EL[1],100,whole);E(sleeve,EL[0]-.7,EL[1],3.05,3);E(SHADE,EL[0]-.7,EL[1],3.05,3);bend(()=>half(20,EL[1]+.3,whole))}else whole();
   if(a<.6){g.save();g.translate(a*4,a*12);
     g.save();g.scale(-1,1);F(sleeve,ARM);trim();F(SHADE,'M9 76 L10.6 75.6 L13.6 47 L12.8 47 L11 62Z');g.restore();
     g.restore()}
@@ -2714,14 +2719,15 @@ beltOn({F,S,E,D,inside,fringe},strap,buckle);
   if(f.cuts)wounds(f,false);
   // ---- hands, in front of the coat; the cuff closes over the wrist
   const cuff=m=>{g.save();g.scale(m,1);F(sleeve,'M12.6 50.5 L18.7 51.3 L19 47.7 Q16 45.4 12.6 46.8Z');if(!white){g.beginPath();g.rect(11,42,10,9.2);g.clip();trim();F(SHADE,m>0?'M12.6 50.5 L18.7 51.3 L19 47.7 Q16 45.4 12.6 46.8Z':'M12.6 50.5 L13.8 50.7 L13.8 46.4 L12.6 46.8Z')}g.restore()};
-  g.save();g.translate(16,45.6);g.scale(-1,1);boneHand(GRIP.rest);g.restore();cuff(1);
+  if(ride)bend(()=>{g.save();g.translate(16,45.6);g.scale(1,1/bl);g.rotate(-bt*.45);g.scale(-1,1);boneHand(GRIP.pole);g.restore();cuff(1)});
+  else{g.save();g.translate(16,45.6);g.scale(-1,1);boneHand(GRIP.rest);g.restore();cuff(1)}
   if(a<.6){
     const POLEZ=34;g.save();g.translate(a*4,a*12);
     const O='#1d0f16';
     const side=!white&&gunPic('y'+wp,L,wp?62.5:25);
     if(side&&!wp){g.save();g.translate(-16.4,45.2);g.rotate(-.1);g.translate(5.5,-3.9);g.scale(1,-1);const h=25,w=h*side.width/side.height*1.06;g.drawImage(side,-w*.735,0,w,h);g.restore();g.save();g.translate(-16.4,45.2);boneHand(GRIP.pistol);g.restore()}
     else if(side){ // it stands on its butt beside the boot, the fist holds it under the muzzle
-      g.save();g.translate(-17,45.8);boneHand(GRIP.pole,-1e9,POLEZ);g.restore();cuff(-1);g.save();g.translate(-17.2,-1.2);g.rotate(-.055);g.scale(1,-1);const h=62.5,w=h*side.width/side.height*1.3;g.drawImage(side,-w*.75,-h,w,h);g.restore()}
+      g.save();g.translate(-17,45.8);boneHand(GRIP.pole,-1e9,POLEZ);g.restore();cuff(-1);g.save();g.translate(ride?-15:-17.2,ride?33:-1.2);g.rotate(ride?.13:-.055);g.scale(1,-1);const h=62.5,w=h*side.width/side.height*1.3;g.drawImage(side,-w*.75,-h,w,h);g.restore()}
     else if(!wp){
       // six-shooter: the grip lies across the palm, the barrel runs on in line with the arm,
       // the trigger finger is straight along the frame
@@ -2735,7 +2741,7 @@ beltOn({F,S,E,D,inside,fringe},strap,buckle);
       g.restore();g.restore();g.save();g.translate(-16.4,45.2);boneHand(GRIP.pistol);g.restore();
     }else{
       // long guns stand on their butt beside the boot, the fist holds them under the muzzle
-      g.save();g.translate(-17,45.8);boneHand(GRIP.pole,-1e9,POLEZ);g.restore();cuff(-1);g.save();g.translate(-17.2,-1.2);g.rotate(-.055);g.scale(.84,1);
+      g.save();g.translate(-17,45.8);boneHand(GRIP.pole,-1e9,POLEZ);g.restore();cuff(-1);g.save();g.translate(ride?-15:-17.2,ride?33:-1.2);g.rotate(ride?.13:-.055);g.scale(.84,1);
       F(O,'M-4 -.4 L3.6 -.4 L2.9 13 Q2.8 17.4 2.7 20.4 L2.9 30.4 L-2.9 30.4 L-2.7 20.4 Q-2.7 15 -4 -.4Z');
       F(G[3],'M-3.4 .2 L3 .2 L2.3 13 Q2.2 17.4 1.9 20.4 L-2 20.4 Q-2.1 15 -3.4 .2Z');F(G[4],'M-3.4 .2 L-1.4 .2 L-.7 20.4 L-2 20.4 Q-2.1 15 -3.4 .2Z');F(G[2],'M-3.6 -.2 L3.2 -.2 L3.1 1.7 L-3.5 1.7Z');S('#2b142055',.4,'M.4 3 Q1.200 9 .6 18');
       // the action with its two hammers and the trigger guard
@@ -3760,7 +3766,7 @@ function solid(L){
   }
 }
 // at x, z; it runs along +z. ph = where it is in its stride
-function horseParts(x,z,c,ph){
+function horseParts(x,z,c,ph,hand=[.3,1.72,.12]){
   const bob=calm?0:Math.sin(ph*2)*.035,P=(f,s,y)=>[x+s,y+bob,z+f],R=(f,s,y,r)=>[x+s,y+bob,z+f,r],L=[],mane=shade(c,-.72),far=shade(c,-.2),hoof='#2b1420',nod=calm?0:Math.sin(ph*2+.8)*.05,dep=(f,s,y)=>cam(...P(f,s,y))[2],D=dep(-.05,0,1.2);
   const trunk=[R(-.82,0,1.3,.15),R(-.6,0,1.25,.285),R(-.2,0,1.19,.275),R(.2,0,1.17,.28),R(.5,0,1.23,.285),R(.72,0,1.42,.215)],neck=[R(.5,0,1.26,.27),R(.74,0,1.44,.205),R(.93,0,1.68+nod*.5,.15),R(1.09,0,1.89+nod,.118),R(1.2,0,1.9+nod,.118),R(1.33,0,1.79+nod,.108),R(1.47,0,1.66+nod,.078),R(1.57,0,1.57+nod,.066)];
   const near=[trunk],back=[],front=dep(1.1,0,1.8)<D-.75;if(front)L.push({c,T:[neck],o:.1});else near.push(neck);
@@ -3778,9 +3784,9 @@ function horseParts(x,z,c,ph){
   L.push({c:mane,T:[0,1,2,3].map(i=>{const a=(i-1.5)*.045,b=Math.sin(ph*1+i*.9)*(calm?0:.05);return[R(-.87,a*.3,1.43,.045),R(-1.0,a+w*.3,1.45-Math.abs(a)*.4,.052),R(-1.2,a*1.6+w*.7,1.34+w*.2-i*.02,.05),R(-1.4-.04*i,a*2+w+b*.4,1.13+w*.4+b,.036),R(-1.52-.09*(i%3),a*2.4+w*1.2+b*.6,.93+w*.6+b*1.4,.006)]}),o:.1});
   // blanket and saddle lie over the back
   for(let i=0;i<14;i++){const a=.42+i*.165,b=a+.17,rr=.3,q=(w,f)=>P(f,Math.cos(w)*rr,1.195+Math.sin(w)*rr*1.03);L.push([[q(a,-.36),q(a,.26),q(b,.26),q(b,-.36)],i===0||i===13?'#ffc65c':Math.sin((a+b)/2)>.8?'#b5392f':'#a3302a',.12])}
-  L.push({c:'#6b3a22',T:[[R(-.36,0,1.63,.055),R(-.27,0,1.55,.1),R(-.05,0,1.51,.1),R(.12,0,1.54,.085),R(.21,0,1.63,.04),R(.22,0,1.7,.045)]],o:dep(-.36,0,1.6)<D-.22?.8:.16});
+  L.push({c:'#6b3a22',T:[[R(-.36,0,1.63,.055),R(-.27,0,1.55,.1),R(-.05,0,1.51,.1),R(.12,0,1.54,.085),R(.21,0,1.63,.04),R(.22,0,1.7,.045)]],o:hand[2]>.1&&dep(-.36,0,1.6)<D-.22?.8:.16});
   {const nose=[],q=.1;const nd=dep(1.43,0,1.7);let on=0;for(let k=0;k<28;k++){const i=k%14,a=i*.4488,see=dep(1.43+Math.cos(a)*.055,Math.sin(a)*.09,1.7+Math.cos(a)*.075)<nd+.004;if(!on){if(!see)on=1;continue}if(!see){if(nose.length)break;continue}nose.push(R(1.43+Math.cos(a)*.055,Math.sin(a)*.09,1.7+Math.cos(a)*.075+nod,.011))}if(nose.length>1)L.push({c:'#4a2433',T:[nose],o:.09});for(const s of[-1,1])if(dep(1.2,s*.12,1.85)<dep(1.2,0,1.85)+.03)L.push({c:'#4a2433',T:[[R(1.44,s*.09,1.7+nod,.01),R(1.28,s*.115,1.84+nod,.01),R(1.14,s*.112,1.99+nod,.01)],[R(1.14,s*.112,1.99+nod,.01),R(1.2,s*.118,1.85+nod,.01),R(1.17,s*.09,1.76+nod,.01)]],o:.13})}
-  for(const s of[-1,1])L.push({c:'#4a2433',T:[[R(1.42,s*.085,1.68+nod,.011),R(.9,s*.17,1.6+nod*.4,.011),R(.3,s*.12,1.72,.011)]],o:.05});
+  for(const s of[-1,1])L.push({c:'#4a2433',T:[[R(1.42,s*.085,1.68+nod,.011),R(.9,s*.17,1.6+nod*.4,.011),R(hand[0],s*hand[2],hand[1],.011)]],o:.05});
   return L;
 }
 const shadow3=(x,z,a,b)=>{g.fillStyle='#4a182a55';g.beginPath();trace(Array.from({length:28},(_,i)=>[x+Math.cos(i*.2244)*a,.02,z+Math.sin(i*.2244)*b]));g.fill()};
@@ -3878,6 +3884,7 @@ function manParts(f,x,y,z,fx,fz,rein,skirt){
 function dressLeg(f,J,toe,out,d,seat){
   const l=f.look,wh=f.hurt>.5,k=q=>wh?'#fff0d8':q,p=it(l,'pants'),n=p[3]||0,c=k(p[2]),B=it(l,'boots'),sh=B[3]||0,b=k(B[2]),L=[],A=(q,o,...T)=>{const v={c:q,T,d:d-o};L.push(v);return v},cutA=(q,o,e,...T)=>{const v=A(q,o,...T);v.flat=e;return v},ink=v=>{if(!wh){v.art=()=>legArt(n,c);v.at=[J[0][0],J[0][1]-.78,J[0][2]]}},mid=(a,b,v)=>a.map((m,i)=>m+(b[i]-m)*v),[H,K,S,F]=J,wide=n===8||n===12?1.35:1,skirt=n===10||n===11,low=[5,7,8,10].includes(sh)?0:[2,3,6].includes(sh)?.45:.8,T0=mid(K,F,low?low:.12);
   const line=[[...H,.12*wide],[...mid(H,K,.5),.112*wide],[...K,.09*wide],[...mid(K,F,.45),(n===3||n===4||n===6?.095:.076)*(n===12?1.25:1)],[...mid(K,F,.82),n===6||n===3||n===4?.1:.062]];
+  if(n===8&&!low)for(const [i,q] of[[2,.07],[3,.058],[4,.05]])line[i][3]=q; // nothing white beside a tall boot
   const boot=[[...T0,.074],[...mid(K,F,Math.max(.75,low)),.064],[...F,.056],[F[0]+toe[0]*.07,F[1]-.04,F[2]+toe[2]*.07,.052],[F[0]+toe[0]*.2,F[1]-.05,F[2]+toe[2]*.2,.035]];
   const over=n===3||n===4||n===6;if(over)cutA(c,0,2,[line[2],line[3],line[4]],line.slice(0,3));else A(n===8&&!wh?'#efe2c8':c,0,line);if(seat)L[0].T.push(seat,[[seat[0][0],seat[0][1],seat[0][2],.15],line[0].map((v,i)=>i===3?.135:v),line[1]]);
   if(skirt)ink(cutA(c,.03,2,[[...K,.165],[...mid(K,F,.7),.19]],[[...H,.15],[...mid(H,K,.5),.165],[...K,.165]],...(seat?[seat]:[])));
@@ -3901,14 +3908,17 @@ function legParts(f,x,z){
 function trenDust(x,z,ph){if(calm)return;for(let i=0;i<7;i++){const q=(ph*.16+i/7)%1,p=at3(x+Math.sin(i*2.4)*.25,.12+q*.55,z-1-q*3);if(!p)continue;g.globalAlpha=.36*(1-q);g.fillStyle='#f0c08c';g.beginPath();g.arc(p[0],p[1],(.1+q*.32)*p[2],0,7);g.fill()}g.globalAlpha=1}
 // how a man who looks along x shows himself to us: ±1 = pure profile to the right or left; toward = we see his face
 function sideOn(x,y,z,fx){const a=cam(x,y,z),b=cam(x+fx*.2,y,z),A=scr(a),B=scr(b),s=(B[0]-A[0])/(TV.F/a[2]*.2);return{s,toward:b[2]<a[2]}}
+// The portrait in the saddle: its belt sits on the horse, the legs are those of legParts, the free hand holds the reins.
+const SEAT={y:.83,hand:[.41,1.75,.03]};
+function seated(f,q,u,bob){const p=at3(f.x-.03,SEAT.hand[1]+bob,f.z+SEAT.hand[0]);f.ride=p?[clamp((p[0]-q[0])/u,9,25),clamp((q[1]-p[1])/u,48,62)]:[20,52];try{figure(f,q[0],q[1],u*100/18)}finally{f.ride=null}}
 function trenRider(f,i){
   const p=at3(f.x,1.3,f.z);if(!p||p[3]<.9)return;if(p[0]<-2.4*p[2]||p[0]>W+2.4*p[2])return;
-  const ph=TREN.t*11.5+f.seat*2.1,bob=calm?0:Math.sin(ph*2)*.035,friend=TREN.side==='at',L=horseParts(f.x,f.z,TREN.horse[(f.seat+(f.team==='A'?0:1))%4],ph);
+  const ph=TREN.t*11.5+f.seat*2.1,bob=calm?0:Math.sin(ph*2)*.035,friend=TREN.side==='at',L=horseParts(f.x,f.z,TREN.horse[(f.seat+(f.team==='A'?0:1))%4],ph,friend?undefined:SEAT.hand);
   shadow3(f.x,f.z,.42,1.15);trenDust(f.x,f.z,ph);let M=null;
   if(f.hp>0){L.push(...legParts(f,f.x,f.z));if(friend&&(M=trenSide(f,L,bob)));else if(friend){const m=manParts(f,f.x,1.62+bob,f.z-.05,1,0,[f.x+.02,1.78+bob,f.z+.32]);for(const q of m.L)Array.isArray(q)?q[2]+=.75:q.o=(q.o||0)+.75;L.push(...m.L);M=m.M}}
+  let q,u;if(f.hp>0&&!friend){q=at3(f.x-.05,SEAT.y+bob,f.z-.03);if(q){u=q[2]*1.72/100;L.push({d:cam(f.x,1.9,f.z)[2]-.86,draw:()=>seated(f,q,u,bob)})}}
   solid(L);if(!f.hp)return;if(M===true)M=null;
-  if(!friend){ // a rival faces you: his portrait sits in the saddle
-    const q=at3(f.x-.1,.5+bob,f.z),u=q[2]*1.72/100,hip=at3(f.x,1.6+bob,f.z);g.save();g.beginPath();g.rect(q[0]-60*u,q[1]-150*u,120*u,hip[1]-q[1]+150*u);g.clip();figure(f,q[0],q[1],u*100/18);g.restore();
+  if(!friend){if(!q)return; // a rival faces you: his portrait sits in the saddle
     TREN.hit.push({d:p[3]-.2,f,in:(X,Y)=>zone((X-q[0])/u,(q[1]-Y)/u)})}
   else{const s=M&&at3(...M);if(f.flash>.2&&s)star(s[0],s[1],s[2]*.3*f.flash);const h=at3(f.x,2.85+bob,f.z);if(h){g.fillStyle='#8fd0c4';g.strokeStyle='#2b1420';g.lineWidth=2;g.beginPath();g.moveTo(h[0]-8,h[1]-12);g.lineTo(h[0]+8,h[1]-12);g.lineTo(h[0],h[1]);g.closePath();g.stroke();g.fill()}}
 }
@@ -3918,7 +3928,7 @@ function trenSide(f,L,bob){
   const q=at3(f.x,.83+bob,f.z-.05),hip=at3(f.x,1.56+bob,f.z-.05);if(!q||!hip)return false;const u=q[2]*.0172,d=cam(f.x,1.9,f.z)[2]-.86;
   L.push({d,draw(){g.save();g.beginPath();
     if(Math.abs(v.s)>=.5){g.rect(q[0]-90*u,q[1]-170*u,180*u,170*u-34*u);g.clip();profile(f,q[0],q[1],u,Math.sign(v.s),true)}
-    else{g.rect(q[0]-60*u,q[1]-150*u,120*u,hip[1]-q[1]+150*u);g.clip();figure(f,q[0],q[1],u*100/18)}
+    else seated(f,q,u,bob);
     g.restore()}});return true;
 }
 // a guard of your own side, in the same wagon
@@ -3978,7 +3988,7 @@ function trenScene1(now){
   }
   T.A.forEach((f,i)=>near(dist(f.x,f.z),()=>trenRider(f,i)));
   if(T.dy&&T.side==='at')near(dist(T.P.x,T.P.z),()=>trenRider({...T.P,hp:0},2)); // his horse runs on without him
-  for(const f of[...T.A,...T.B])if(f.body)near(dist(f.body.x,f.body.z),()=>{const q=f.body.fall||0,p=at3(f.body.x,.5*(1-q),f.body.z);if(p&&p[0]>-200&&p[0]<W+200)figure({look:f.look,fall:q,cuts:f.body.cuts},p[0],p[1],p[2]*.1)});
+  for(const f of[...T.A,...T.B])if(f.body)near(dist(f.body.x,f.body.z),()=>{const q=f.body.fall||0,p=at3(f.body.x,SEAT.y*(1-q),f.body.z);if(p&&p[0]>-200&&p[0]<W+200)figure({look:f.look,fall:q,cuts:f.body.cuts},p[0],p[1],p[2]*.1)});
   L.sort((a,b)=>b[0]-a[0]);for(const q of L)q[1]();
   if(T.side==='at'){trenChipsDraw();if(!T.dy)trenNeck()}else{trenRoom();trenHoles(m=>m.room&&m.C===(T.dy?T.dy.C:T.P.car));for(const f of matesHere())trenMate(f);trenChipsDraw()}
   T.hit.sort((a,b)=>a.d-b.d);

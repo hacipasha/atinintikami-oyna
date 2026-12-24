@@ -3253,6 +3253,7 @@ function trenCar(C){
   // what is inside, then the wall with its holes
   for(const [p,q,y0,y1] of holes)wall(C.gold?'#3a1f28':'#e0a255',x+.02,p-.1,q+.1,y0-.1,y1+.1);
   if(C.gold){flat3('#6b3a2c',f+.02,x,TR.x1,-1.35,1.35);wall('#4a2a30',TR.x1-.1,-2.4,2.4,f,3.4);trenHoles(m=>m.C===C&&m.back);trenSafe()}
+  if(!C.gold)trenHoles(m=>m.C===C&&m.back);
   trenMen(C,x);
   g.fillStyle=C.c;g.beginPath();trace([[x,f,a],[x,h,a],[x,h,b],[x,f,b]]);for(const [p,q,y0,y1] of holes)trace([[x,y0,p],[x,y1,p],[x,y1,q],[x,y0,q]]);g.fill('evenodd');
   for(let y=f+.25;y<1.95;y+=.17){if(C.gold){wall('#2b142026',x-.005,a,-1.4,y,y+.02);wall('#2b142026',x-.005,1.4,b,y,y+.02)}else wall('#2b142026',x-.005,a,b,y,y+.02)}
@@ -3275,15 +3276,16 @@ function trenSafe(){
 const doorSeen=()=>shape([[TR.x0,TR.floor,-1.35],[TR.x0,3.3,-1.35],[TR.x0,3.3,1.35],[TR.x0,TR.floor,1.35]]);
 const inside2=(o,x,y)=>{let r=false;for(let i=0,j=o.length-1;i<o.length;j=i++)if((o[i][1]>y)!==(o[j][1]>y)&&x<(o[j][0]-o[i][0])*(y-o[i][1])/(o[j][1]-o[i][1])+o[i][0])r=!r;return r};
 // where a man of height 100 is touched, in his own units
-const zone=(X,Y)=>{const p=Y>76&&Y<104&&Math.abs(X)<9.5?'head':Y>43&&Y<=78&&Math.abs(X)<14.5?'body':Y>0&&Y<=43&&Math.abs(X)<11.5?'leg':null;return p&&[p,X,Y]};
+// Whatever can be seen of him can be hit: hat brim, sleeves and all.
+const zone=(X,Y)=>{const p=Y>76&&Y<110&&Math.abs(X)<(Y>86?19:12)?'head':Y>43&&Y<=78&&Math.abs(X)<21?'body':Y>-1&&Y<=43&&Math.abs(X)<20?'leg':null;return p&&[p,X,Y]};
 function trenMan(f,x,y,z,clip){
   const p=at3(x,y,z);if(!p)return;const u=p[2]*1.8/100;if(p[0]<-60*u||p[0]>W+60*u)return;
   g.save();if(clip){g.beginPath();trace(clip);g.clip()}figure(f,p[0],p[1],p[2]*.1);g.restore();
-  if(f.hp>0&&f.on>.45){const o=clip&&shape(clip);TREN.hit.push({d:p[3],f,in:(X,Y)=>(!o||inside2(o,X,Y))&&zone((X-p[0])/u,(p[1]-Y)/u)})}
+  if(f.hp>0&&f.on>.05){const o=clip&&shape(clip);TREN.hit.push({d:p[3],f,in:(X,Y)=>(!o||inside2(o,X,Y))&&zone((X-p[0])/u,(p[1]-Y)/u)})}
 }
 function trenMen(C,x){
   for(const f of TREN.B){if(!f.post||f.post.car!==C||f.post.top||f.on<.02)continue;const q=f.post,low=(1-f.on)*1.15;
-    trenMan(f,x+(q.door?.95:.55),TR.floor-low,q.z,q.door?[[x,TR.floor,-1.35],[x,3.3,-1.35],[x,3.3,1.35],[x,TR.floor,1.35]]:[[x,TR.win[0],q.z-TR.half],[x,TR.win[1],q.z-TR.half],[x,TR.win[1],q.z+TR.half],[x,TR.win[0],q.z+TR.half]])}
+    trenMan(f,x+(q.door?.95:.14),TR.floor-low,q.z,q.door?[[x,TR.floor,-1.35],[x,3.3,-1.35],[x,3.3,1.35],[x,TR.floor,1.35]]:[[x,TR.win[0],q.z-TR.half],[x,TR.win[1],q.z-TR.half],[x,TR.win[1],q.z+TR.half],[x,TR.win[0],q.z+TR.half]])}
 }
 // ---- a horse at full gallop, heading left in its own picture; 0,0 = the middle of the saddle, the ground 98 below
 function gallop(c,ph,thin){
@@ -3380,6 +3382,7 @@ function trenRay(X,Y){
     for(const C of TCARS){const[a,b]=C.z,open=(y,z)=>C.gold?z>-1.35&&z<1.35&&y>TR.floor+.05&&y<3.3:C.w.some(q=>Math.abs(z-q)<TR.half)&&y>TR.win[0]&&y<TR.win[1];
       take(0,TR.x0,(x,y,z)=>z>a&&z<b&&y>(C.engine||C.coal?.8:.75)&&y<(C.coal?3:TR.roof+.15)&&!open(y,z),{k:C.engine||C.coal||0?'iron':'wood',C,c:C.c});
       if(C.gold){take(0,8.34,(x,y,z)=>z>-1.05&&z<.2&&y>TR.floor&&y<2.35,{k:'iron',C,safe:1});take(0,TR.x1-.12,(x,y,z)=>Math.abs(z)<2.3&&y>TR.floor&&y<3.4,{k:'wood',C,back:1,c:'#4a2a30'})}
+      if(!C.gold&&C.w.length)take(0,TR.x0+.03,(x,y,z)=>open(y,z),{k:'wood',C,back:1,c:'#b9793e'});
       take(2,a,(x,y)=>x>TR.x0&&x<TR.x1&&y>TR.floor&&y<TR.roof&&a>TV.z,{k:C.engine||C.coal?'iron':'wood',C,end:1,c:C.c})}
   }else{
     const hole=(y,z)=>[-4.2,-2.1,0,2.1,4.2].some(q=>Math.abs(z-q)<.62)&&y>2.02&&y<3.16,inz=z=>Math.abs(z)<5.4,iny=y=>y>TR.floor&&y<3.72;

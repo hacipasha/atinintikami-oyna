@@ -3231,21 +3231,23 @@ function frame(now){
 // ---- Gold train. Three riders attack, three guards defend. A small solid world in metres: z runs the way the train goes,
 // x to its right, y up. Riders have the train on their right; guards look out of the left windows. Seen in true perspective
 // with as many points a degree as everywhere else, so aiming feels the same. No gold is paid here yet: it is a trial with bots.
-const TR={time:100,safe:1000,back:5,speed:15,x0:7.6,x1:10.4,floor:1.1,roof:3.95,win:[2.1,3.05],half:.52};
+const TR={time:100,safe:1000,back:5,speed:15,x0:7.6,x1:10.4,floor:1.1,safeX:9.05,roof:3.95,win:[2.05,3.1],half:.56,door:[-1.35,1.35,3.3]};
 let TREN=null;
 const TCARS=[ // from the rear to the engine; w = middles of the windows
   {z:[-29,-18.6],c:'#5d4a2c',w:[-26.6,-24,-21.4]},{z:[-17.6,-6.6],c:'#7a4a2c',w:[-15.9,-13.8,-10.4,-8.3]},
-  {z:[-5.6,5.6],c:'#8f3a30',gold:1,w:[-4.4,-2.5,4.8]},{z:[6.6,17.6],c:'#7a4a2c',w:[8.3,10.4,13.8,15.9]},{z:[18.6,23.4],c:'#3a2a34',coal:1,w:[]},{z:[24,35],c:'#2f2a38',engine:1,w:[]}];
+  {z:[-5.6,5.6],c:'#8f3a30',gold:1,w:[-4.7,-3.05,3.05,4.7]},{z:[6.6,17.6],c:'#7a4a2c',w:[8.3,10.4,13.8,15.9]},{z:[18.6,23.4],c:'#3a2a34',coal:1,w:[]},{z:[24,35],c:'#2f2a38',engine:1,w:[]}];
 function trenBegin(side){
   leave();leaveDuo();const w=WEAPON[P.look[7]||0],mx=abHp(P.st),L=[...FOES].sort(()=>Math.random()-.5);
   me={hp:mx,max:mx,q:abQuick(P.st),w,ammo:w.mag,cocked:true,cockAt:0,last:-1e9};want=0;meHang=-1e9;
   foe={name:'Kasa',hp:1,max:1,x:0,flash:0,hurt:0,fall:0,look:FOES[0].look,w:WEAPON[0]};
   hurtT=-1e9;dyT=0;shots=hits=drawMs=kick=flash=relT=0;fx=[];early=reloading=pulled=false;rp=ejT=thm=0;yaw=pitch=mYaw=mPitch=start=upAt=0;set=false;
-  const man=(i,team)=>({name:L[i].name,look:L[i].look,w:WEAPON[L[i].look[7]||0],team,hp:100,max:100,up:0,flash:0,hurt:0,fall:0,walk:0,on:0,next:rnd(1,3),i});
+  const at=side==='at',man=(i,team,seat)=>({name:L[i].name,look:L[i].look,w:WEAPON[L[i].look[7]||0],team,hp:100,max:100,up:0,flash:0,hurt:0,fall:0,walk:0,next:rnd(1.5,3.5),i,seat,life:0,t0:0,x:0,z:0,ph:seat*2.1});
   TREN={side,left:TR.time,safe:TR.safe,d:0,t:0,down:0,kills:0,dealt:0,deaths:0,hit:[],smoke:[],marks:[],chips:[],horse:['#7a4630','#8a8090','#5b3324','#a8703c'],over:0,
-    // riders: x,z = where the horse runs; guards: post = where he shows himself
-    A:Array.from({length:side==='at'?2:3},(_,i)=>({...man(i,'A'),x:side==='at'?[4.2,2.6][i]:[1.6,-1.2,-3.6][i],z:side==='at'?[6.5,-6][i]:[-3.5,3.2,.4][i],zt:0,ph:i*2.1})),
-    B:Array.from({length:side==='at'?3:2},(_,i)=>man(i+3,'B'))};
+    seed:Math.floor(Math.random()*1e9),A:[],B:[]};
+  // six people in one world, you among them. Where each of them is follows from the seed, the seat, the life and the clock
+  // alone, so every phone that knows these four sees everybody in the same place.
+  for(const s of[0,1,2])for(const team of['A','B']){const mineSeat=s===1&&(team==='A')===at,f=man(s+(team==='A'?0:3),team,s);if(mineSeat){Object.assign(f,{look:P.look,me:1,name:nameOf()});TREN.P=f}else TREN[team].push(f)}
+  for(const f of[...TREN.A,...TREN.B,TREN.P])trenPlace(f);
   size();go('fight');show('hud');$('hud').classList.add('tren');$('fn').textContent='Kasa';$('ammo').className='w'+WEAPON.indexOf(w);
   tip(side==='at'?'Sağında tren var. Kasaya ve muhafızlara ateş et. Sola dönünce atının önünü görürsün.':'Pencereden bak, atlıları vur. Kasayı istasyona kadar koru.',5200);hud();trenBar();snd.bell();
 }
@@ -3255,13 +3257,33 @@ function trenBar(){
   $('trm').style.left=(1-T.left/TR.time)*100+'%';$('trs').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
   const k=dot(T.A,T.side==='at')+'|'+dot(T.B,T.side!=='at');if(k!==T.key){T.key=k;[$('tra').innerHTML,$('trb').innerHTML]=k.split('|')}
 }
+// ---- Where everybody is
+const dice=n=>()=>{n=n+0x6D2B79F5|0;let q=Math.imul(n^n>>>15,1|n);q=q+Math.imul(q^q>>>7,61|q)^q;return((q^q>>>14)>>>0)/4294967296};
+const lifeDice=f=>dice(TREN.seed+f.seat*7919+(f.team==='A'?0:104729)+f.life*1299709);
+// the places in a wagon from which one can see out
+const looks=C=>C.gold?[...C.w,-.7,.8]:C.w;
+function trenPlace(f){
+  const t=Math.max(0,TREN.t-f.t0);
+  if(f.team==='A'){ // a rider sways nearer and farther, forward and back; the band moves together, so nobody rides into another's line of fire
+    if(f.way?.life!==f.life){const q=lifeDice(f);f.way={life:f.life,x:[-1.5,.6,2.6][f.seat],z:(f.seat-1)*5.6,a:q()*6.28,b:q()*6.28,c:q()*6.28,d:q()*6.28,from:f.life?(q()<.6?-17:19):0}}
+    const w=f.way,s=TREN.t;f.x=w.x+.85*Math.sin(s*.33+w.a)+.3*Math.sin(s*.9+w.b);const swing=dice(TREN.seed)()*6.28;f.z=w.z+2.7*Math.sin(s*.27+swing)+1.1*Math.sin(s*.6+w.d)+w.from*(1-ease(0,3,t))-(f.lag||0);f.open=true;return;
+  }
+  // a guard stands at a window, then walks along the wagon to the next one. Every life begins in some other place.
+  if(f.way?.life!==f.life){const q=lifeDice(f),C=TCARS[f.life?[1,2,3,2][Math.floor(q()*4)]:f.seat===2?[1,3][Math.floor(q()*2)]:2],L=looks(C);f.way={life:f.life,q,C,end:0,seg:[],z:L[f.life?Math.floor(q()*L.length):(f.seat*3+1)%L.length]};f.car=C}
+  const w=f.way,L=looks(w.C);
+  while(w.end<=t){const stay=3.2+w.q()*3.6,near=L.filter(z=>Math.abs(z-w.z)>.4&&Math.abs(z-w.z)<5.2),to=near[Math.floor(w.q()*near.length)],go=Math.abs(to-w.z)/1.5;w.seg.push([w.end+stay,w.end+stay+go,w.z,to]);w.end+=stay+go;w.z=to}
+  const s=w.seg.find(v=>t<v[1]),e=s?ease(s[0],s[1],t):1;f.z=s[2]+(s[3]-s[2])*e;f.walk=e>0&&e<1?t*8:0;f.dir=Math.sign(s[3]-s[2]);
+  f.x=8.2+f.seat*.26;f.car=w.C;f.open=holeAt(w.C,2.6,f.z);
+}
+// an opening in the wall of a wagon
+const holeAt=(C,y,z)=>C.w.some(q=>Math.abs(z-q)<TR.half)&&y>TR.win[0]&&y<TR.win[1]||!!C.gold&&z>TR.door[0]&&z<TR.door[1]&&y>TR.floor+.05&&y<TR.door[2];
 // ---- its eye
 const TV={};
 function trenEye(){
-  const a=TREN.side==='at',A=((a?90:-90)+yaw)*D,q=pitch*D,g0=calm?0:TREN.t*11.5;
-  const q1=TREN.dy;if(q1){ // from the saddle to the sand, or from the window to the floor
-    const e=q1.drop,s=clamp(q1.t*3,0,1);Object.assign(TV,{x:a?-.9*e:9.15,y:a?2.35*(1-e)+.4*e+Math.sin(Math.PI*s)*.12:2.62*(1-e)+(TR.floor+.36)*e,z:a?q1.z:0,sa:Math.sin(A),ca:Math.cos(A),sp:Math.sin(q),cp:Math.cos(q),F:k/D});return}
-  Object.assign(TV,{x:a?0:9.15,y:a?2.35+Math.sin(g0)*.05*(calm?0:1):2.62+(calm?0:Math.sin(TREN.t*7)*.006),z:0,sa:Math.sin(A),ca:Math.cos(A),sp:Math.sin(q),cp:Math.cos(q),F:k/D});
+  const a=TREN.side==='at',M=TREN.P,A=((a?90:-90)+yaw)*D,q=pitch*D,q1=TREN.dy,V={sa:Math.sin(A),ca:Math.cos(A),sp:Math.sin(q),cp:Math.cos(q),F:k/D};
+  if(q1){ // from the saddle to the sand, or from the window to the floor
+    const e=q1.drop,s=clamp(q1.t*3,0,1);Object.assign(TV,V,{x:q1.x-(a?.9*e:0),y:a?2.35*(1-e)+.4*e+Math.sin(Math.PI*s)*.12:2.64*(1-e)+(TR.floor+.36)*e,z:q1.z});return}
+  Object.assign(TV,V,{x:M.x,y:a?2.35+(calm?0:Math.sin(TREN.t*11.5)*.05):2.64+(calm?0:M.walk?Math.sin(M.walk*2)*.022:Math.sin(TREN.t*7)*.006),z:M.z});
 }
 const cam=(x,y,z)=>{const a=x-TV.x,b=y-TV.y,c=z-TV.z,u=a*TV.ca-c*TV.sa,f=a*TV.sa+c*TV.ca;return[u,b*TV.cp-f*TV.sp,b*TV.sp+f*TV.cp]};
 const scr=p=>[W/2+TV.F*p[0]/p[2],H/2-TV.F*p[1]/p[2]];
@@ -3311,82 +3333,114 @@ function trenCar(C){
   }
   wall('#2b1420',x+.05,a,b,.72,f);for(const z of[a+1.1,a+2.2,b-2.2,b-1.1])wheel3(x+.04,z,.42);
   if(C.coal){wall(C.c,x,a,b,f,3);wall('#ffc65c',x-.01,a,b,2.75,2.82);for(let i=0;i<7;i++)wall(i%2?'#1d1620':'#2b2430',x+.2,a+.3+i*.6,a+1+i*.6,3,3.15+seed(i)*.3);trenHoles(m=>m.C===C);return}
-  const holes=[...(C.gold?[[-1.35,1.35,f+.05,3.3,1]]:[]),...C.w.map(z=>[z-TR.half,z+TR.half,...TR.win])];
+  const holes=[...(C.gold?[[...TR.door.slice(0,2),f+.05,TR.door[2],1]]:[]),...C.w.map(z=>[z-TR.half,z+TR.half,...TR.win])];
   // what is inside, then the wall with its holes
-  for(const [p,q,y0,y1,door] of holes)wall(door?'#3a1f28':'#e0a255',x+.02,p-.1,q+.1,y0-.1,y1+.1);
-  if(C.gold){flat3('#6b3a2c',f+.02,x,TR.x1,-1.35,1.35);wall('#4a2a30',TR.x1-.1,-2.4,2.4,f,3.4);trenHoles(m=>m.C===C&&m.back&&!m.pane);trenSafe()}
-  trenHoles(m=>m.C===C&&m.back&&m.pane);
-  trenMen(C,x);
+  wall('#c08a50',TR.x1-.12,a,b,f,3.8);wall('#8a5638',TR.x1-.125,a,b,f,1.75);for(let z=a+.6;z<b;z+=1.2)wall('#2b142033',TR.x1-.13,z,z+.05,f,3.8);flat3('#6b3a2c',f+.02,x,TR.x1,a,b);if(TV.z<b-.2)ends('#8f5e38',b-.12,x,TR.x1,f,3.8);if(TV.z>a+.2)ends('#8f5e38',a+.12,x,TR.x1,f,3.8);
+  trenHoles(m=>m.C===C&&m.back);if(C.gold)trenSafe();
+  for(const f of TREN.B.filter(f=>f.car===C).sort((a,b)=>b.x-a.x))trenMan(f,f.x,TR.floor,f.z);
   g.fillStyle=C.c;g.beginPath();trace([[x,f,a],[x,h,a],[x,h,b],[x,f,b]]);for(const [p,q,y0,y1] of holes)trace([[x,y0,p],[x,y1,p],[x,y1,q],[x,y0,q]]);g.fill('evenodd');
   for(let y=f+.25;y<1.95;y+=.17){if(C.gold){wall('#2b142026',x-.005,a,-1.4,y,y+.02);wall('#2b142026',x-.005,1.4,b,y,y+.02)}else wall('#2b142026',x-.005,a,b,y,y+.02)}
   for(const [y,q] of[[f+.04,.06],[1.96,.05]])for(const [m,n] of C.gold&&y>1.5?[[a,-1.4],[1.4,b]]:[[a,b]])wall('#ffc65c',x-.01,m,n,y,y+q);
   wall('#2b142055',x-.01,a,b,h-.16,h);wall('#4a2433',x-.18,a-.12,b+.12,h-.02,h+.2);
-  for(const [p,q,y0,y1,door] of holes){if(door){for(const m of[[1.4,4.05]])wall('#a5523c',x-.07,...m,f+.05,3.35),wall('#6b2a26',x-.075,m[0]+.15,m[1]-.15,f+.3,3.1),wall('#a5523c',x-.08,m[0]+.3,m[1]-.3,f+.45,2.95)}
+  for(const [p,q,y0,y1,door] of holes){if(door){for(const m of[[1.38,2.38],[-2.38,-1.38]])wall('#a5523c',x-.07,...m,f+.05,3.35),wall('#6b2a26',x-.075,m[0]+.12,m[1]-.12,f+.25,3.15),wall('#a5523c',x-.08,m[0]+.22,m[1]-.22,f+.37,3.03)}
     else{wall('#3a1a28',x-.01,p-.07,p,y0,y1);wall('#3a1a28',x-.01,q,q+.07,y0,y1);wall('#3a1a28',x-.01,p-.07,q+.07,y1,y1+.07);wall('#5a2c36',x-.08,p-.13,q+.13,y0-.09,y0)}}
   trenHoles(m=>m.C===C&&!m.back&&!m.safe);
-  if(C.gold){const p=cam(x-.02,1.55,-3.45);if(p[2]>2&&TV.sa>.45){const [X0,Y0]=scr(p),u=TV.F/p[2];g.save();g.translate(X0,Y0);g.scale(TV.sa,1);g.fillStyle='#ffe0ae';g.textAlign='center';g.textBaseline='middle';g.font=`${.36*u}px Bevan,Georgia,serif`;g.fillText('ALTIN TRENİ',0,0);g.restore()}}
+  if(C.gold){const p=cam(x-.02,1.55,-3.95);if(p[2]>2&&TV.sa>.45){const [X0,Y0]=scr(p),u=TV.F/p[2];g.save();g.translate(X0,Y0);g.scale(TV.sa,1);g.fillStyle='#ffe0ae';g.textAlign='center';g.textBaseline='middle';g.font=`${.36*u}px Bevan,Georgia,serif`;g.fillText('ALTIN TRENİ',0,0);g.restore()}}
 }
 // The strongbox stands in the open door. It is hit where it is seen.
 function trenSafe(){
-  const x=8.35,z0=-1.05,z1=.2,y0=TR.floor,y1=2.35,hot=TREN.safeHit>0,c=hot?'#a9b7c6':'#4d5a69';
+  const x=TR.safeX,z0=-1.05,z1=.2,y0=TR.floor,y1=2.35,hot=TREN.safeHit>0,c=hot?'#a9b7c6':'#4d5a69';
   ends('#35404c',z0,x,x+1,y0,y1);ends('#35404c',z1,x,x+1,y0,y1);wall('#3f4a58',x,z0,z1,y0,y1);wall(c,x-.01,z0+.1,z1-.1,y0+.1,y1-.1);
   const R=(r,n=22)=>Array.from({length:n},(_,i)=>[x-.02,(y0+y1)/2+Math.sin(i*6.2832/n)*r,(z0+z1)/2+Math.cos(i*6.2832/n)*r]);face3('#ffc65c',...R(.28));face3('#3f4a58',...R(.2));face3('#ffc65c',...R(.07,12));
   for(let i=0;i<2;i++){const c=Math.cos(.8+i*1.57)*.24,s=Math.sin(.8+i*1.57)*.24,m=(z0+z1)/2,n=(y0+y1)/2;face3('#ffc65c',[x-.03,n+s,m+c-.03],[x-.03,n+s,m+c+.03],[x-.03,n-s,m-c+.03],[x-.03,n-s,m-c-.03])}
   trenHoles(m=>m.safe);
-  const o=shape([[x,y0,z0],[x,y1,z0],[x,y1,z1],[x,y0,z1]]);if(o.length>3)TREN.hit.push({d:8.4,safe:1,in:(X,Y)=>inside2(o,X,Y),door:doorSeen()});
+  const o=shape([[x,y0,z0],[x,y1,z0],[x,y1,z1],[x,y0,z1]]);if(o.length>3)TREN.hit.push({d:cam(x,1.7,-.42)[2],safe:1,in:(X,Y)=>inside2(o,X,Y),door:doorSeen()});
 }
 const doorSeen=()=>shape([[TR.x0,TR.floor,-1.35],[TR.x0,3.3,-1.35],[TR.x0,3.3,1.35],[TR.x0,TR.floor,1.35]]);
 const inside2=(o,x,y)=>{let r=false;for(let i=0,j=o.length-1;i<o.length;j=i++)if((o[i][1]>y)!==(o[j][1]>y)&&x<(o[j][0]-o[i][0])*(y-o[i][1])/(o[j][1]-o[i][1])+o[i][0])r=!r;return r};
 // where a man of height 100 is touched, in his own units
 // Whatever can be seen of him can be hit: hat brim, sleeves and all.
 const zone=(X,Y)=>{const p=Y>76&&Y<110&&Math.abs(X)<(Y>86?19:12)?'head':Y>43&&Y<=78&&Math.abs(X)<21?'body':Y>-1&&Y<=43&&Math.abs(X)<20?'leg':null;return p&&[p,X,Y]};
-function trenMan(f,x,y,z,clip){
+function trenMan(f,x,y,z){
   const p=at3(x,y,z);if(!p)return;const u=p[2]*1.8/100;if(p[0]<-60*u||p[0]>W+60*u)return;
-  g.save();if(clip){g.beginPath();trace(clip);g.clip()}figure(f,p[0],p[1],p[2]*.1);g.restore();
-  if(f.hp>0&&f.on>.05){const o=clip&&shape(clip);TREN.hit.push({d:p[3],f,in:(X,Y)=>(!o||inside2(o,X,Y))&&zone((X-p[0])/u,(p[1]-Y)/u)})}
+  figure(f,p[0],p[1],p[2]*.1);if(f.hp>0)TREN.hit.push({d:p[3],f,in:(X,Y)=>zone((X-p[0])/u,(p[1]-Y)/u)});
 }
-function trenMen(C,x){
-  for(const f of TREN.B){if(!f.post||f.post.car!==C||f.on<.02)continue;const q=f.post,low=(1-f.on)*1.15;
-    trenMan(f,x+(q.door?.95:.14),TR.floor-low,q.z,q.door?[[x,TR.floor,-1.35],[x,3.3,-1.35],[x,3.3,1.35],[x,TR.floor,1.35]]:[[x,TR.win[0],q.z-TR.half],[x,TR.win[1],q.z-TR.half],[x,TR.win[1],q.z+TR.half],[x,TR.win[0],q.z+TR.half]])}
-}
-// ---- a horse at full gallop, heading left in its own picture; 0,0 = the middle of the saddle, the ground 98 below
-function gallop(c,ph,thin){
-  const dk=mix(c,'#1d0c15',.38),mane=mix(c,'#1d0c15',.72),ink='#2b1420';
-  g.save();g.scale(thin,1);g.lineCap='round';g.lineJoin='round';
-  g.fillStyle='#4a182a44';g.beginPath();g.ellipse(0,98,92,7,0,0,7);g.fill();
-  if(!calm)for(let i=0;i<7;i++){const q=(ph*.16+i/7)%1;g.globalAlpha=.4*(1-q);g.fillStyle='#f0c08c';g.beginPath();g.arc(70+q*130,94-q*22-(i%3)*5,7+q*17,0,7);g.fill()}g.globalAlpha=1;
-  const leg=(col,x,y,p,w,hind)=>{const s=Math.sin(p),t=.12+s*.95,b=t+(hind?-.55:.15)*-1*Math.max(0,Math.cos(p))*1.5-(hind?.35:0),kx=x-33*Math.sin(t),ky=y+31*Math.cos(t*.9),e=hind?b-.1:t-Math.max(0,Math.cos(p))*1.5,hx=kx-34*Math.sin(e),hy=ky+34*Math.cos(e);
-    g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(kx,ky);g.stroke();g.lineWidth=w*.52;g.beginPath();g.moveTo(kx,ky);g.lineTo(hx,hy);g.stroke();g.fillStyle=ink;g.beginPath();g.ellipse(hx-2,hy+2,6.5,4.5,-e*.6,0,7);g.fill()};
-  leg(dk,-42,32,ph+.9,17);leg(dk,54,28,ph+3.6,21,1);
-  const w=Math.sin(ph)*5;g.fillStyle=mane;g.beginPath();g.moveTo(66,2);g.bezierCurveTo(96,-14+w,112,4-w,134,-2+w);g.bezierCurveTo(124,14+w,104,18,92,16);g.bezierCurveTo(82,18,74,18,64,16);g.fill();
-  const B=(m,...q)=>{g.beginPath();g.moveTo(...m);for(const z of q)z.length===6?g.bezierCurveTo(...z):g.lineTo(...z);g.closePath();g.fill()};
-  g.fillStyle=c;B([-34,-6],[-10,2,16,-4,40,-10],[66,-14,80,6,72,28],[66,44,44,42,28,36],[4,46,-24,48,-44,42],[-62,34,-62,10,-50,-4]);
-  g.fillStyle='#2b142033';B([-58,26],[-30,34,10,28,28,30],[46,34,64,30,73,20],[70,44,44,42,28,36],[4,46,-24,48,-44,42],[-54,38,-58,32,-58,26]);
-  g.save();g.translate(-40,0);g.rotate(Math.sin(ph+.6)*.07);g.translate(40,0);
-  g.fillStyle=c;B([-28,-4],[-50,-18,-66,-34,-82,-46],[-86,-58],[-92,-49],[-104,-46,-116,-34,-130,-24],[-136,-18,-132,-8,-124,-9],[-112,-12,-104,-16,-94,-17],[-84,-6,-72,12,-56,30]);
-  g.fillStyle=mane;B([-86,-54],[-64,-58+w,-40,-36,-20,-10],[-34,-14,-44,-12,-50,-18],[-58,-18,-64,-28,-70,-30],[-76,-36,-84,-42,-86,-54]);
-  g.fillStyle=ink;g.beginPath();g.arc(-103,-34,2.6,0,7);g.arc(-128,-17,1.6,0,7);g.fill();g.strokeStyle='#4a2433';g.lineWidth=2.4;g.beginPath();g.moveTo(-90,-48);g.lineTo(-94,-18);g.moveTo(-118,-32);g.lineTo(-112,-13);g.moveTo(-114,-22);g.quadraticCurveTo(-60,-8,-14,-14);g.stroke();g.restore();
-  leg(c,-46,30,ph,19);leg(c,57,24,ph+2.8,24,1);
-  g.fillStyle='#a3302a';g.beginPath();g.moveTo(-22,-4);g.quadraticCurveTo(4,2,34,-10);g.lineTo(38,20);g.quadraticCurveTo(6,30,-22,24);g.closePath();g.fill();g.strokeStyle='#ffc65c';g.lineWidth=2;g.beginPath();g.moveTo(-21,18);g.quadraticCurveTo(6,24,37,14);g.stroke();
-  g.restore();
-}
-const TM=.0145; // metres in one unit of that picture
-function trenRider(f,i){
-  const ph=TREN.t*11.5+f.ph,bob=calm?0:Math.abs(Math.sin(ph*.5))*.09,p=at3(f.x,98*TM+bob,f.z);
-  if(!p||p[3]<1.2)return;const s=p[2]*TM;if(p[0]<-170*s||p[0]>W+170*s)return;
-  const side=Math.abs(TV.sa*(f.x-TV.x)+0)>-1?Math.min(1,Math.abs((f.x-TV.x)/Math.hypot(f.x-TV.x,f.z-TV.z))+.12):1,left=(f.x-TV.x)>0?1:-1,thin=Math.max(.42,side);
-  g.save();g.translate(p[0],p[1]);g.scale(s*left,s);gallop(TREN.horse[i%4],ph,thin);
-  if(f.hp>0){
-    g.save();g.beginPath();g.rect(-120,-190,260,186);g.clip();figure(f,8*thin,64,6.6);g.restore();
-    const pants=it(f.look,'pants')[2],boot=it(f.look,'boots')[2];g.save();g.scale(thin,1);g.lineCap=g.lineJoin='round';g.strokeStyle=f.hurt>.5?'#fff0d8':pants;g.lineWidth=19;g.beginPath();g.moveTo(8,-4);g.lineTo(-10,22);g.stroke();g.lineWidth=14;g.beginPath();g.moveTo(-10,22);g.lineTo(2,42);g.stroke();g.strokeStyle=boot;g.lineWidth=13;g.beginPath();g.moveTo(0,40);g.lineTo(4,54);g.lineTo(-9,57);g.stroke();g.restore();
-    if(TREN.side!=='at'){const u=s*6.6*.18;TREN.hit.push({d:p[3],f,in:(X,Y)=>zone((X-p[0]-8*thin*s*left)/u*.9,(p[1]+64*s-Y)/u)})}
+
+// ---- Solid bodies: round limbs with a place in the world, so a horse and its rider are right from every side.
+// part = [a, b, radius at a, radius at b, colour] or [corners, colour]
+const mixes=new Map(),shade=(c,q)=>{const k=c+q;let v=mixes.get(k);if(!v)mixes.set(k,v=q<0?mix(c,'#1d0c15',-q):mix(c,'#ffe9c4',q));return v};
+function limb2(x,y,r,X,Y,q){const d=Math.hypot(X-x,Y-y);g.beginPath();if(d<=Math.abs(r-q)+.01){r>q?g.arc(x,y,r,0,7):g.arc(X,Y,q,0,7);return}const t=Math.atan2(Y-y,X-x),s=Math.acos((r-q)/d);g.arc(x,y,r,t+s,t-s+6.28318);g.arc(X,Y,q,t-s,t+s);g.closePath()}
+function solid(L){
+  const O=[];for(const s of L){if(s.length===3&&typeof s[1]==='string'){const m=s[0].reduce((v,p)=>v.map((q,i)=>q+p[i]/s[0].length),[0,0,0]);O.push([cam(...m)[2]-s[2],s]);continue}
+    const a=cam(...s[0]),b=cam(...s[1]);if(a[2]<.3||b[2]<.3)continue;O.push([Math.min(a[2]-s[2],b[2]-s[3])*.5+(a[2]+b[2])*.25-(s[5]||0),s,a,b])}
+  O.sort((a,b)=>b[0]-a[0]);
+  for(const [,s,a,b] of O){
+    if(!a){face3(s[1],...s[0]);continue}
+    const p=scr(a),q=scr(b),R=s[2]*TV.F/a[2],Q=s[3]*TV.F/b[2];g.fillStyle=shade(s[4],-.24);limb2(p[0],p[1],R,q[0],q[1],Q);g.fill();
+    g.fillStyle=s[4];limb2(p[0]-R*.1,p[1]-R*.17,R*.84,q[0]-Q*.1,q[1]-Q*.17,Q*.84);g.fill();
+    if(R>7){g.fillStyle=shade(s[4],.16);g.globalAlpha=.6;limb2(p[0]-R*.24,p[1]-R*.42,R*.4,q[0]-Q*.24,q[1]-Q*.42,Q*.4);g.fill();g.globalAlpha=1}
   }
-  g.save();g.scale(thin,1);g.fillStyle='#6b3a22';g.beginPath();g.moveTo(-24,-12);g.quadraticCurveTo(-14,-4,4,-3);g.quadraticCurveTo(24,-4,36,-18);g.quadraticCurveTo(36,2,8,4);g.quadraticCurveTo(-18,4,-24,-12);g.fill();g.restore();g.restore();
-  if(TREN.side==='at'&&f.hp>0){const y=p[1]-72*s;g.fillStyle='#8fd0c4';g.strokeStyle='#2b1420';g.lineWidth=2;g.beginPath();g.moveTo(p[0]-8,y-12);g.lineTo(p[0]+8,y-12);g.lineTo(p[0],y);g.closePath();g.stroke();g.fill()}
+}
+// at x, z; it runs along +z. ph = where it is in its stride
+function horseParts(x,z,c,ph){
+  const bob=calm?0:Math.sin(ph*2)*.035,P=(f,s,y)=>[x+s,y+bob,z+f],L=[],mane=shade(c,-.72),dk=shade(c,-.16),A=(a,b,r,q,k,o)=>L.push([a,b,r,q,k,o]),nod=calm?0:Math.sin(ph*2+.8)*.05;
+  A(P(.52,0,1.24),P(-.05,0,1.2),.27,.28,c);A(P(-.05,0,1.2),P(-.62,0,1.3),.28,.29,c);
+  A(P(.62,0,1.36),P(1.1,0,1.86+nod),.2,.125,c);A(P(1.1,0,1.9+nod),P(1.34,0,1.76+nod),.135,.1,c,.02);A(P(1.34,0,1.76+nod),P(1.55,0,1.6+nod),.095,.075,dk);
+  for(const s of[-.07,.07]){A(P(1.04,s,2+nod),P(1.06,s*1.25,2.15+nod),.042,.012,c);A(P(1.27,s*1.55,1.86+nod),P(1.275,s*1.55,1.862+nod),.018,.018,'#1d0c15',.05)}
+  for(let i=0;i<5;i++){const q=i/5,w=(i+1)/5,y=a=>[1.06-.52*a,2.02-.5*a+nod*(1-a)];A(P(y(q)[0]-.06,Math.sin(ph+i)*.02,y(q)[1]),P(y(w)[0]-.1,Math.sin(ph+i+1)*.025,y(w)[1]-.02),.062,.066,mane,-.02)}A(P(1.2,0,2+nod),P(1.02,0,2.06+nod),.03,.05,mane);
+  const w=calm?0:Math.sin(ph)*.1;A(P(-.86,0,1.42),P(-1.12,w*.3,1.34),.05,.075,mane);A(P(-1.12,w*.3,1.34),P(-1.5,w,1.12+w*.6),.08,.03,mane);
+  const leg=(f,s,y,p,hind)=>{const q=Math.sin(p),fold=Math.max(0,Math.cos(p)),t=q*.85+(hind?-.05:.08),k=[f+Math.sin(t)*.5,y-Math.cos(t)*.48],e=t+(hind?-fold*.9-.25:-fold*1.35),h=[k[0]+Math.sin(e)*.46,Math.max(.09,k[1]-Math.cos(e)*.46)];
+    A(P(f,s*.75,y+.06),P(k[0],s,k[1]),hind?.17:.13,.075,c);A(P(k[0],s,k[1]),P(h[0],s,h[1]),.07,.042,dk);A(P(h[0],s,h[1]),P(h[0]+.05,s,h[1]-.045),.052,.06,'#2b1420')};
+  leg(.5,-.15,1.08,ph,0);leg(.5,.15,1.08,ph+.75,0);leg(-.62,-.16,1.14,ph+2.8,1);leg(-.62,.16,1.14,ph+3.5,1);
+  // blanket and saddle lie over the back
+  for(let i=0;i<8;i++){const a=.35+i*.3,b=a+.31,R=.315,q=(w,f)=>P(f,Math.cos(w)*R,1.22+Math.sin(w)*R*1.06);L.push([[q(a,-.36),q(a,.26),q(b,.26),q(b,-.36)],i===0||i===7?'#ffc65c':'#a3302a',.05])}
+  A(P(-.26,0,1.56),P(.14,0,1.54),.1,.09,'#6b3a22',.1);A(P(-.33,-.13,1.62),P(-.33,.13,1.62),.05,.05,'#54301c',.1);A(P(.2,0,1.6),P(.21,0,1.7),.035,.045,'#54301c',.1);
+  // reins
+  for(const s of[-1,1])A(P(1.42,s*.09,1.68+nod),P(.3,s*.12,1.72),.012,.012,'#4a2433',.04);
+  return L;
+}
+const shadow3=(x,z,a,b)=>{g.fillStyle='#4a182a55';g.beginPath();trace(Array.from({length:16},(_,i)=>[x+Math.cos(i*.3927)*a,.02,z+Math.sin(i*.3927)*b]));g.fill()};
+const CAPS=new Set([9,10,11,12,13,15]); // hats without a brim
+// a man from the hips up at x, y, z, looking along fx, fz; up = how far the gun is raised
+function manParts(f,x,y,z,fx,fz,rein){
+  const l=f.look,wh=f.hurt>.5,c=q=>wh?'#fff0d8':q,coat=c(it(l,'coat')[2]),skin=c(it(l,'skin')[2]),hat=it(l,'hat'),hc=c(hat[2]),hair=c(HAIR[l[1]]||HAIR[0]),nk=c(it(l,'scarf')[2]),G=it(l,'gun')[2],L=[],P=(a,b,h)=>[x+fx*a+fz*b,y+h,z+fz*a-fx*b],A=(a,b,r,q,k,o)=>L.push([a,b,r,q,k,o]);
+  A(P(0,0,.02),P(.01,0,.4),.165,.185,coat);A(P(0,-.17,.45),P(0,.17,.45),.09,.09,coat);A(P(0,0,.05),P(0,0,.06),.175,.175,c('#5a3323'),-.02);
+  A(P(.01,0,.54),P(.02,0,.6),.065,.065,skin);A(P(.015,0,.525),P(.02,0,.55),.095,.085,nk,.02);
+  A(P(.02,0,.7),P(.03,0,.76),.112,.115,skin);A(P(-.035,0,.7),P(-.02,0,.79),.12,.115,hair);if(l[9]===1||[1,3,4,7].includes(l[1]))A(P(-.09,0,.68),P(-.11,0,.42),.1,.07,hair);
+  for(const s of[-1,1])A(P(.02,s*.112,.73),P(.02,s*.116,.73),.026,.024,skin);
+  if(CAPS.has(hat[3])){A(P(0,0,.82),P(0,0,.87),.135,.115,hc)}
+  else{const R=hat[3]===3?.36:.245;for(const [h,k] of[[.81,shade(hc,-.3)],[.822,hc]])L.push([Array.from({length:18},(_,i)=>P(Math.cos(i*.349)*R,Math.sin(i*.349)*R*.92,h+Math.abs(Math.sin(i*.349))**3*.035)),k,.12]);A(P(0,-R*.88,.835),P(0,R*.88,.835),.03,.03,hc,-.05);A(P(-R*.88,0,.83),P(R*.88,0,.83),.028,.028,hc,-.05);A(P(0,0,.86),P(.005,0,.95),.115,.1,hc,.14);A(P(0,0,.835),P(0,0,.845),.122,.12,c('#2b1420'),.13)}
+  // the gun arm: hanging or stretched towards what he aims at; the other one holds the reins or steadies the gun
+  const u=f.up||0,dbl=l[7]===1,H=P(.1+.45*u,.2-.08*u,.1+.38*u),E=P(.02+.2*u,.27-.03*u,.22+.12*u);A(P(0,.2,.44),E,.075,.06,coat);A(E,H,.058,.042,coat);A(H,P(.13+.45*u,.2-.08*u,.1+.38*u),.042,.036,skin,.02);
+  const m=dbl?.72:.27,M=[H[0]+(fx*(.25+.75*u))*m,H[1]+.03-(1-u)*m*.8,H[2]+(fz*(.25+.75*u))*m];A([H[0],H[1]+.02,H[2]],M,dbl?.028:.024,.018,c(G[1]),.03);
+  const h2=rein||P(.16+.3*u,-.16+.1*u,.14+.28*u);A(P(0,-.2,.44),P(.1,-.26,.2),.075,.058,coat);A(P(.1,-.26,.2),h2,.056,.042,coat);A(h2,[h2[0],h2[1]-.02,h2[2]+.01],.042,.036,skin,.02);
+  return{L,M};
+}
+function legParts(f,x,z){const l=f.look,wh=f.hurt>.5,c=wh?'#fff0d8':it(l,'pants')[2],b=wh?'#fff0d8':it(l,'boots')[2],L=[];for(const s of[-1,1]){L.push([[x+s*.12,1.62,z-.05],[x+s*.33,1.32,z+.24],.115,.085,c,.22],[[x+s*.33,1.32,z+.24],[x+s*.36,.96,z+.1],.082,.06,c],[[x+s*.36,.98,z+.1],[x+s*.36,.78,z+.07],.07,.062,b],[[x+s*.36,.76,z+.05],[x+s*.37,.73,z+.24],.06,.045,b])}return L}
+function trenDust(x,z,ph){if(calm)return;for(let i=0;i<7;i++){const q=(ph*.16+i/7)%1,p=at3(x+Math.sin(i*2.4)*.25,.12+q*.55,z-1-q*3);if(!p)continue;g.globalAlpha=.36*(1-q);g.fillStyle='#f0c08c';g.beginPath();g.arc(p[0],p[1],(.1+q*.32)*p[2],0,7);g.fill()}g.globalAlpha=1}
+function trenRider(f,i){
+  const p=at3(f.x,1.3,f.z);if(!p||p[3]<.9)return;if(p[0]<-2.4*p[2]||p[0]>W+2.4*p[2])return;
+  const ph=TREN.t*11.5+f.seat*2.1,bob=calm?0:Math.sin(ph*2)*.035,friend=TREN.side==='at',L=horseParts(f.x,f.z,TREN.horse[(f.seat+(f.team==='A'?0:1))%4],ph);
+  shadow3(f.x,f.z,.42,1.15);trenDust(f.x,f.z,ph);let M=null;
+  if(f.hp>0){L.push(...legParts(f,f.x,f.z));if(friend){const m=manParts(f,f.x,1.62+bob,f.z-.05,1,0,[f.x+.02,1.78+bob,f.z+.32]);L.push(...m.L);M=m.M}}
+  solid(L);if(!f.hp)return;
+  if(!friend){ // a rival faces you: his portrait sits in the saddle
+    const q=at3(f.x-.1,.5+bob,f.z),u=q[2]*1.72/100,hip=at3(f.x,1.6+bob,f.z);g.save();g.beginPath();g.rect(q[0]-60*u,q[1]-150*u,120*u,hip[1]-q[1]+150*u);g.clip();figure(f,q[0],q[1],u*100/18);g.restore();
+    TREN.hit.push({d:p[3]-.2,f,in:(X,Y)=>zone((X-q[0])/u,(q[1]-Y)/u)})}
+  else{const s=at3(...M);if(f.flash>.2&&s)star(s[0],s[1],s[2]*.3*f.flash);const h=at3(f.x,2.85+bob,f.z);if(h){g.fillStyle='#8fd0c4';g.strokeStyle='#2b1420';g.lineWidth=2;g.beginPath();g.moveTo(h[0]-8,h[1]-12);g.lineTo(h[0]+8,h[1]-12);g.lineTo(h[0],h[1]);g.closePath();g.stroke();g.fill()}}
+}
+// a guard of your own side, in the same wagon
+function trenMate(f){
+  const p=at3(f.x,2.2,f.z);if(!p||p[3]<.5)return;
+  if(f.hp<=0){const q=at3(f.x,TR.floor,f.z);if(q)figure(f,q[0],q[1],q[2]*.1);return}
+  const m=manParts(f,f.x,2.02,f.z,-1,0),L=m.L,l=f.look,wh=f.hurt>.5,c=wh?'#fff0d8':it(l,'pants')[2],b=wh?'#fff0d8':it(l,'boots')[2],w=f.walk?Math.sin(f.walk)*.3*f.dir:0;
+  for(const s of[-1,1]){const z=f.z+s*.1,q=w*s;L.push([[f.x,2.02,z],[f.x-.02,1.6,z+q*.6],.11,.08,c],[[f.x-.02,1.6,z+q*.6],[f.x+.02,1.3,z+q],.08,.065,c],[[f.x+.02,1.34,z+q],[f.x+.02,1.18,z+q],.07,.065,b],[[f.x+.02,1.16,z+q],[f.x-.14,1.15,z+q],.055,.045,b])}
+  if([0,4,5,6,10,11,15,16].includes(it(l,'coat')[3]||0))L.push([[f.x,2.0,f.z],[f.x+.02,1.62,f.z],.17,.2,wh?'#fff0d8':it(l,'coat')[2]]);
+  solid(L);const s=at3(...m.M);if(f.flash>.2&&s)star(s[0],s[1],s[2]*.3*f.flash);
 }
 // The neck and ears of your own horse, when you look ahead.
 function trenNeck(){
-  const p=cam(0,TV.y-.62,1.5);if(p[2]<.45)return;const [x,y]=scr(p),s=TV.F/p[2]*.0033,n=calm?0:Math.sin(TREN.t*11.5)*7;if(x<-260||x>W+260)return;
+  const p=cam(TV.x,TV.y-.62,TV.z+1.5);if(p[2]<.45)return;const [x,y]=scr(p),s=TV.F/p[2]*.0033,n=calm?0:Math.sin(TREN.t*11.5)*7;if(x<-260||x>W+260)return;
   g.save();g.translate(x,y+n);g.scale(s,s);g.translate(27,-640);const c='#5b3324';
   g.fillStyle=c;g.beginPath();g.moveTo(-190,1300);g.lineTo(-58,752);g.lineTo(-46,690);g.lineTo(-10,690);g.lineTo(22,752);g.lineTo(150,1300);g.closePath();g.fill();
   g.beginPath();g.moveTo(-54,706);g.bezierCurveTo(-60,668,-58,636,-46,618);g.lineTo(-52,588);g.lineTo(-34,608);g.lineTo(-18,608);g.lineTo(0,588);g.lineTo(-4,618);g.bezierCurveTo(8,640,6,672,0,708);g.closePath();g.fill();
@@ -3397,14 +3451,14 @@ function trenNeck(){
 }
 // Inside the wagon: the room round you, its walls open where the windows are.
 function trenRoom(){
-  const a=-5.4,b=5.4,x=TR.x0+.06,X1=TR.x1-.06,f=TR.floor,h=3.72,wn=[-4.2,-2.1,0,2.1,4.2],w=.62,[y0,y1]=[2.02,3.16];
+  const C=TREN.dy?TREN.dy.C:TREN.P.car,a=C.z[0]+.15,b=C.z[1]-.15,x=TR.x0+.06,X1=TR.x1-.06,f=TR.floor,h=3.72,w=TR.half,[y0,y1]=TR.win;
   flat3('#4a2a2c',f,x,X1,a,b);for(let i=1;i<7;i++)flat3('#2b142055',f+.004,x+i*.4,x+i*.4+.02,a,b);
   flat3('#8a5a3c',h,x,X1,a,b);for(let z=a;z<b;z+=1.05)flat3('#5a3428',h-.01,x,X1,z,z+.09);
-  for(const z of[a,b]){ends('#7a4a34',z,x,X1,f,h);ends('#4a2433',z*.998,8.55,9.45,f,3.2);ends('#c9a24e',z*.996,9.3,9.36,2.05,2.12)}
+  for(const z of[a,b]){ends('#7a4a34',z,x,X1,f,h);const e=z+(z===a?.02:-.02);ends('#4a2433',e,8.55,9.45,f,3.2);ends('#c9a24e',e,9.3,9.36,2.05,2.12)}
   for(const [q,s] of[[X1,1],[x,-1]]){
-    if(TV.sa*s<-.75)continue;
-    g.fillStyle='#8a5238';g.beginPath();trace([[q,f,a],[q,h,a],[q,h,b],[q,f,b]]);for(const z of wn)trace([[q,y0,z-w],[q,y1,z-w],[q,y1,z+w],[q,y0,z+w]]);g.fill('evenodd');
-    const e=q-s*.02;wall('#5e3226',e,a,b,f,1.72);wall('#c9a24e',e-s*.005,a,b,1.72,1.77);for(let z=a+.35;z<b;z+=.7)wall('#4a2433',e-s*.004,z,z+.03,f+.12,1.66);wall('#5e3226',e,a,b,3.42,h);wall('#c9a24e',e-s*.005,a,b,3.4,3.43);
+    if(TV.sa*s<-.75)continue;const wn=C.w,door=C.gold&&s<0,D0=TR.door,wallS=(c,x,p,q,m,n)=>{if(!door||m>D0[2]||n<f)return wall(c,x,p,q,m,n);if(p<D0[0])wall(c,x,p,Math.min(q,D0[0]),m,n);if(q>D0[1])wall(c,x,Math.max(p,D0[1]),q,m,n)};
+    g.fillStyle='#8a5238';g.beginPath();trace([[q,f,a],[q,h,a],[q,h,b],[q,f,b]]);for(const z of wn)trace([[q,y0,z-w],[q,y1,z-w],[q,y1,z+w],[q,y0,z+w]]);if(door)trace([[q,f,D0[0]],[q,D0[2],D0[0]],[q,D0[2],D0[1]],[q,f,D0[1]]]);g.fill('evenodd');
+    const e=q-s*.02;wallS('#5e3226',e,a,b,f,1.72);wallS('#c9a24e',e-s*.005,a,b,1.72,1.77);if(door)for(const z of[D0[0]-.1,D0[1]])wall('#4a2433',e-s*.02,z,z+.1,f,D0[2]+.08);if(door)wall('#4a2433',e-s*.02,D0[0]-.1,D0[1]+.1,D0[2],D0[2]+.08);for(let z=a+.35;z<b;z+=.7)if(!door||z<D0[0]-.1||z>D0[1]+.05)wall('#4a2433',e-s*.004,z,z+.03,f+.12,1.66);wall('#5e3226',e,a,b,3.42,h);wall('#c9a24e',e-s*.005,a,b,3.4,3.43);
     for(const z of wn){
       const A=e-s*.03;wall('#4a2433',A,z-w-.07,z-w,y0-.05,y1+.06);wall('#4a2433',A,z+w,z+w+.07,y0-.05,y1+.06);wall('#4a2433',A,z-w-.07,z+w+.07,y1,y1+.07);
       flat3('#a5673f',y0,q,q-s*.16,z-w-.1,z+w+.1);wall('#6b3a2c',q-s*.16,z-w-.1,z+w+.1,y0-.08,y0);
@@ -3412,7 +3466,9 @@ function trenRoom(){
       wall('#7a2024',A-s*.004,z-w,z+w,y1-.13,y1);
     }
   }
+  if(C.gold){const x=TR.safeX,near=TV.z<-.42?-1.05:.2;wall('#3f4a58',x,-1.05,.2,f,2.35);if(TV.z<-1.05||TV.z>.2)ends('#4d5a69',near,x,x+1,f,2.35);wall('#ffc65c',x-.01,-.62,-.22,1.62,1.82)}
 }
+const matesHere=()=>TREN.B.filter(f=>f.car===(TREN.dy?TREN.dy.C:TREN.P.car)).sort((a,b)=>Math.abs(b.z-TV.z)-Math.abs(a.z-TV.z));
 function trenScene(now){
   const T=TREN;trenEye();T.hit=[];trenLand();const L=[],near=(d,f)=>L.push([d,f]),dist=(x,z)=>Math.hypot(x-TV.x,z-TV.z);
   // what stands along the line and stays behind
@@ -3423,15 +3479,15 @@ function trenScene(now){
     for(const q of T.smoke)near(dist(9,q.z),()=>trenPuff(q));
   }
   T.A.forEach((f,i)=>near(dist(f.x,f.z),()=>trenRider(f,i)));
-  if(T.dy&&T.side==='at')near(dist(.2,.4),()=>trenRider({hp:0,x:.2,z:.4,ph:0,look:P.look},2)); // his horse runs on without him
+  if(T.dy&&T.side==='at')near(dist(T.P.x,T.P.z),()=>trenRider({...T.P,hp:0},2)); // his horse runs on without him
   for(const f of[...T.A,...T.B])if(f.body)near(dist(f.body.x,f.body.z),()=>{const q=f.body.fall||0,p=at3(f.body.x,.5*(1-q),f.body.z);if(p&&p[0]>-200&&p[0]<W+200)figure({look:f.look,fall:q,cuts:f.body.cuts},p[0],p[1],p[2]*.1)});
   L.sort((a,b)=>b[0]-a[0]);for(const q of L)q[1]();
-  if(T.side==='at'){trenChipsDraw();if(!T.dy)trenNeck()}else{trenRoom();trenHoles(m=>m.room);trenChipsDraw()}
+  if(T.side==='at'){trenChipsDraw();if(!T.dy)trenNeck()}else{trenRoom();trenHoles(m=>m.room&&m.C===(T.dy?T.dy.C:T.P.car));for(const f of matesHere())trenMate(f);trenChipsDraw()}
   T.hit.sort((a,b)=>a.d-b.d);
 }
 // Your death, as in a duel: the gun drops, you go down on your side, the heart slows, the eyes close. The train rides on.
 function trenDie(){
-  const T=TREN;T.deaths++;T.down=TR.back;T.dy={at:performance.now(),t:0,z:0,drop:0,yaw,pitch,side:Math.random()<.5?-1:1};reloading=false;me.cocked=false;me.cockAt=0;tip('');hud();trenBar();$('hud').hidden=true;
+  const T=TREN;T.deaths++;T.down=TR.back;T.dy={at:performance.now(),t:0,x:T.P.x,z:T.P.z,C:T.P.car,drop:0,yaw,pitch,side:Math.random()<.5?-1:1};reloading=false;me.cocked=false;me.cockAt=0;tip('');hud();trenBar();$('hud').hidden=true;
   buzz([180,700,240,350,60,90,60,560,60,90,60]);const id=T.dy,at=(t,f)=>setTimeout(()=>{if(TREN?.dy===id)f()},t*1000);
   at(.45,()=>noise(.07,1900,.3,'bandpass'));at(DIE.fall,()=>{noise(.35,240,1);tone(48,.35,.8,'triangle')});at(1.3,()=>heart(.8));at(2.05,()=>heart(.7));at(3,()=>heart(.5));
 }
@@ -3455,16 +3511,16 @@ function trenRay(X,Y){
   const take=(i,at,ok,m)=>{const h=on(i,at);if(h&&(!best||h[0]<best.s)&&ok(...h[1]))best={s:h[0],p:h[1],i,...m}};
   take(1,0,()=>true,{k:'dust'});
   if(TREN.side==='at'){
-    for(const C of TCARS){const[a,b]=C.z,pane=(y,z)=>C.w.some(q=>Math.abs(z-q)<TR.half)&&y>TR.win[0]&&y<TR.win[1],open=(y,z)=>pane(y,z)||!!C.gold&&z>-1.35&&z<1.35&&y>TR.floor+.05&&y<3.3;
-      take(0,TR.x0,(x,y,z)=>z>a&&z<b&&y>(C.engine||C.coal?.8:.75)&&y<(C.coal?3:TR.roof+.15)&&!open(y,z),{k:C.engine||C.coal||0?'iron':'wood',C,c:C.c});
-      if(C.gold){take(0,8.34,(x,y,z)=>z>-1.05&&z<.2&&y>TR.floor&&y<2.35,{k:'iron',C,safe:1});take(0,TR.x1-.12,(x,y,z)=>Math.abs(z)<2.3&&y>TR.floor&&y<3.4,{k:'wood',C,back:1,c:'#4a2a30'})}
-      if(C.w.length)take(0,TR.x0+.03,(x,y,z)=>pane(y,z),{k:'wood',C,back:1,pane:1,c:'#b9793e'});
+    for(const C of TCARS){const[a,b]=C.z,inz=z=>z>a&&z<b;
+      take(0,TR.x0,(x,y,z)=>inz(z)&&y>(C.engine||C.coal?.8:.75)&&y<(C.coal?3:TR.roof+.15)&&!holeAt(C,y,z),{k:C.engine||C.coal?'iron':'wood',C,c:C.c});
+      if(C.gold)take(0,TR.safeX-.01,(x,y,z)=>z>-1.05&&z<.2&&y>TR.floor&&y<2.35,{k:'iron',C,safe:1});
+      if(C.w.length){take(0,TR.x1-.13,(x,y,z)=>inz(z)&&y>TR.floor&&y<3.8,{k:'wood',C,back:1,c:'#a87040'});take(1,TR.floor+.02,(x,y,z)=>inz(z)&&x>TR.x0&&x<TR.x1,{k:'wood',C,back:1,c:'#6b3a2c'})}
       take(2,a,(x,y)=>x>TR.x0&&x<TR.x1&&y>TR.floor&&y<TR.roof&&a>TV.z,{k:C.engine||C.coal?'iron':'wood',C,end:1,c:C.c})}
   }else{
-    const hole=(y,z)=>[-4.2,-2.1,0,2.1,4.2].some(q=>Math.abs(z-q)<.62)&&y>2.02&&y<3.16,inz=z=>Math.abs(z)<5.4,iny=y=>y>TR.floor&&y<3.72;
-    for(const x of[TR.x0+.06,TR.x1-.06])take(0,x,(q,y,z)=>inz(z)&&iny(y)&&!hole(y,z),{k:'wood',c:'#8a5238',room:1});
-    for(const z of[-5.4,5.4])take(2,z,(x,y)=>x>TR.x0&&x<TR.x1&&iny(y),{k:'wood',c:'#7a4a34',room:1});
-    for(const y of[TR.floor,3.72])take(1,y,(x,q,z)=>x>TR.x0&&x<TR.x1&&inz(z),{k:'wood',c:'#8a5a3c',room:1});
+    const C=TREN.P.car,a=C.z[0]+.15,b=C.z[1]-.15,inz=z=>z>a&&z<b,iny=y=>y>TR.floor&&y<3.72,m={k:'wood',room:1,C};
+    take(0,TR.x0+.06,(q,y,z)=>inz(z)&&iny(y)&&!holeAt(C,y,z),{...m,c:'#8a5238'});take(0,TR.x1-.06,(q,y,z)=>inz(z)&&iny(y)&&!C.w.some(q=>Math.abs(z-q)<TR.half&&y>TR.win[0]&&y<TR.win[1]),{...m,c:'#8a5238'});
+    for(const z of[a,b])take(2,z,(x,y)=>x>TR.x0&&x<TR.x1&&iny(y),{...m,c:'#7a4a34'});
+    for(const y of[TR.floor,3.72])take(1,y,(x,q,z)=>x>TR.x0&&x<TR.x1&&inz(z),{...m,c:'#8a5a3c'});
   }
   return best;
 }
@@ -3535,46 +3591,37 @@ function trenShotAtMe(f){
   if(Math.random()<far&&!TREN.down){me.hp-=Math.random()<.7?f.w.dmg.body*(f.w.pellets?3:1):f.w.dmg.leg*(f.w.pellets?3:1);snd.shot(true,f.w);hurt();hud();
     if(me.hp<=0){me.hp=0;trenDie()}}
   else{
-    snd.whiz(f.w);if(Math.random()<.65)if(TREN.side==='at'){const a=rnd(0,6.28);trenMark({s:3,p:[TV.x+2.4+Math.cos(a)*1.6,0,rnd(-1.6,1.6)],i:1,k:'dust'})}
-    else{let y,z,n=9;do{y=rnd(1.3,3.5);z=rnd(-1.7,1.7)}while(n--&&Math.abs(z)<.62&&y>2.02&&y<3.16);trenStray(TR.x0+.06,y,z,{room:1,c:'#8a5238'})}
+    snd.whiz(f.w);if(Math.random()<.65)if(TREN.side==='at'){const a=rnd(0,6.28);trenMark({s:3,p:[TV.x+2.4+Math.cos(a)*1.4,0,TV.z+rnd(-1.6,1.6)],i:1,k:'dust'})}
+    else{const C=TREN.P.car;let y,z,n=9;do{y=rnd(1.3,3.5);z=clamp(TV.z+rnd(-1.7,1.7),C.z[0]+.3,C.z[1]-.3)}while(n--&&holeAt(C,y,z));if(!holeAt(C,y,z))trenStray(TR.x0+.06,y,z,{room:1,C,c:'#8a5238'})}
   }
 }
 // A bot shoots at a rival it can see, at the safe, or at the player.
 function trenBotShot(f,foes,safe){
-  f.flash=1;const T=TREN,open=foes.filter(q=>q.hp>0&&(q.team==='A'||q.on>.8)),meToo=(f.team==='A')!==(T.side==='at'),r=Math.random();
+  f.flash=1;const T=TREN,open=foes.filter(q=>q.hp>0&&q.open),meToo=(f.team==='A')!==(T.side==='at')&&T.P.open,r=Math.random();
   // tried with whole runs: whoever stands idle loses, whoever plays well wins
-  const [try_,hit,v]=T.side==='at'?[.4,.5,20]:[.65,.55,29];if(safe&&r<try_){snd.shot(true,f.w);if(Math.random()<hit){trenSafeHit(v);if(T.side==='at')trenStray(8.34,rnd(1.25,2.25),rnd(-.95,.1),{C:TCARS[2],safe:1,k:'iron'})}else if(T.side==='at')trenStray(TR.x0,rnd(1.3,3.7),rnd(1.5,4)*(Math.random()<.5?-1:1),{C:TCARS[2],c:TCARS[2].c});return}
-  if(meToo&&!T.down&&(r<.72||!open.length))return trenShotAtMe(f);
+  const [try_,hit,v]=T.side==='at'?[.4,.5,20]:[.65,.55,29];if(safe&&r<try_){snd.shot(true,f.w);if(Math.random()<hit){trenSafeHit(v);if(T.side==='at')trenStray(TR.safeX-.01,rnd(1.25,2.25),rnd(-.95,.1),{C:TCARS[2],safe:1,k:'iron'})}else if(T.side==='at')trenStray(TR.x0,rnd(1.3,1.9),rnd(1.5,5)*(Math.random()<.5?-1:1),{C:TCARS[2],c:TCARS[2].c});return}
+  if(meToo&&!T.down&&(Math.random()<(T.side==='at'?.55:.6)||!open.length))return trenShotAtMe(f);
   snd.shot(true,f.w);if(open.length&&Math.random()<.36)trenHurt(open[Math.floor(Math.random()*open.length)],f.w.pellets?30:24);else if(T.side==='at'&&f.team==='A'){const C=TCARS[1+Math.floor(rnd(0,3))];trenStray(TR.x0,rnd(1.2,1.95),rnd(C.z[0]+.4,C.z[1]-.4),{C,c:C.c})}
-}
-function trenPost(f){
-  const used=new Set(TREN.B.filter(q=>q!==f&&q.post).map(q=>q.post.key)),G=TCARS[2],A=TCARS[1],B=TCARS[3],L=[{key:'d',car:G,z:.82,door:1},{key:'g1',car:G,z:-4.4},{key:'g2',car:G,z:-2.5},{key:'g3',car:G,z:4.8},{key:'b1',car:B,z:8.3},{key:'b2',car:B,z:10.4},{key:'a1',car:A,z:-8.3},{key:'a2',car:A,z:-10.4}].filter(p=>!used.has(p.key)&&p.key!==f.post?.key);
-  return L[Math.floor(Math.random()*L.length)];
 }
 function trenStep(now,dt){
   const T=TREN;T.t+=dt;T.d+=dt*TR.speed;T.safeHit=Math.max(0,(T.safeHit||0)-dt*7);
-  if(T.dy){const y=T.dy;y.t=(now-y.at)/1000;y.z-=dt*TR.speed*ease(.25,1.3,y.t)}else aimStep(now,dt,mode==='motion'&&raw);
+  trenPlace(T.P);if(T.dy){const y=T.dy;y.t=(now-y.at)/1000;if(T.side==='at')y.z-=dt*TR.speed*ease(.25,1.3,y.t)}else aimStep(now,dt,mode==='motion'&&raw);
   if(!T.over){
     T.left-=dt;
-    if(T.down>0){T.down-=dt;if(T.down<=0){T.down=0;T.dy=null;yaw=pitch=mYaw=mPitch=start=upAt=0;set=false;tSt=now;$('hud').hidden=false;me.hp=me.max;me.ammo=me.w.mag;me.cocked=true;me.cockAt=0;reloading=false;hud();trenBar();snd.ok()}}else hands(now);
+    if(T.down>0){T.down-=dt;if(T.down<=0){T.down=0;T.dy=null;T.P.life++;T.P.t0=T.t;trenPlace(T.P);yaw=pitch=mYaw=mPitch=start=upAt=0;set=false;tSt=now;$('hud').hidden=false;me.hp=me.max;me.ammo=me.w.mag;me.cocked=true;me.cockAt=0;reloading=false;hud();trenBar();snd.ok()}}else hands(now);
   }
   const at=T.side==='at';
   for(const f of T.B){
     f.flash=Math.max(0,f.flash-dt*9);f.hurt=Math.max(0,f.hurt-dt*5);
-    if(f.hp<=0){f.fall=Math.min(1,f.fall+dt*2.2);if(f.fall>=1&&!f.post?.door)f.on=0; // he falls where he stood and lies there
-      if((f.back-=dt)<=0){f.hp=100;f.cuts=null;f.fall=0;f.on=0;f.post=null;f.next=rnd(.3,1.2);trenBar()}continue}
-    f.next-=dt;
-    if(!f.post){if(f.next<=0){f.post=trenPost(f);f.on=0;f.n=1+Math.floor(rnd(0,2.4));f.next=rnd(1.1,1.9)}continue}
-    const hide=f.n<=0&&f.next<=0;f.on=clamp(f.on+(hide?-dt*3.6:dt*3.4),0,1);f.up=clamp(f.up+(f.n>0&&f.next<.5?dt*4.5:-dt*3),0,1);
-    if(hide){if(f.on<=0){f.post=null;f.next=rnd(.5,1.7)}}
-    else if(f.next<=0&&f.n>0&&!T.over){f.n--;trenBotShot(f,T.A,false);f.next=f.n>0?rnd(1.2,2):rnd(.5,1)}
+    if(f.hp<=0){f.walk=0;f.up=0;f.fall=Math.min(1,f.fall+dt*2.2); // he falls where he stood and lies there, then comes back somewhere else
+      if((f.back-=dt)<=0){Object.assign(f,{hp:100,cuts:null,fall:0,life:f.life+1,t0:T.t,next:rnd(1.2,2.6)});trenPlace(f);trenBar()}continue}
+    trenPlace(f);if(!f.open){f.up=Math.max(0,f.up-dt*3);f.next=Math.max(f.next,rnd(.7,1.4));continue}
+    f.next-=dt;f.up=clamp(f.up+(f.next<.6?dt*4.5:-dt*2),0,1);if(f.next<=0&&!T.over){trenBotShot(f,T.A,false);f.next=rnd(1.5,3)}
   }
   T.A.forEach((f,i)=>{
-    f.flash=Math.max(0,f.flash-dt*9);f.hurt=Math.max(0,f.hurt-dt*5);f.on=1;f.ph+=dt*(.3+i*.15);
+    f.flash=Math.max(0,f.flash-dt*9);f.hurt=Math.max(0,f.hurt-dt*5);trenPlace(f);
     if(f.body){const b=f.body;b.t+=dt;b.z-=dt*TR.speed*Math.min(1,b.t/.75);b.fall=Math.min(1,(b.fall||0)+dt*2.2);if(b.fall>=1&&!b.down){b.down=1;if(!calm)for(let i=0;i<12;i++)T.chips.push({k:'dust',p:[b.x+rnd(-.9,.9),.1,b.z+rnd(-.5,.5)],v:[rnd(-1,1),rnd(.4,1.8),rnd(-1,3)],t:0,life:rnd(.6,1.1),s:.1,a:0,c:'#f0c08c'})}if(b.t>7)f.body=null}
-    f.zt-=dt;if(f.zt<=0){f.zt=rnd(1.8,4);f.zg=at?[rnd(4.5,9),rnd(-8.5,-4)][i]:rnd(-5,5);f.xg=at?[rnd(3.4,4.8),rnd(2.2,4.4)][i]:[rnd(.6,2.6),rnd(-2,-.2),rnd(-5,-2.8)][i]}
-    f.z+=clamp((f.zg??f.z)-f.z,-1.7,1.7)*dt;f.x+=clamp((f.xg??f.x)-f.x,-1,1)*dt;
-    if(f.hp<=0){f.z-=dt*2.2;if((f.back-=dt)<=0){f.hp=100;f.cuts=null;f.z=(at?[8,-9][i]:-10);f.next=rnd(1,2);trenBar()}return}
+    if(f.hp<=0){f.lag=(f.lag||0)+dt*2.2;if((f.back-=dt)<=0){Object.assign(f,{hp:100,cuts:null,lag:0,life:f.life+1,t0:T.t,next:rnd(2.5,3.5)});trenPlace(f);trenBar()}return}
     f.next-=dt;f.up=clamp(f.up+(f.next<.6?dt*4:-dt*2),0,1);
     if(f.next<=0&&!T.over){trenBotShot(f,T.B,true);f.next=rnd(1.7,3.1)}
   });

@@ -113,7 +113,7 @@ ol{margin:8px 0 0;padding-left:22px;font-size:15px}summary{cursor:pointer;min-he
 #ranked .stats{width:min(100%,400px);flex:none}#ranked .stats b{font-size:19px}#rwt:empty{display:none}#rwt{margin-top:8px;font-size:14px;color:#e8c3a6}#rres{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 14px 8px 8px;background:#4a2433;border-radius:6px}#rres svg{width:54px;height:52px}#rres b{display:block;font:400 17px/1.2 Bevan,Georgia,serif;color:#ffe9c4}#rres small{font-size:13px;color:#e8c3a6}#rres em{font:400 24px/1 Bevan,Georgia,serif;color:var(--gold)}
 #rgo{width:min(100%,400px);margin-top:14px;flex:none;font-size:20px;min-height:58px}#ranked .note{padding:8px 54px 0;font-size:13px;max-width:430px}#ranked .note{flex:none}
 #end .sheet{max-height:88%;position:relative}#sil{position:absolute!important;inset:0 auto auto 0!important;pointer-events:none}#sil[hidden]{display:none}
-#gain{font:400 20px/1.3 Bevan,Georgia,serif;color:var(--gold)}
+#gain{font:400 20px/1.3 Bevan,Georgia,serif;color:var(--gold)}#gain .earn{display:flex;align-items:center;gap:8px;font-size:30px;line-height:1.1}#gain .earn .coin{font-size:30px;gap:8px}#gain .earn .coin::before{width:42px;height:35px;background-size:contain;background-repeat:no-repeat;background-position:center}#gain small{display:block;font-size:17px;margin-top:6px}#gain[hidden]{display:none}
 #msg{justify-content:center;text-align:center;padding:24px;gap:14px;background:#2b1420cc}
 #msg h2{font-size:46px}
 #msg p{max-width:320px;font-size:18px}
@@ -867,14 +867,14 @@ function fire(){
   const w=me.w;
   me.ammo--;me.cocked=false;me.cockAt=0;me.last=performance.now();shots++;flash=1;snd.shot(false,w);buzz(35);
   if(TREN){trenFire(w);kick=1;return hud()}
-  let sum=0,head=false;const LOG=[];const R=duo?duo.foes.filter(f=>f.hp>0):[foe],got=new Map();const J=calm?jolt(me.last):[0,0];
+  let sum=0,head=false;const LOG=new Map();const R=duo?duo.foes.filter(f=>f.hp>0):[foe],got=new Map();const J=calm?jolt(me.last):[0,0];
   for(let i=0;i<(w.pellets||1);i++){
     const a=rnd(0,7),q=w.spread?w.spread*Math.sqrt(Math.random()):0,x=yaw+J[0]+Math.cos(a)*q,y=pitch+J[1]+Math.sin(a)*q,f=R.find(f=>hitPart(x,y,f)),p=f&&hitPart(x,y,f);
-    if(p){wound(f,x,y,p,w);if(f===foe){const c=f.cuts.at(-1);LOG.push([c.x,c.y,p])}got.set(f,(got.get(f)||0)+w.dmg[p]*(p==='head'?1+mine(3)*.02:1));head||=p==='head'}
+    if(p){wound(f,x,y,p,w);{const c=f.cuts.at(-1);LOG.has(f)||LOG.set(f,[]);LOG.get(f).push([c.x,c.y,p])}got.set(f,(got.get(f)||0)+w.dmg[p]*(p==='head'?1+mine(3)*.02:1));head||=p==='head'}
     else if(!w.pellets||i%2)fx.push({x,y,t:0,dust:1});
   }
   for(const [f,v] of got){got.set(f,Math.round(v));sum+=Math.round(v)}
-  if(LOG.length)(foe.log||=[]).push({holes:LOG,v:got.get(foe)});
+  for(const [f,h] of LOG)(f.log||=[]).push({holes:h,v:got.get(f),kill:f.hp>0&&f.hp-got.get(f)<=0});
   if(sum){
     hits++;for(const [f,v] of got){f.hp-=v;f.hurt=1;if(duo){duo.my.d[f.slot]+=v;f.mine=(f.mine||0)+v}}snd.hit();
     fx.push({x:yaw,y:pitch,t:0,txt:(head&&!w.pellets?'Kafa! -':'-')+sum});
@@ -1013,6 +1013,12 @@ function die(){
   at(.45,()=>noise(.07,1900,.3,'bandpass'));at(DIE.fall,()=>{noise(.35,240,1);tone(48,.35,.8,'triangle')});
   at(1.3,()=>heart(.8));at(2.05,()=>heart(.7));at(3,()=>heart(.5));
 }
+// What was earned: a coin and the number, then the new level.
+function gainLine(gold,up,lv){
+  const G=$('gain');G.replaceChildren();G.hidden=!gold&&up<=0;
+  if(gold){const s=document.createElement('span');s.className='earn';s.setAttribute('aria-label',gold+' altın kazandın');const c=document.createElement('span');c.className='coin';c.textContent=gold;s.append('+',c);G.append(s)}
+  if(up>0){const m=document.createElement('small');m.textContent='Seviye '+lv+' oldun, enerjin doldu, '+up+' özellik puanı kazandın';G.append(m)}
+}
 function results(){
   const win=st==='won';st='end';show('end');
   const lv=level(P.xp),gold=win?foe.prize:0,learn=foe.xp||foe.prize;
@@ -1022,7 +1028,7 @@ function results(){
   rankedEnd(win);save();powers();if(net)send({bo:P.bounty}); // the next round is for the new sum
   $('eh').textContent=win?'Kazandın':early?'Erken çektin':'Vuruldun';
   $('ep').textContent=win?(net?.left?foe.name+' düellodan kaçtı, sen aldın.':net&&net.o.ea?foe.name+' zil çalmadan çekti, düelloyu sen aldın.':foe.name+' yere serildi.'):early?'Zil çalmadan çektin, düelloyu kaybettin.':foe.name+' bu sefer senden hızlıydı.';
-  $('gain').textContent=[win?'+'+gold+' altın':'',nl>lv?(win?'seviye ':'Seviye ')+nl+' oldun, enerjin doldu, '+(nl-lv)+' özellik puanı kazandın':''].filter(Boolean).join(', ');$('gain').hidden=!win&&nl<=lv;
+  gainLine(win?gold:0,nl-lv,nl);
   // Drawing early costs the duel, but it is no damage of anybody's.
   const cap=(v,m)=>clamp(Math.round(v),0,m),dealt=cap(net?net.my.dd:foe.max-foe.hp,foe.max),taken=cap(net?net.o.dd:early?0:me.max-me.hp,me.max);
   $('res').innerHTML=[[dealt,'Verdiğin hasar',1],[taken,'Rakibin hasarı',1],[early?'Erken':sec(drawMs),'Çekiş'],[hits+'/'+shots,'İsabet'],net?[net.o.ea?'Erken':sec(net.o.dr),'Rakip çekiş']:[sec(P.best),'En hızlı']].map(r=>`<div${r[2]?' class="h"':''}><b>${r[0]}</b>${r[1]}</div>`).join('');
@@ -1030,7 +1036,8 @@ function results(){
 }
 // Above the result: the rival as a shadow, every hole where your bullet went in, and what each shot did.
 function shadow(){
-  const c=$('sil'),log=foe?.log||[],box=document.querySelector('#end .sheet');if(st!=='end'||duo||TREN||!log.length||$('end').hidden){c.hidden=true;return}
+  const c=$('sil'),log=foe?.log||[],box=document.querySelector('#end .sheet');if(st!=='end'||TREN||$('end').hidden||!(duo?duo.foes:[foe]).some(f=>f?.log?.length)){c.hidden=true;return}
+  if(duo)return shadows(c,box);
   const w=innerWidth,h=Math.ceil(box.getBoundingClientRect().top)+2;if(h<150){c.hidden=true;return}
   const d=Math.min(devicePixelRatio||1,2),win=foe.hp<=0,NAME={head:'Kafa',body:'Gövde',leg:'Bacak'},top=Math.max(12,parseFloat(getComputedStyle($('hud')).paddingTop)||0);
   c.hidden=false;c.width=w*d;c.height=h*d;c.style.setProperty('width',w+'px','important');c.style.setProperty('height',h+'px','important');
@@ -1050,6 +1057,27 @@ function shadow(){
   for(const [z,x,s] of draw){q.strokeStyle=z.last?'#ffc65c':'#ffe9c4';q.lineWidth=1.5;const n=z.holes.reduce((a,b)=>Math.hypot(b[0]-z.x,b[1]-z.y)<Math.hypot(a[0]-z.x,a[1]-z.y)?b:a);q.beginPath();q.moveTo(cx+n[0]*u,cy-n[1]*u);q.lineTo(s?x:x+bw,z.by+H/2);q.stroke()}
   for(const [z] of draw)for(const o of z.holes)hole(cx+o[0]*u,cy-o[1]*u,clamp(u*(w2?.75:1.45),1.8,5.6),z.last?'#ffc65c':'#e2402c');
   q.textAlign='left';q.textBaseline='middle';for(const [z,x] of draw){q.fillStyle=z.last?'#ffc65c':'#2b1420e6';q.beginPath();q.roundRect(x,z.by,bw,H,7);q.fill();q.font='700 13px Bitter,Georgia,serif';q.fillStyle=z.last?'#2b1420':'#ffe9c4';q.fillText(z.t,x+9,z.by+H*.3,bw-14);q.font=`400 ${h<300?15:17}px Bevan,Georgia,serif`;q.fillStyle=z.last?'#7a1f14':'#ffc65c';q.fillText('-'+z.v,x+9,z.by+H*.72)}
+}
+// Two against two: both rivals side by side, each with the holes you made and what they cost him.
+function shadows(c,box){
+  const w=innerWidth,h=Math.ceil(box.getBoundingClientRect().top)+2;if(h<150){c.hidden=true;return}
+  const d=Math.min(devicePixelRatio||1,2),top=Math.max(10,parseFloat(getComputedStyle($('hud')).paddingTop)||0),q=c.getContext('2d'),NAME={head:'Kafa',body:'Gövde',leg:'Bacak'};
+  c.hidden=false;c.width=w*d;c.height=h*d;c.style.setProperty('width',w+'px','important');c.style.setProperty('height',h+'px','important');q.scale(d,d);
+  const G=q.createLinearGradient(0,0,0,h);G.addColorStop(0,'#5a1f2c');G.addColorStop(.65,'#b5472f');G.addColorStop(1,'#e0854a');q.fillStyle=G;q.fillRect(0,0,w,h);
+  const span=Math.min(w,560),foot=52,cy=h-foot-6,u=Math.min(3.2,(cy-top-8)/106,span/2/50);
+  duo.foes.forEach((f,i)=>{
+    const cx=w/2+(i?1:-1)*span/4,log=f.log||[],m=document.createElement('canvas'),old=g;m.width=c.width;m.height=c.height;
+    for(const [R,a] of[[.31,'33'],[.21,'2a']]){q.fillStyle='#ffe6a8'+a;q.beginPath();q.arc(cx,cy-52*u,Math.min(h*R,span*.235*R/.31),0,7);q.fill()}
+    try{g=m.getContext('2d');g.scale(d,d);figure({look:f.look},cx,cy,u*100/18);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#24101c';g.fillRect(0,0,m.width,m.height)}finally{g=old}
+    q.drawImage(m,0,0,w,h);
+    const many=log.some(s=>s.holes.length>1),tags=[];
+    for(const s of log)for(const [x,y] of s.holes){const X=cx+x*u,Y=cy-y*u,r=clamp(u*(many?.75:1.45),1.6,4.8);q.fillStyle=s.kill?'#ffc65c':'#e2402c';q.beginPath();for(let j=0;j<18;j++){const a=j/18*6.2832,l=r*(j%2?1.25:2.1);q.lineTo(X+Math.cos(a)*l,Y+Math.sin(a)*l)}q.fill();q.fillStyle='#160a10';q.beginPath();q.arc(X,Y,r,0,7);q.fill()}
+    // what each shot did, beside its hole; they give way to one another
+    if(log.length<=7)for(const s of [...log].sort((a,b)=>b.holes[0][1]-a.holes[0][1])){const a=j=>s.holes.reduce((v,z)=>v+z[j],0)/s.holes.length;let Y=cy-a(1)*u;for(const t of tags)if(Math.abs(t-Y)<19)Y=t+19;tags.push(Y);const X=Math.min(cx+Math.max(a(0)*u+12,0),cx+span/4-42);q.fillStyle=s.kill?'#ffc65c':'#2b1420e0';q.beginPath();q.roundRect(X,Y-9,38,18,5);q.fill();q.textAlign='center';q.textBaseline='middle';q.font='700 13px Bitter,Georgia,serif';q.fillStyle=s.kill?'#2b1420':'#ffe9c4';q.fillText('-'+s.v,X+19,Y+.5)}
+    const n={};for(const s of log)for(const z of s.holes)n[z[2]]=(n[z[2]]||0)+1;
+    q.fillStyle='#2b1420e6';q.beginPath();q.roundRect(cx-span/4+7,h-foot-1,span/2-14,foot-6,8);q.fill();q.textAlign='center';q.textBaseline='middle';q.fillStyle='#ffc65c';q.font='400 15px Bevan,Georgia,serif';q.fillText(f.name+(log.length?'  -'+log.reduce((v,s)=>v+s.v,0):''),cx,h-foot+13,span/2-26);
+    q.fillStyle='#ffe9c4';q.font='700 12px Bitter,Georgia,serif';q.fillText(log.length?['head','body','leg'].filter(p=>n[p]).map(p=>NAME[p]+' '+n[p]).join(', '):'Vuramadın',cx,h-foot+32,span/2-26);
+  });
 }
 new ResizeObserver(()=>shadow()).observe(document.querySelector('#end .sheet'));addEventListener('resize',()=>shadow());
 const sec=v=>v?(v/1000).toFixed(2).replace('.',',')+' sn':'–';
@@ -2043,9 +2071,10 @@ function duoEnd(){
   const F=D.foes.map(f=>f.name).join(' ve ');
   $('eh').textContent=win?'Kazandınız':'Kaybettiniz';
   $('ep').textContent=win?F+' yere serildi.':F+' bu sefer daha hızlıydı.';
-  $('gain').textContent=[win?'+'+gold+' altın':'',nl>lv?(win?'seviye ':'Seviye ')+nl+' oldun, enerjin doldu, '+(nl-lv)+' özellik puanı kazandın':''].filter(Boolean).join(', ');$('gain').hidden=!win&&nl<=lv;
+  gainLine(win?gold:0,nl-lv,nl);
   const taken=Math.min(abHp(P.st),D.foes.reduce((v,f)=>v+D.S[f.slot].d[D.seat],0));
   $('res').innerHTML=[[D.my.d.reduce((a,b)=>a+b,0),'Verdiğin hasar',1],[taken,'Rakiplerin sana hasarı',1],[early?'Erken':sec(drawMs),'Çekiş',1],[hits+'/'+D.my.s,'İsabet',1]].map(r=>`<div${r[2]?' class="h"':''}><b>${r[0]}</b>${r[1]}</div>`).join('');
+  shadow();
 }
 function duoTags(){
   g.font='700 15px Bitter,Georgia,serif';g.textAlign='center';g.textBaseline='alphabetic';
@@ -3478,7 +3507,12 @@ function trenWound(f,X,Y,part,w,p){
   if(!calm&&p)for(let i=w.pellets?2:7;i--;)TREN.chips.push({k:'blood',p:[...p],v:[rnd(-1.4,1.4)+(TREN.side==='at'?-.8:.8),rnd(.2,2.2),rnd(-1.4,1.4)],t:0,life:rnd(.3,.6),s:rnd(.03,.07),a:0,c:'#a81a26'});
 }
 // ---- its rules
-const trenAim=(x=W/2,y=H/2)=>{for(const h of TREN?.hit||[]){if(h.safe){if(h.in(x,y)&&inside2(h.door,x,y))return{safe:1};continue}const p=h.in(x,y);if(p)return{f:h.f,p:p[0],X:p[1],Y:p[2],d:h.d}}return null};
+// Planks stop a bullet: nobody behind a wall is hit, and the crosshair does not give him away. Windows, the open door and
+// curtains let it through.
+const trenAim=(x=W/2,y=H/2)=>{
+  let wallAt=null;const seen=d=>{if(wallAt===null){const r=trenRay(x,y);wallAt=r&&r.k!=='dust'&&!r.back&&!r.safe?r.s:Infinity}return d<wallAt+.05};
+  for(const h of TREN?.hit||[]){if(h.safe){if(h.in(x,y)&&inside2(h.door,x,y))return{safe:1};continue}const p=h.in(x,y);if(p&&seen(h.d))return{f:h.f,p:p[0],X:p[1],Y:p[2],d:h.d}}
+  return null};
 function trenFire(w){
   const T=TREN,J=calm?jolt(performance.now()):[0,0],got=new Map();let safe=0,head=false;
   for(let i=0;i<(w.pellets||1);i++){

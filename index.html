@@ -3335,15 +3335,15 @@ function profile(f,ox,oy,u,dir,ride,gunNear=dir>0){
       const e=ease(0,1,a),t=-(1.500*e+(1-e)*(ride?.22:.03)),x=ride?9-5.6*e:9.500-6.6*e,y=(ride?37:-1.2)+((ride?70.5:71)-(ride?37:-1.2))*e;
       if(pic){g.save();g.translate(x,y);g.rotate(t);g.scale(1,-1);const h=62.5,w=h*pic.width/pic.height*1.2;g.drawImage(pic,-w*.6,-h,w,h);g.restore()}
       const hx=ride?11.500+6*e:10+7.4*e,hy=(ride?58:46)+((ride?71:71.5)-(ride?58:46))*e,ax=hx-1,ay=hy-72.500,l=Math.hypot(ax,ay),ang=Math.atan2(ay,ax)+Math.PI/2;
-      turn(0,73.500,ang,()=>{g.save();const s=clamp(l/29,.62,1.1);g.translate(0,73.500);g.scale(1,s);g.translate(0,-73.500);F(sleeve,SIDE.arm);trim(SIDE.arm);cuff();if(!near&&!white)F('#2b142040',SIDE.arm);g.restore();g.save();g.translate(.2,73.500-28.500*s);g.scale(-1,1);boneHand(GRIP.rest);g.restore()});
+      turn(0,73.500,ang,()=>{g.save();const s=clamp(l/29,.62,1.1);g.translate(0,73.500);g.scale(1,s);g.translate(0,-73.500);F(sleeve,SIDE.arm);trim(SIDE.arm);cuff();if(!near&&!white)F('#2b142040',SIDE.arm);g.restore();g.save();g.translate(.2,73.500-28.500*s);boneHand(GRIP.rest);g.restore()});
       if(f.flash>.2)star(x+Math.sin(-t)*64,y+Math.cos(t)*64,12*f.flash);
     }
   };
   const freeArm=near=>{
     const tint=d=>{if(!near&&!white)F('#2b142040',d)};
-    if(ride||wp&&a>.4){const q=wp&&a>.4?.34*a:0;turn(0,73,q,()=>{F(sleeve,SIDE.up);trim(SIDE.up);tint(SIDE.up);g.save();g.translate(13.6,60.6);g.rotate(1.45);g.scale(-1,1);boneHand(ride?GRIP.pole:GRIP.rest);g.restore();F(sleeve,SIDE.fore);inside(SIDE.fore,()=>{g.save();g.translate(46,62);g.rotate(1.5);clothPattern(cut,S);g.restore();F(SHADE,'M-6 58.2 L13 59.4 L13 53 L-6 53Z')});tint(SIDE.fore);
+    if(ride||wp&&a>.4){const q=wp&&a>.4?.34*a:0;turn(0,73,q,()=>{F(sleeve,SIDE.up);trim(SIDE.up);tint(SIDE.up);g.save();g.translate(13.6,60.6);g.rotate(1.45);boneHand(ride?GRIP.pole:GRIP.rest);g.restore();F(sleeve,SIDE.fore);inside(SIDE.fore,()=>{g.save();g.translate(46,62);g.rotate(1.5);clothPattern(cut,S);g.restore();F(SHADE,'M-6 58.2 L13 59.4 L13 53 L-6 53Z')});tint(SIDE.fore);
       if(cut===5||cut===13)fur(cut===5?'#c9a888':'#ead9bb','#fff6e4',11,57.6,10.6,62.4,3,1.8);else F(cut===4||cut===7||cut===9?GOLD:dk(sleeve,.18),'M9.4 57 L11.8 57.500 L11.200 62.900 L8.9 62.700Z')})}
-    else turn(0,73.500,.06-swing*.7,()=>{g.save();g.translate(.4,45);g.scale(-1,1);boneHand(GRIP.rest);g.restore();F(sleeve,SIDE.arm);trim(SIDE.arm);cuff();tint(SIDE.arm)});
+    else turn(0,73.500,.06-swing*.7,()=>{g.save();g.translate(-.1,45);boneHand(GRIP.rest);g.restore();F(sleeve,SIDE.arm);trim(SIDE.arm);cuff();tint(SIDE.arm)});
   };
   g.save();g.translate(1.8,-.4);gunNear?freeArm(false):gunArm(false);g.restore();
   g.save();if(fem)g.scale(.92,1);

@@ -112,7 +112,7 @@ ol{margin:8px 0 0;padding-left:22px;font-size:15px}summary{cursor:pointer;min-he
 #rlad{list-style:none;margin:12px 0 10px;flex:none;padding:10px 4px 8px;width:min(100%,430px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:#3a1c28;border-radius:8px;flex:none}#rlad svg{display:block;width:100%;max-width:52px;height:50px;margin:0 auto 3px}#rlad b{display:grid;place-items:center;height:28px;font-size:12px;line-height:1.1}#rlad small{display:block;font-size:11px;color:#e8c3a6}#rlad li{padding:5px 1px;border-radius:6px}#rlad .on{background:#6b2f3a;box-shadow:inset 0 0 0 2px var(--gold)}#rlad .far svg{opacity:.5}
 #ranked .stats{width:min(100%,400px);flex:none}#ranked .stats b{font-size:19px}#rwt:empty{display:none}#rwt{margin-top:8px;font-size:14px;color:#e8c3a6}#rres{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 14px 8px 8px;background:#4a2433;border-radius:6px}#rres svg{width:54px;height:52px}#rres b{display:block;font:400 17px/1.2 Bevan,Georgia,serif;color:#ffe9c4}#rres small{font-size:13px;color:#e8c3a6}#rres em{font:400 24px/1 Bevan,Georgia,serif;color:var(--gold)}
 #rgo{width:min(100%,400px);margin-top:14px;flex:none;font-size:20px;min-height:58px}#ranked .note{padding:8px 54px 0;font-size:13px;max-width:430px}#ranked .note{flex:none}
-#end .sheet{max-height:88%}
+#end .sheet{max-height:88%;position:relative}#sil{position:absolute!important;inset:0 auto auto 0!important;pointer-events:none}#sil[hidden]{display:none}
 #gain{font:400 20px/1.3 Bevan,Georgia,serif;color:var(--gold)}
 #msg{justify-content:center;text-align:center;padding:24px;gap:14px;background:#2b1420cc}
 #msg h2{font-size:46px}
@@ -390,6 +390,7 @@ body:has(#login:not([hidden])) #cb{display:none}
 </div>
 
 <div class="ui" id="end" hidden>
+  <canvas id="sil" hidden role="img" aria-label="Rakibi vurduğun yerler"></canvas>
   <div class="sheet">
     <h2 id="eh"></h2><p id="ep"></p>
     <p id="gain"></p>
@@ -810,7 +811,7 @@ async function sensor(){
 }
 
 // ---- Duel flow ----
-function show(id){for(const i of['login','menu','friend','duo','msg','hud','end'])$(i).hidden=i!==id;$('mc').hidden=true;const w=st==='wait'||st==='signal';$('mg').hidden=!w;$('mx').hidden=w;$('mg').className=st==='signal'?'now':'';here();music()}
+function show(id){for(const i of['login','menu','friend','duo','msg','hud','end'])$(i).hidden=i!==id;$('mc').hidden=$('sil').hidden=true;const w=st==='wait'||st==='signal';$('mg').hidden=!w;$('mx').hidden=w;$('mg').className=st==='signal'?'now':'';here();music()}
 function say(h,p){show('msg');$('mh').textContent=h;$('mp').textContent=p}
 function go(s){st=s;tSt=performance.now()}
 function begin(){
@@ -866,13 +867,14 @@ function fire(){
   const w=me.w;
   me.ammo--;me.cocked=false;me.cockAt=0;me.last=performance.now();shots++;flash=1;snd.shot(false,w);buzz(35);
   if(TREN){trenFire(w);kick=1;return hud()}
-  let sum=0,head=false;const R=duo?duo.foes.filter(f=>f.hp>0):[foe],got=new Map();const J=calm?jolt(me.last):[0,0];
+  let sum=0,head=false;const LOG=[];const R=duo?duo.foes.filter(f=>f.hp>0):[foe],got=new Map();const J=calm?jolt(me.last):[0,0];
   for(let i=0;i<(w.pellets||1);i++){
     const a=rnd(0,7),q=w.spread?w.spread*Math.sqrt(Math.random()):0,x=yaw+J[0]+Math.cos(a)*q,y=pitch+J[1]+Math.sin(a)*q,f=R.find(f=>hitPart(x,y,f)),p=f&&hitPart(x,y,f);
-    if(p){wound(f,x,y,p,w);got.set(f,(got.get(f)||0)+w.dmg[p]*(p==='head'?1+mine(3)*.02:1));head||=p==='head'}
+    if(p){wound(f,x,y,p,w);if(f===foe){const c=f.cuts.at(-1);LOG.push([c.x,c.y,p])}got.set(f,(got.get(f)||0)+w.dmg[p]*(p==='head'?1+mine(3)*.02:1));head||=p==='head'}
     else if(!w.pellets||i%2)fx.push({x,y,t:0,dust:1});
   }
   for(const [f,v] of got){got.set(f,Math.round(v));sum+=Math.round(v)}
+  if(LOG.length)(foe.log||=[]).push({holes:LOG,v:got.get(foe)});
   if(sum){
     hits++;for(const [f,v] of got){f.hp-=v;f.hurt=1;if(duo){duo.my.d[f.slot]+=v;f.mine=(f.mine||0)+v}}snd.hit();
     fx.push({x:yaw,y:pitch,t:0,txt:(head&&!w.pellets?'Kafa! -':'-')+sum});
@@ -1024,7 +1026,32 @@ function results(){
   // Drawing early costs the duel, but it is no damage of anybody's.
   const cap=(v,m)=>clamp(Math.round(v),0,m),dealt=cap(net?net.my.dd:foe.max-foe.hp,foe.max),taken=cap(net?net.o.dd:early?0:me.max-me.hp,me.max);
   $('res').innerHTML=[[dealt,'Verdiğin hasar',1],[taken,'Rakibin hasarı',1],[early?'Erken':sec(drawMs),'Çekiş'],[hits+'/'+shots,'İsabet'],net?[net.o.ea?'Erken':sec(net.o.dr),'Rakip çekiş']:[sec(P.best),'En hızlı']].map(r=>`<div${r[2]?' class="h"':''}><b>${r[0]}</b>${r[1]}</div>`).join('');
+  shadow();
 }
+// Above the result: the rival as a shadow, every hole where your bullet went in, and what each shot did.
+function shadow(){
+  const c=$('sil'),log=foe?.log||[],box=document.querySelector('#end .sheet');if(st!=='end'||duo||TREN||!log.length||$('end').hidden){c.hidden=true;return}
+  const w=innerWidth,h=Math.ceil(box.getBoundingClientRect().top)+2;if(h<150){c.hidden=true;return}
+  const d=Math.min(devicePixelRatio||1,2),win=foe.hp<=0,NAME={head:'Kafa',body:'Gövde',leg:'Bacak'},top=Math.max(12,parseFloat(getComputedStyle($('hud')).paddingTop)||0);
+  c.hidden=false;c.width=w*d;c.height=h*d;c.style.setProperty('width',w+'px','important');c.style.setProperty('height',h+'px','important');
+  const u=Math.min(3.9,(h-top-14)/106),cy=h-8,cx=w/2,q=c.getContext('2d'),old=g,m=document.createElement('canvas');m.width=c.width;m.height=c.height;
+  q.scale(d,d);const G=q.createLinearGradient(0,0,0,h);G.addColorStop(0,'#5a1f2c');G.addColorStop(.65,'#b5472f');G.addColorStop(1,'#e0854a');q.fillStyle=G;q.fillRect(0,0,w,h);
+  for(const [R,a] of[[.43,'33'],[.3,'2a']]){q.fillStyle='#ffe6a8'+a;q.beginPath();q.arc(cx,h*.54,h*R,0,7);q.fill()}
+  try{g=m.getContext('2d');g.scale(d,d);figure({look:foe.look},cx,cy,u*100/18);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#24101c';g.fillRect(0,0,m.width,m.height)}finally{g=old}
+  q.drawImage(m,0,0,w,h);
+  // one label a shot; when they are too many for the room, one for each part of the body
+  const H=h<300?34:42,gap=5,yTop=[top,Math.max(top,80)],room=s=>Math.max(1,Math.floor((h-yTop[s]-6)/(H+gap)));
+  const w2=log.some(s=>s.holes.length>1); // the double gun: many holes a shot
+  let L=log.map((s,i)=>{const p=s.holes.some(z=>z[2]==='head')?'head':s.holes.filter(z=>z[2]==='body').length*2>=s.holes.length?'body':'leg',a=j=>s.holes.reduce((v,z)=>v+z[j],0)/s.holes.length;return{x:a(0),y:a(1),t:(i+1)+'. '+(w2?'atış':NAME[p])+(win&&i===log.length-1?' (son)':''),v:s.v,holes:s.holes,last:win&&i===log.length-1,p}});
+  if(L.length>room(0)+room(1))L=['head','body','leg'].flatMap(p=>{const s=L.filter(z=>z.p===p);if(!s.length)return[];const a=k=>s.reduce((v,z)=>v+z[k],0)/s.length;return[{x:a('x'),y:a('y'),t:NAME[p]+' ×'+s.length,v:s.reduce((v,z)=>v+z.v,0),holes:s.flatMap(z=>z.holes),last:s.some(z=>z.last),p}]});
+  const side=[[],[]];for(const z of [...L].sort((a,b)=>b.y-a.y)){let s=z.x<0?0:1;if(side[s].length>=room(s)||side[s].length>side[1-s].length+1&&side[1-s].length<room(1-s))s=1-s;side[s].push(z)}
+  const bw=108,off=Math.min(w/2-8,250),hole=(x,y,r,c1)=>{q.fillStyle=c1;q.beginPath();for(let i=0;i<18;i++){const a=i/18*6.2832,l=r*(i%2?1.25:2.1);q.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l)}q.fill();q.fillStyle='#160a10';q.beginPath();q.arc(x,y,r,0,7);q.fill()};
+  const draw=[];side.forEach((S,s)=>{let y=yTop[s];S.forEach((z,i)=>{z.by=Math.max(y,cy-z.y*u-H/2);y=z.by+H+gap});let lim=h-6;for(let i=S.length;i--;){S[i].by=Math.min(S[i].by,lim-H);lim=S[i].by-gap}for(const z of S)draw.push([z,s?cx+off-bw:cx-off,s])});
+  for(const [z,x,s] of draw){q.strokeStyle=z.last?'#ffc65c':'#ffe9c4';q.lineWidth=1.5;const n=z.holes.reduce((a,b)=>Math.hypot(b[0]-z.x,b[1]-z.y)<Math.hypot(a[0]-z.x,a[1]-z.y)?b:a);q.beginPath();q.moveTo(cx+n[0]*u,cy-n[1]*u);q.lineTo(s?x:x+bw,z.by+H/2);q.stroke()}
+  for(const [z] of draw)for(const o of z.holes)hole(cx+o[0]*u,cy-o[1]*u,clamp(u*(w2?.75:1.45),1.8,5.6),z.last?'#ffc65c':'#e2402c');
+  q.textAlign='left';q.textBaseline='middle';for(const [z,x] of draw){q.fillStyle=z.last?'#ffc65c':'#2b1420e6';q.beginPath();q.roundRect(x,z.by,bw,H,7);q.fill();q.font='700 13px Bitter,Georgia,serif';q.fillStyle=z.last?'#2b1420':'#ffe9c4';q.fillText(z.t,x+9,z.by+H*.3,bw-14);q.font=`400 ${h<300?15:17}px Bevan,Georgia,serif`;q.fillStyle=z.last?'#7a1f14':'#ffc65c';q.fillText('-'+z.v,x+9,z.by+H*.72)}
+}
+new ResizeObserver(()=>shadow()).observe(document.querySelector('#end .sheet'));addEventListener('resize',()=>shadow());
 const sec=v=>v?(v/1000).toFixed(2).replace('.',',')+' sn':'–';
 
 // ---- Town: who is here, and the sheets around it ----

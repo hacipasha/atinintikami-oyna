@@ -966,7 +966,7 @@ function fire(){
     else if(!w.pellets||i%2)fx.push({x,y,t:0,dust:1});
   }
   for(const [f,v] of got){got.set(f,Math.round(v));sum+=Math.round(v)}
-  for(const [f,h] of LOG)(f.log||=[]).push({holes:h,v:got.get(f),kill:f.hp>0&&f.hp-got.get(f)<=0});
+  for(const [f,h] of LOG)(f.log||=[]).push({n:shots,holes:h,v:got.get(f),kill:f.hp>0&&f.hp-got.get(f)<=0});
   if(sum){
     hits++;for(const [f,v] of got){f.hp-=v;f.hurt=1;if(duo){duo.my.d[f.slot]+=v;f.mine=(f.mine||0)+v}}snd.hit();
     fx.push({x:yaw,y:pitch,t:0,txt:(head&&!w.pellets?'Kafa! -':'-')+sum});
@@ -1137,6 +1137,8 @@ function results(){
   shadow();
 }
 // Above the result: the rival as a shadow, every hole where your bullet went in, and what each shot did.
+// Every shot has its own colour, so the pellets of one can be told from those of the next; the last one is gold.
+const ATIS=['#ff5b47','#4cc2ff','#7fe36a','#ff8fdc','#ffffff','#b59cff','#35dcc4'],atisRenk=(i,son)=>son?'#ffc65c':ATIS[i%ATIS.length];
 function shadow(){
   const c=$('sil'),log=foe?.log||[],box=document.querySelector('#end .sheet');if(st!=='end'||TREN||$('end').hidden||!(duo?duo.foes:[foe]).some(f=>f?.log?.length)){c.hidden=true;return}
   if(duo)return shadows(c,box);
@@ -1151,14 +1153,14 @@ function shadow(){
   // one label a shot; when they are too many for the room, one for each part of the body
   const H=h<300?34:42,gap=5,yTop=[top,Math.max(top,80)],room=s=>Math.max(1,Math.floor((h-yTop[s]-6)/(H+gap)));
   const w2=log.some(s=>s.holes.length>1); // the double gun: many holes a shot
-  let L=log.map((s,i)=>{const p=s.holes.some(z=>z[2]==='head')?'head':s.holes.filter(z=>z[2]==='body').length*2>=s.holes.length?'body':'leg',a=j=>s.holes.reduce((v,z)=>v+z[j],0)/s.holes.length;return{x:a(0),y:a(1),t:(i+1)+'. '+(w2?'atış':NAME[p])+(win&&i===log.length-1?' (son)':''),v:s.v,holes:s.holes,last:win&&i===log.length-1,p}});
-  if(L.length>room(0)+room(1))L=['head','body','leg'].flatMap(p=>{const s=L.filter(z=>z.p===p);if(!s.length)return[];const a=k=>s.reduce((v,z)=>v+z[k],0)/s.length;return[{x:a('x'),y:a('y'),t:NAME[p]+' ×'+s.length,v:s.reduce((v,z)=>v+z.v,0),holes:s.flatMap(z=>z.holes),last:s.some(z=>z.last),p}]});
+  let L=log.map((s,i)=>{const p=s.holes.some(z=>z[2]==='head')?'head':s.holes.filter(z=>z[2]==='body').length*2>=s.holes.length?'body':'leg',a=j=>s.holes.reduce((v,z)=>v+z[j],0)/s.holes.length;return{x:a(0),y:a(1),c:atisRenk(i,win&&i===log.length-1),t:(s.n||i+1)+'. '+(w2?'atış':NAME[p])+(win&&i===log.length-1?' (son)':''),v:s.v,holes:s.holes,last:win&&i===log.length-1,p}});
+  if(L.length>room(0)+room(1))L=['head','body','leg'].flatMap(p=>{const s=L.filter(z=>z.p===p);if(!s.length)return[];const a=k=>s.reduce((v,z)=>v+z[k],0)/s.length;return[{c:s.some(z=>z.last)?'#ffc65c':'#ff5b47',x:a('x'),y:a('y'),t:NAME[p]+' ×'+s.length,v:s.reduce((v,z)=>v+z.v,0),holes:s.flatMap(z=>z.holes),last:s.some(z=>z.last),p}]});
   const side=[[],[]];for(const z of [...L].sort((a,b)=>b.y-a.y)){let s=z.x<0?0:1;if(side[s].length>=room(s)||side[s].length>side[1-s].length+1&&side[1-s].length<room(1-s))s=1-s;side[s].push(z)}
-  const bw=108,off=Math.min(w/2-8,250),hole=(x,y,r,c1)=>{q.fillStyle=c1;q.beginPath();for(let i=0;i<18;i++){const a=i/18*6.2832,l=r*(i%2?1.25:2.1);q.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l)}q.fill();q.fillStyle='#160a10';q.beginPath();q.arc(x,y,r,0,7);q.fill()};
+  const bw=108,off=Math.min(w/2-8,250),hole=(x,y,r,c1)=>{q.fillStyle=c1;q.beginPath();for(let i=0;i<18;i++){const a=i/18*6.2832,l=r*(i%2?1.25:2.1);q.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l)}q.fill();q.fillStyle='#160a10';q.beginPath();q.arc(x,y,r*(w2?.45:1),0,7);q.fill()};
   const draw=[];side.forEach((S,s)=>{let y=yTop[s];S.forEach((z,i)=>{z.by=Math.max(y,cy-z.y*u-H/2);y=z.by+H+gap});let lim=h-6;for(let i=S.length;i--;){S[i].by=Math.min(S[i].by,lim-H);lim=S[i].by-gap}for(const z of S)draw.push([z,s?cx+off-bw:cx-off,s])});
-  for(const [z,x,s] of draw){q.strokeStyle=z.last?'#ffc65c':'#ffe9c4';q.lineWidth=1.5;const n=z.holes.reduce((a,b)=>Math.hypot(b[0]-z.x,b[1]-z.y)<Math.hypot(a[0]-z.x,a[1]-z.y)?b:a);q.beginPath();q.moveTo(cx+n[0]*u,cy-n[1]*u);q.lineTo(s?x:x+bw,z.by+H/2);q.stroke()}
-  for(const [z] of draw)for(const o of z.holes)hole(cx+o[0]*u,cy-o[1]*u,clamp(u*(w2?.75:1.45),1.8,5.6),z.last?'#ffc65c':'#e2402c');
-  q.textAlign='left';q.textBaseline='middle';for(const [z,x] of draw){q.fillStyle=z.last?'#ffc65c':'#2b1420e6';q.beginPath();q.roundRect(x,z.by,bw,H,7);q.fill();q.font='700 13px Bitter,Georgia,serif';q.fillStyle=z.last?'#2b1420':'#ffe9c4';q.fillText(z.t,x+9,z.by+H*.3,bw-14);q.font=`400 ${h<300?15:17}px Bevan,Georgia,serif`;q.fillStyle=z.last?'#7a1f14':'#ffc65c';q.fillText('-'+z.v,x+9,z.by+H*.72)}
+  for(const [z,x,s] of draw){q.strokeStyle=z.c;q.lineWidth=2;const n=z.holes.reduce((a,b)=>Math.hypot(b[0]-z.x,b[1]-z.y)<Math.hypot(a[0]-z.x,a[1]-z.y)?b:a);q.beginPath();q.moveTo(cx+n[0]*u,cy-n[1]*u);q.lineTo(s?x:x+bw,z.by+H/2);q.stroke()}
+  for(const [z] of draw)for(const o of z.holes)hole(cx+o[0]*u,cy-o[1]*u,clamp(u*(w2?.9:1.45),1.8,5.6),z.c);
+  q.textAlign='left';q.textBaseline='middle';for(const [z,x] of draw){q.fillStyle=z.last?'#ffc65c':'#2b1420e6';q.beginPath();q.roundRect(x,z.by,bw,H,7);q.fill();if(!z.last){q.fillStyle=z.c;q.beginPath();q.roundRect(x,z.by,5,H,[7,0,0,7]);q.fill()}q.font='700 13px Bitter,Georgia,serif';q.fillStyle=z.last?'#2b1420':'#ffe9c4';q.fillText(z.t,x+9,z.by+H*.3,bw-14);q.font=`400 ${h<300?15:17}px Bevan,Georgia,serif`;q.fillStyle=z.last?'#7a1f14':z.c;q.fillText('-'+z.v,x+9,z.by+H*.72)}
 }
 // Two against two: both rivals side by side, each with the holes you made and what they cost him.
 function shadows(c,box){
@@ -1173,9 +1175,9 @@ function shadows(c,box){
     try{g=m.getContext('2d');g.scale(d,d);figure({look:f.look},cx,cy,u*100/18);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#24101c';g.fillRect(0,0,m.width,m.height)}finally{g=old}
     q.drawImage(m,0,0,w,h);
     const many=log.some(s=>s.holes.length>1),tags=[];
-    for(const s of log)for(const [x,y] of s.holes){const X=cx+x*u,Y=cy-y*u,r=clamp(u*(many?.75:1.45),1.6,4.8);q.fillStyle=s.kill?'#ffc65c':'#e2402c';q.beginPath();for(let j=0;j<18;j++){const a=j/18*6.2832,l=r*(j%2?1.25:2.1);q.lineTo(X+Math.cos(a)*l,Y+Math.sin(a)*l)}q.fill();q.fillStyle='#160a10';q.beginPath();q.arc(X,Y,r,0,7);q.fill()}
+    for(const [i,s] of log.entries())for(const [x,y] of s.holes){const X=cx+x*u,Y=cy-y*u,r=clamp(u*(many?.9:1.45),1.6,4.8);q.fillStyle=atisRenk(i,s.kill);q.beginPath();for(let j=0;j<18;j++){const a=j/18*6.2832,l=r*(j%2?1.25:2.1);q.lineTo(X+Math.cos(a)*l,Y+Math.sin(a)*l)}q.fill();q.fillStyle='#160a10';q.beginPath();q.arc(X,Y,r*(many?.45:1),0,7);q.fill()}
     // what each shot did, beside its hole; they give way to one another
-    if(log.length<=7)for(const s of [...log].sort((a,b)=>b.holes[0][1]-a.holes[0][1])){const a=j=>s.holes.reduce((v,z)=>v+z[j],0)/s.holes.length;let Y=cy-a(1)*u;for(const t of tags)if(Math.abs(t-Y)<19)Y=t+19;tags.push(Y);const X=Math.min(cx+Math.max(a(0)*u+12,0),cx+span/4-42);q.fillStyle=s.kill?'#ffc65c':'#2b1420e0';q.beginPath();q.roundRect(X,Y-9,38,18,5);q.fill();q.textAlign='center';q.textBaseline='middle';q.font='700 13px Bitter,Georgia,serif';q.fillStyle=s.kill?'#2b1420':'#ffe9c4';q.fillText('-'+s.v,X+19,Y+.5)}
+    if(log.length<=7)for(const s of [...log].sort((a,b)=>b.holes[0][1]-a.holes[0][1])){const a=j=>s.holes.reduce((v,z)=>v+z[j],0)/s.holes.length;let Y=cy-a(1)*u;for(const t of tags)if(Math.abs(t-Y)<19)Y=t+19;tags.push(Y);const X=Math.min(cx+Math.max(a(0)*u+12,0),cx+span/4-42);q.fillStyle=s.kill?'#ffc65c':'#2b1420e0';q.beginPath();q.roundRect(X,Y-9,38,18,5);q.fill();q.textAlign='center';q.textBaseline='middle';q.font='700 13px Bitter,Georgia,serif';q.fillStyle=s.kill?'#2b1420':atisRenk(log.indexOf(s));q.fillText('-'+s.v,X+19,Y+.5)}
     const n={};for(const s of log)for(const z of s.holes)n[z[2]]=(n[z[2]]||0)+1;
     q.fillStyle='#2b1420e6';q.beginPath();q.roundRect(cx-span/4+7,h-foot-1,span/2-14,foot-6,8);q.fill();q.textAlign='center';q.textBaseline='middle';q.fillStyle='#ffc65c';q.font='400 15px Bevan,Georgia,serif';q.fillText(f.name+(log.length?'  -'+log.reduce((v,s)=>v+s.v,0):''),cx,h-foot+13,span/2-26);
     q.fillStyle='#ffe9c4';q.font='700 12px Bitter,Georgia,serif';q.fillText(log.length?['head','body','leg'].filter(p=>n[p]).map(p=>NAME[p]+' '+n[p]).join(', '):'Vuramadın',cx,h-foot+32,span/2-26);

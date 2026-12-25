@@ -270,6 +270,7 @@ body:has(#login:not([hidden])) #cb{display:none}
 .ev{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:stretch}.evl{display:flex;flex-direction:column;gap:10px;padding-right:12px;border-right:2px solid #ffe9c426}.evl button{width:84px;min-height:0;padding:6px 4px 8px;display:grid;justify-items:center;gap:2px;background:#ffe9c414;color:#ffe9c4;border:2px solid transparent;border-radius:12px;box-shadow:none;font-size:13px;line-height:1.15;text-align:center}.evl button[aria-selected=true]{border-color:#ffc65c;background:#ffc65c24}.evl svg{width:70px;height:70px;overflow:visible}.evp{display:grid;gap:10px;align-content:start}.evp h3{font:400 24px/1.1 Bevan,Georgia,serif;color:#ffc65c;margin:0}.evp p{margin:0}.evp dl{display:flex;gap:22px;margin:2px 0}.evp dt{font-size:13px;color:#e8c3a6}.evp dd{margin:0;font-weight:700;font-size:18px}.evp .dn{font-size:14px;color:#e8c3a6}.evb{display:grid;grid-template-columns:1fr 1fr;gap:10px}.evb button{width:100%;min-width:0;padding-left:6px;padding-right:6px}
 .smk circle{opacity:0;animation:smk 2.8s linear infinite}.smk circle:nth-child(2){animation-delay:-.7s}.smk circle:nth-child(3){animation-delay:-1.4s}.smk circle:nth-child(4){animation-delay:-2.1s}@keyframes smk{0%{opacity:.95;transform:none}to{opacity:0;transform:translate(-52px,-24px) scale(2)}}.smk circle{transform-box:fill-box;transform-origin:center}@media(prefers-reduced-motion:reduce){.smk circle{animation:none;opacity:.7}.smk circle:nth-child(2){transform:translate(-12px,-8px) scale(1.3)}.smk circle:nth-child(3){transform:translate(-28px,-13px) scale(1.6)}.smk circle:nth-child(4){opacity:0}}
 #set,#evs,#tows,#end .sheet,#friend .sheet,#login .sheet{padding-bottom:max(24px,var(--sb))}
+.evb [data-bot]{font-size:15px;white-space:nowrap}
 /* online-css */
 .tq .hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.tq .hd b{font:400 20px/1 Bevan,Georgia,serif;color:var(--gold)}
 .tq p{margin:0}.tq .kr{color:#e8c3a6;font-size:15px}
@@ -287,7 +288,19 @@ body:has(#login:not([hidden])) #cb{display:none}
 .tq canvas{position:static!important;display:block}
 .tq h2{font-size:27px;white-space:nowrap}.tq .hd h2{overflow:hidden;text-overflow:ellipsis}@media(max-width:350px){.tq h2{font-size:22px}}
 /* online-css son */
-.evb [data-bot]{font-size:15px;white-space:nowrap}
+/* turnuva-css */
+#tur{pointer-events:auto;justify-content:flex-end;padding:max(20px,var(--st) + 12px) 20px max(18px,var(--sb));text-align:center;color:#ffe9c4}#tur[hidden]{display:none}
+#turt{margin:0;font:400 36px/1.1 Bevan,Georgia,serif;color:#ffe9c4;text-shadow:0 3px 0 #1d0c15,0 0 6px #2b1420}#turh{margin:6px 0 auto;min-height:24px;font-weight:700;font-size:19px;color:#ffc65c;text-shadow:0 1px 4px #2b1420}
+#turp{margin:0 0 12px;min-height:22px;font-weight:700;font-size:15px;line-height:1.35;color:#e8c3a6;text-shadow:0 1px 4px #2b1420}#tur button{width:min(100%,420px);margin-top:12px}#turk{padding:0 0 18px;margin:0 0 6px}#turk[hidden],#turg[hidden]{display:none}#turg{margin:0 0 8px}
+#izl[hidden],#tsur[hidden]{display:none}.izle #gear{display:none!important}
+#izp{display:flex;align-items:center;gap:9px;margin-top:14px;padding:7px 18px 7px 9px;border-radius:20px;background:#2b1420d9;color:#ffe9c4;font-weight:700;font-size:16px;white-space:nowrap}#izp svg{width:36px;height:24px}#izl{display:contents}#izb{margin-top:10px;min-height:22px;font-weight:700;font-size:16px;color:#ffe9c4;text-shadow:0 1px 4px #2b1420}
+#izk{position:fixed;left:50%;bottom:max(16px,var(--sb));transform:translateX(-50%);width:min(100% - 24px,430px);display:grid;grid-template-columns:68px 1fr 1fr;gap:7px;padding:7px;border-radius:14px;background:#2b1420e6}
+#izk button{min-width:0;min-height:52px;margin:0;padding:5px 7px;border-radius:9px;box-shadow:none;background:#ffe9c414;color:#ffe9c4;border:2px solid transparent;text-align:left}#izk button[aria-pressed=true]{border-color:#ffc65c;background:#ffc65c24}#izk #izd{display:grid;place-items:center;align-content:center;gap:2px;padding:4px;font-size:13px;background:#4a2433}
+#izk .g{display:grid;grid-template-columns:38px minmax(0,1fr);gap:8px;align-items:center}#izk canvas{position:static;width:38px;height:38px;border-radius:50%;background:#ffc98a}#izk b{display:block;font-size:15px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#izk small{display:block;font-weight:500;font-size:12px;white-space:nowrap;color:#e8c3a6}#izk [aria-pressed=true] small{color:#ffc65c}
+#tsur{margin-top:10px;padding:5px 14px;border-radius:8px;background:#d8412f;color:#fff6e6;font-weight:700;font-size:15px}
+.evp[hidden]{display:none}.evb .tek{grid-column:1/-1}#tkup{position:static;width:70px;height:70px;display:block}
+@media(max-height:699px){#turt{font-size:27px}#turh{margin-top:2px}#turp{margin-bottom:4px}#tur button{margin-top:9px}}@media(max-width:374px){#izk{grid-template-columns:54px 1fr 1fr;gap:5px;padding:5px}#izk button{padding:4px 5px}#izk .g{grid-template-columns:30px minmax(0,1fr);gap:6px}#izk canvas{width:30px;height:30px}#izk b{font-size:13px}#izk small{font-size:10.5px}#izk #izd{font-size:12px}#turk span{font-size:14px!important}}
+/* turnuva-css son */
 </style>
 </head>
 <body>
@@ -341,7 +354,7 @@ body:has(#login:not([hidden])) #cb{display:none}
   <nav id="tabs"><button data-t="town">Kasaba</button><button data-t="inn" id="inngo">Salon</button><button data-t="wear">Karakter</button><button data-t="shop">Dükkân</button><button data-t="team">Çete</button></nav>
   <canvas id="cbig" aria-hidden="true" hidden></canvas>
   <div class="sheet" id="card" role="dialog" aria-labelledby="cn" hidden><h2 id="cn"></h2><p id="ct"></p><div class="stats" id="cs"></div><div class="two"><button id="cx" class="alt">Kapat</button><button id="cg"></button></div><button id="caf" class="alt" hidden>Arkadaş ekle</button><button id="cm" class="alt">Çetene çağır, ikiye iki</button><button id="csm" class="alt" hidden>Sustur</button></div>
-  <div class="sheet" id="evs" role="dialog" aria-labelledby="evh" hidden><h2 id="evh">Etkinlikler</h2><div class="ev"><div class="evl" role="tablist" aria-label="Etkinlikler"><button role="tab" id="evt1" aria-selected="true" aria-controls="evp1"><svg viewBox="0 0 100 100" aria-hidden="true"><g class="smk" fill="#ffe9c4"><circle cx="72" cy="30" r="6"/><circle cx="72" cy="30" r="6"/><circle cx="72" cy="30" r="6"/><circle cx="72" cy="30" r="6"/></g><g stroke="#2b1420" stroke-width="3" stroke-linejoin="round"><path fill="#8f3a30" d="M10 38h30v36H10z"/><path fill="#ffd27a" d="M17 45h15v13H17z"/><path fill="#c9463a" d="M6 32h38v7H6z"/><path fill="#4d4658" d="M40 48h38q8 0 8 8v6q0 8-8 8H40z"/><path fill="#ffc65c" d="M50 48h5v22h-5zM69 48h5v22h-5z"/><path fill="#4d4658" d="M67 47l-2-12h14l-2 12z"/><path fill="#ffc65c" d="M63 31h18v5H63zM53 48q0-9 5-9t5 9z"/><path fill="#c9463a" d="M10 70h76v7H10zM84 70l11 15H80z"/><circle cx="25" cy="79" r="11" fill="#ffc65c"/><circle cx="50" cy="82" r="8" fill="#ffc65c"/><circle cx="70" cy="82" r="8" fill="#ffc65c"/></g><g fill="#2b1420"><circle cx="25" cy="79" r="3.500"/><circle cx="50" cy="82" r="2.500"/><circle cx="70" cy="82" r="2.500"/></g></svg><span>Altın Treni</span></button></div><div class="evp" id="evp1" role="tabpanel" aria-labelledby="evt1"><h3>Altın Treni</h3><p>Üç haydut atla saldırır, üç muhafız kasayı istasyona kadar korur.</p><dl><div><dt>Oyuncu</dt><dd>3’e 3</dd></div><div><dt>Yolculuk</dt><dd>1:40</dd></div></dl><p class="dn">Kasada 300 altın var. Kazanan ekip bölüşür, boş yerlere bot girer.</p><div class="evb"><button data-side="at" aria-label="Atla trene saldır">Saldır</button><button data-side="tren" aria-label="Trende kasayı savun">Savun</button><button class="alt" data-side="at" data-bot>Botla saldır</button><button class="alt" data-side="tren" data-bot>Botla savun</button></div></div></div><button id="evx" class="alt">Kapat</button></div>
+  <div class="sheet" id="evs" role="dialog" aria-labelledby="evh" hidden><h2 id="evh">Etkinlikler</h2><div class="ev"><div class="evl" role="tablist" aria-label="Etkinlikler"><button role="tab" id="evt1" aria-selected="true" aria-controls="evp1"><svg viewBox="0 0 100 100" aria-hidden="true"><g class="smk" fill="#ffe9c4"><circle cx="72" cy="30" r="6"/><circle cx="72" cy="30" r="6"/><circle cx="72" cy="30" r="6"/><circle cx="72" cy="30" r="6"/></g><g stroke="#2b1420" stroke-width="3" stroke-linejoin="round"><path fill="#8f3a30" d="M10 38h30v36H10z"/><path fill="#ffd27a" d="M17 45h15v13H17z"/><path fill="#c9463a" d="M6 32h38v7H6z"/><path fill="#4d4658" d="M40 48h38q8 0 8 8v6q0 8-8 8H40z"/><path fill="#ffc65c" d="M50 48h5v22h-5zM69 48h5v22h-5z"/><path fill="#4d4658" d="M67 47l-2-12h14l-2 12z"/><path fill="#ffc65c" d="M63 31h18v5H63zM53 48q0-9 5-9t5 9z"/><path fill="#c9463a" d="M10 70h76v7H10zM84 70l11 15H80z"/><circle cx="25" cy="79" r="11" fill="#ffc65c"/><circle cx="50" cy="82" r="8" fill="#ffc65c"/><circle cx="70" cy="82" r="8" fill="#ffc65c"/></g><g fill="#2b1420"><circle cx="25" cy="79" r="3.500"/><circle cx="50" cy="82" r="2.500"/><circle cx="70" cy="82" r="2.500"/></g></svg><span>Altın Treni</span></button><button role="tab" id="evt2" aria-selected="false" aria-controls="evp2"><canvas id="tkup" aria-hidden="true"></canvas><span>Turnuva</span></button></div><div class="evp" id="evp1" role="tabpanel" aria-labelledby="evt1"><h3>Altın Treni</h3><p>Üç haydut atla saldırır, üç muhafız kasayı istasyona kadar korur.</p><dl><div><dt>Oyuncu</dt><dd>3’e 3</dd></div><div><dt>Yolculuk</dt><dd>1:40</dd></div></dl><p class="dn">Kasada 300 altın var. Kazanan ekip bölüşür, boş yerlere bot girer.</p><div class="evb"><button data-side="at" aria-label="Atla trene saldır">Saldır</button><button data-side="tren" aria-label="Trende kasayı savun">Savun</button><button class="alt" data-side="at" data-bot>Botla saldır</button><button class="alt" data-side="tren" data-bot>Botla savun</button></div></div><div class="evp" id="evp2" role="tabpanel" aria-labelledby="evt2" hidden><h3>Turnuva</h3><p>Sekiz silahşor teke tek düelloda karşılaşır. Yenen ilerler, son iki kişi ortada kupa için çeker.</p><dl><div><dt>Oyuncu</dt><dd>8 kişi</dd></div><div><dt>Tur</dt><dd>3</dd></div></dl><p class="dn" id="thak"></p><div class="evb"><button class="tek" data-side="tur">Katıl</button><button class="tek alt" data-side="tur" data-bot>Botla oyna</button></div></div></div><button id="evx" class="alt">Kapat</button></div>
   <div class="sheet" id="set" role="dialog" aria-labelledby="sth" hidden><h2 id="sth">Ayarlar</h2><button class="sw" role="switch" id="swm">Müzik<i></i></button><label class="vol" id="mvl" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="w" d="M16.500 8.500q3 3.500 0 7M19.500 5.500q5 6.500 0 13"/></svg><input type="range" id="mvol" min="0" max="100" step="1" aria-label="Müzik sesi"><output id="mvo" for="mvol"></output></label><button class="sw" role="switch" id="swf">Ses efektleri<i></i></button><button class="sw" role="switch" id="swv">Titreşim<i></i></button><button class="sw" role="switch" id="swp">Premium (deneme)<i></i></button><button id="swx" class="alt">Kapat</button></div>
   <div class="sheet" id="tows" role="dialog" aria-labelledby="twh" hidden><h2 id="twh">Kasabalar</h2>
     <div id="twa"><h3>Müsait kasabalar</h3><p>Arkadaşının kasabasını seçersen aynı sokakta buluşursunuz.</p><div id="twl" class="twl"></div><div id="two2"><h3>Oyuncuların kasabaları</h3><div id="twq" class="twl"></div></div><div class="two"><button id="twx" class="alt">Kapat</button><button id="two3">Yeni Kasaba Aç<svg viewBox="0 0 24 24" aria-hidden="true"><path class="t" d="M12 1l2.900 2.200 3.600-.1 1 3.500 3 2-1.200 3.400 1.200 3.400-3 2-1 3.500-3.600-.1L12 23l-2.900-2.200-3.600.1-1-3.500-3-2L2.700 12 1.500 8.600l3-2 1-3.500 3.600.1z"/><path fill="none" stroke="#2b1420" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round" d="M7.500 12.300l3.200 3.200 5.900-6.500"/></svg></button></div></div>
@@ -407,10 +420,14 @@ body:has(#login:not([hidden])) #cb{display:none}
   <div class="bars" id="bars1"><div>Sen<i><b id="hp"></b></i></div><div><span id="fn"></span><i><b id="hf"></b></i></div></div>
   <div id="trk" aria-hidden="true"><span>Haydutlar<i id="tra"></i></span><b id="trs"></b><span>Muhafızlar<i id="trb"></i></span><div><em id="trm"></em></div></div>
   <div id="ammo"></div>
+  <div id="tsur" role="timer" hidden></div>
+  <div id="izl" hidden><div id="izp"><svg viewBox="0 0 36 24" aria-hidden="true"><rect x="1.200" y="1.200" width="33.600" height="21.600" rx="10.800" fill="#d8412f" stroke="#1d0c15" stroke-width="2.400"/><path d="M8 12q10-9 20 0-10 9-20 0z" fill="#fff6e6"/><circle cx="18" cy="12" r="3.600" fill="#2b1420"/></svg><span id="izt"></span></div><p id="izb" role="status"></p><div id="izk"><button id="izd"><svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 3h6v5h6M2 13h6V8M22 8h-8" fill="none" stroke="#ffc65c" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"/></svg>Tablo</button><button id="iz0" class="g"><canvas></canvas><span><b></b><small></small></span></button><button id="iz1" class="g"><canvas></canvas><span><b></b><small></small></span></button></div></div>
   <p id="tip" hidden></p>
   <div id="gpick" role="group" aria-label="Ekipman seçimi" hidden></div>
   <button id="gear" aria-label="Ekipman" aria-expanded="false"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#1d0c15" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path fill="#8a4a2c" d="M5 9q19-6 38 0v7H5z"/><path fill="#a5672f" d="M3 15h18v24q0 5-5 5H8q-5 0-5-5zM27 15h18v24q0 5-5 5h-8q-5 0-5-5z"/><path fill="#c98a4e" d="M3 15h18v11q-9 8-18 0zM27 15h18v11q-9 8-18 0z"/><path fill="#ffc65c" d="M9.500 27h5v6h-5zM33.500 27h5v6h-5z"/></g></svg><i id="gearn" aria-hidden="true"></i></button>
 </div>
+
+<div class="ui" id="tur" hidden><h1 id="turt">Turnuva</h1><p id="turh" role="timer"></p><div class="wanted" id="turk" hidden></div><p id="turg" hidden></p><p id="turp" role="status"></p><button id="turi" hidden>İzle</button><button id="tury" hidden>Yeni turnuva</button><button id="turc" class="alt">Turnuvadan çık</button></div>
 
 <div class="ui" id="end" hidden>
   <canvas id="sil" hidden role="img" aria-label="Rakibi vurduğun yerler"></canvas>
@@ -496,14 +513,14 @@ const EN={max:10,step:5*60e3,fill:60};
 const lackMs=()=>Math.max(0,P.full-Date.now());
 const energy=()=>EN.max-Math.ceil(lackMs()/EN.step);
 const nextIn=()=>{const m=lackMs(),t=Math.ceil((m%EN.step||EN.step)/1000);return m?Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):''};
-function spend(){if(net||duo?.free)return;P.full=Math.max(Date.now(),P.full)+EN.step;save()}
+function spend(){if(net||duo?.free||TUR)return;P.full=Math.max(Date.now(),P.full)+EN.step;save()}
 // Ranked: a rank is earned by reaching its points. PRIZE = gold at the end of a season, by the best rank reached in it.
 const RANKS=[['Çaylak',0],['Kovboy',200],['Silahşor',500],['Kelle Avcısı',900],['Şerif',1400]],PRIZE=[50,100,200,350,600];
 // Who won no ranked duel in the season gets no gold: nothing is paid for losing.
 const seasonGold=o=>o.rw>0?PRIZE[rankOf(o.rt)]:0;
 const rankOf=p=>RANKS.findLastIndex(q=>p>=q[1]);
 const COUNT=['gold','xp','w','l','bounty','rope','rp','rw','rl']; // rope: how many are left, each throw uses one up
-const NEW={n:'',look:[1,0,0,1,1,0,0,0,1,0,0,0],own:[],gold:100,xp:0,w:0,l:0,bounty:100,rope:0,best:0,full:0,st:[0,0,0,0],rp:0,rw:0,rl:0,rt:0,rs:0};
+const NEW={n:'',look:[1,0,0,1,1,0,0,0,1,0,0,0],own:[],gold:100,xp:0,w:0,l:0,bounty:100,rope:0,best:0,full:0,st:[0,0,0,0],rp:0,rw:0,rl:0,rt:0,rs:0,tg:0,tn:0};
 let P={...NEW},base=null,store=null,syncing=false,again=false;
 const n0=v=>Number.isFinite(v)?Math.max(0,Math.round(v)):0;
 const okLook=a=>KEYS.map((q,i)=>{const v=Array.isArray(a)?a[i]:0;return Number.isInteger(v)&&PART[q].i[v]?v:0});
@@ -517,7 +534,7 @@ function clean(d){
   for(const c of COUNT)o[c]=n0(d[c]);
   o.st=abFit(d.st,o.xp);
   if(o.look[7]&&!o.own.includes('wep'+o.look[7]))o.look[7]=0; // a gun from the days when they were free
-  o.rt=Math.max(o.rp,n0(d.rt));o.rs=n0(d.rs);
+  o.rt=Math.max(o.rp,n0(d.rt));o.rs=n0(d.rs);o.tg=n0(d.tg);o.tn=n0(d.tn);
   return o;
 }
 try{const d=JSON.parse(localStorage.getItem('duel-save'));if(d){P=clean(d.p);base=d.b&&clean(d.b)}}catch{}
@@ -540,6 +557,7 @@ async function sync(){
         P.st=abFit(P.st.map((v,i)=>d.st[i]+v-(b.st||NEW.st)[i]),P.xp);
         P.own=[...new Set([...d.own,...P.own])];
         if(same(P.look,b.look))P.look=d.look;
+        if(d.tg>P.tg){P.tg=d.tg;P.tn=d.tn}else if(d.tg===P.tg)P.tn=Math.max(P.tn,d.tn); // cups paid today
         if(d.n)P.n=d.n; // a name is chosen once: the account's always wins
         if(P.full===b.full)P.full=d.full;
         P.best=P.best&&d.best?Math.min(P.best,d.best):P.best||d.best;
@@ -834,7 +852,7 @@ async function sensor(){
 }
 
 // ---- Duel flow ----
-function show(id){for(const i of['login','menu','friend','duo','msg','hud','end'])$(i).hidden=i!==id;$('mc').hidden=$('sil').hidden=true;const w=st==='wait'||st==='signal';$('mg').hidden=!w;$('mx').hidden=w;$('mg').className=st==='signal'?'now':'';here();music()}
+function show(id){for(const i of['login','menu','friend','duo','msg','hud','end','tur'])$(i).hidden=i!==id;$('mc').hidden=$('sil').hidden=true;const w=st==='wait'||st==='signal';$('mg').hidden=!w;$('mx').hidden=w;$('mg').className=st==='signal'?'now':'';here();music()}
 function say(h,p){show('msg');$('mh').textContent=h;$('mp').textContent=p}
 function go(s){st=s;tSt=performance.now()}
 function begin(){
@@ -854,13 +872,13 @@ function toWait(now,at=now+rnd(...T.wait)){
   go('wait');bellAt=at;snd.ok();buzz(60);
   pulled=false;say('Bekle','Zil çalmadan çeken yenilir.');
 }
-function ring(now){spend();go('signal');bell=now;foe.next=net?Infinity:now+foe.react*rnd(.85,1.2);snd.bell();buzz(200);say('Çek!','')}
+function ring(now){spend();go('signal');bell=now;foe.next=net||TUR?Infinity:now+foe.react*rnd(.85,1.2);snd.bell();buzz(200);say('Çek!','')}
 function drawGun(now,isEarly){
   early=isEarly;
   if(isEarly){spend();me.hp=0;bell=now;foe.next=Infinity;drawMs=0;hurt()}
   else drawMs=now-bell;
   aimFrom([foe]);
-  if(net)send({up:1,ea:isEarly?1:0,dr:Math.round(drawMs)});
+  if(net)send({up:1,ea:isEarly?1:0,dr:Math.round(drawMs)});if(TUR)turYolla({up:1,ea:isEarly?1:0,dr:Math.round(drawMs)});
   go('fight');show('hud');$('fn').textContent=foe.name;$('ammo').className='w'+WEAPON.indexOf(me.w);
   tip('');hud();
   if(isEarly){foe.flash=1;snd.shot(true,foe.w);finish(false)}
@@ -901,10 +919,10 @@ function fire(){
   if(sum){
     hits++;for(const [f,v] of got){f.hp-=v;f.hurt=1;if(duo){duo.my.d[f.slot]+=v;f.mine=(f.mine||0)+v}}snd.hit();
     fx.push({x:yaw,y:pitch,t:0,txt:(head&&!w.pellets?'Kafa! -':'-')+sum});
-    if(net)net.my.dd+=sum;
+    if(net)net.my.dd+=sum;if(TUR){const A=TUR.q.my.A;A.d+=sum;if(foe.hp<=0)A.kt=turNow()}
     if(!duo&&foe.hp<=0){if(net)net.my.kt=shared();finish(true)}
   }
-  if(net)send({s:shots});
+  if(net)send({s:shots});if(TUR)turYolla({s:shots,d:TUR.q.my.A.d});
   if(duo)dsend({s:shots,d:[...duo.my.d]});
   kick=1;hud();
 }
@@ -968,7 +986,7 @@ function swing(at){ // h = how far up, w = the sway in degrees
   return{h,t,w:calm?0:Math.sin(t*.0062)*1.1*h*Math.exp(-t/1900)};
 }
 const hung=f=>f.hang?swing(f.hang):null;
-function stringUp(f){f.hang=performance.now();f.walk=0;if(!net&&!duo)f.next=Math.max(f.next,f.hang+650);snd.rope()}
+function stringUp(f){f.hang=performance.now();f.walk=0;if(!net&&!duo&&!TUR)f.next=Math.max(f.next,f.hang+650);snd.rope()}
 function strungUp(){meHang=performance.now();snd.rope();buzz([60,40,160]);if(st!=='watch')tip('Urgana takıldın! Her şey ters.',HANG.ms)}
 function gearUI(){
   const b=$('gear');b.hidden=st!=='fight'||!!TREN;b.classList.toggle('off',!P.rope);$('gearn').textContent=P.rope;if(b.hidden)gearOpen(false);
@@ -984,7 +1002,7 @@ function useGear(i){
   const f=duo?duo.foes.filter(f=>f.hp>0).sort((a,b)=>Math.abs(a.x-yaw)-Math.abs(b.x-yaw))[0]:foe;if(!f||f.hp<=0)return;
   if(hung(f))return tip('Rakip zaten asılı',900); // no rope is wasted
   me.roped=(me.roped||0)+1;P.rope--;save();stringUp(f);buzz(40);
-  if(duo){const v=me.roped*4+f.slot;duo.rope[duo.seat]=v;duo.hung[f.slot]=f.hang;dsend({rp:v})}else if(net)send({rp:me.roped}); // the throw's number, so a second one counts too
+  if(duo){const v=me.roped*4+f.slot;duo.rope[duo.seat]=v;duo.hung[f.slot]=f.hang;dsend({rp:v})}else if(net)send({rp:me.roped});else if(TUR)turYolla({rp:me.roped}); // the throw's number, so a second one counts too
   gearUI();
 }
 // Team match: whoever threw a rope says at whom; everybody shows it once.
@@ -1111,7 +1129,7 @@ let toastT=0;
 function toast(t){$('toast').textContent=t;$('toast').hidden=!t;clearTimeout(toastT);if(t)toastT=setTimeout(()=>$('toast').hidden=true,5200)}
 const NOTE={set textContent(t){toast(t)}};
 const nameOf=()=>P.n||'Silahşor';
-function menu(){trenOut();leave();leaveDuo();st='menu';yaw=pitch=0;show('menu');tabs();here()}
+function menu(){trenOut();turOut();leave();leaveDuo();st='menu';yaw=pitch=0;show('menu');tabs();here()}
 let faceKey='';
 function face(){const q=P.look.join();if(q===faceKey||!$('face').clientWidth)return;faceKey=q;bust($('face'),P.look,54,59)}
 // Level and the part of it already earned, as one number: 6.4 is level 6, 40% full. The ring runs up to it,
@@ -1203,7 +1221,7 @@ function town(all){
   const mine=all.find(p=>p.sameTab);
   crowd=all.filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence.v===1).map(p=>{
     const x=p.presence,c=x.ch&&typeof x.ch==='object'?x.ch:{};
-    return{peer:p.peer,mine:p.isMe,name:typeof x.n==='string'&&x.n.trim().slice(0,12)||'Silahşor',look:okLook(x.k),xp:n0(x.x),bo:bountyOf(x.bo),be:n0(x.be),w:n0(x.w),l:n0(x.l),busy:n0(x.busy),rp:x.rp==null?null:n0(x.rp),rk:x.rk==null?null:n0(x.rk),crk:!!c.rk,to:c.to,code:/^\d{4,5}$/.test(c.code)?c.code:'',no:x.no,tr:readTR(x.tr),ti:readTI(x.ti),fc:codes([x.fc])[0]||'',fq:codes(x.fq),fa:codes(x.fa),b:innRead(x.b),ow:typeof x.ow==='string'&&TKEY.test(x.ow)?x.ow:'',t:(townInfo(townT(x.t),x.tw),townT(x.t))};
+    return{peer:p.peer,mine:p.isMe,name:typeof x.n==='string'&&x.n.trim().slice(0,12)||'Silahşor',look:okLook(x.k),xp:n0(x.x),bo:bountyOf(x.bo),be:n0(x.be),w:n0(x.w),l:n0(x.l),busy:n0(x.busy),rp:x.rp==null?null:n0(x.rp),rk:x.rk==null?null:n0(x.rk),crk:!!c.rk,to:c.to,code:/^\d{4,5}$/.test(c.code)?c.code:'',no:x.no,tr:readTR(x.tr),ti:readTI(x.ti)||readBI(x.tx),tv:readBS(x.tv),fc:codes([x.fc])[0]||'',fq:codes(x.fq),fa:codes(x.fa),b:innRead(x.b),ow:typeof x.ow==='string'&&TKEY.test(x.ow)?x.ow:'',t:(townInfo(townT(x.t),x.tw),townT(x.t))};
   });
   meId=mine?.peer||'';
   const q=!TQ&&mine&&crowd.find(c=>c.to===mine.peer&&c.code&&!c.crk&&!refused.has(c.peer+c.code));
@@ -2115,6 +2133,7 @@ function duoTags(){
 function step(now,dt){
   if(TREN){if(st==='fight')trenStep(now,dt);return}
   if(duo){duoStep(now,dt);return}
+  if(TUR){turStep(now,dt);return}
   if(net)netStep(now);
   const m=mode==='motion'&&raw;
   if(st==='holster'){
@@ -3282,6 +3301,7 @@ function veil(t,w,h,ended){
   }
 }
 function draw(now){
+  if(st==='tur')return turCiz(now);
   if(TREN?.dy&&st==='fight'){sx=sy=0;return trenDeath(now)}
   if(dyT&&foe&&(st==='lost'||st==='end')){sx=sy=0;return death(performance.now())}
   sx=sy=0;
@@ -3308,8 +3328,8 @@ function draw(now){
     g.globalAlpha=1;
   }
   if(over){g.restore();W=w0;H=h0}
-  if(st==='fight'||st==='won'||st==='lost'||st==='watch')gun();
-  if((st==='fight'||st==='watch')&&!reloading&&!TREN?.down){
+  if((st==='fight'||st==='won'||st==='lost'||st==='watch')&&!TUR?.iz?.bekle)gun();
+  if((st==='fight'||st==='watch')&&!TUR?.iz?.bekle&&!reloading&&!TREN?.down){
     const x=W/2,y=H/2,ok=me.cocked,on=ok&&(TREN?!!trenAim():duo?duo.foes.some(f=>f.hp>0&&hitPart(yaw,pitch,f)):hitPart()),R=me.w.spread?me.w.spread*k:0;
     for(const [c,w] of[['#2b1420',4],[on?'#ff5a3c':ok?'#fff6df':'#b79c94',2]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();if(R)for(let q=0;q<4;q++){const a=q*Math.PI/2+.3;g.moveTo(x+Math.cos(a)*R,y+Math.sin(a)*R);g.arc(x,y,R,a,a+Math.PI/2-.6)}for(const [a,b] of[[1,0],[-1,0],[0,1],[0,-1]]){g.moveTo(x+a*6.5,y+b*6.5);g.lineTo(x+a*16,y+b*16)}g.stroke()}
     // Ring fills while the character gets the weapon ready.
@@ -4250,40 +4270,41 @@ function readAct(x){
   o.by=Number.isInteger(x.by)?clamp(x.by,-1,5):-1;o.tg=Number.isInteger(x.tg)?clamp(x.tg,-1,19):-1;
   if(Array.isArray(x.d))o.d=o.d.map((v,i)=>num(x.d[i],0,1e5));return o;
 }
-const newTG=(n=6)=>({seats:Array(n).fill(''),sd:0,at:0,e:0,run:0,res:null,b:Array(n).fill(null),...(n===4&&{wv:0,wa:0,k:BAS.town})});
+const newTG=(n=6)=>({seats:Array(n).fill(''),sd:0,at:0,e:0,run:0,res:null,b:Array(n).fill(null),...(n===8&&{m:null,rd:0,out:[]})});
 function readTG(x,n=6){
   const o=newTG(n);if(!x||typeof x!=='object')return o;
   if(Array.isArray(x.seats))o.seats=o.seats.map((v,i)=>typeof x.seats[i]==='string'?x.seats[i].slice(0,64):'');
   o.sd=num(x.sd,0,1e9);o.at=num(x.at,0,1e15);o.e=num(x.e,0,1e15);o.run=x.run?1:0;
-  if(Array.isArray(x.b))o.b=o.b.map((v,i)=>x.b[i]?(n===4?readBA:readAct)(x.b[i]):null);
-  if(n===4){o.wv=num(x.wv,0,BAS.waves);o.wa=num(x.wa,0,9999);o.k=num(x.k,0,BAS.town);if(x.res)o.res={w:x.res.w?1:0};return o}
+  if(Array.isArray(x.b))o.b=o.b.map((v,i)=>x.b[i]?(n===8?readTA:readAct)(x.b[i]):null);
+  if(n===8)return readTM(o,x);
   if(x.res&&typeof x.res==='object')o.res={w:x.res.w?1:0,g:Array(6).fill(0).map((v,i)=>num(x.res.g?.[i],0,POT))};
   return o;
 }
 const readTR=x=>x&&typeof x==='object'&&/^\d{8}$/.test(x.c)?{c:x.c,a:num(x.a,0,3),b:num(x.b,0,3)}:null;
 const readTI=x=>x&&typeof x==='object'&&/^\d{8}$/.test(x.c)&&Array.isArray(x.to)?{c:x.c,s:x.s==='tren'?'tren':'at',to:x.to.slice(0,8)}:null;
-const readBS=x=>x&&typeof x==='object'&&/^\d{8}$/.test(x.c)?{c:x.c,a:num(x.a,0,4),b:0}:null; // an open barricade
-const readBI=x=>x&&typeof x==='object'&&/^\d{8}$/.test(x.c)&&Array.isArray(x.to)?{c:x.c,s:'bas',to:x.to.slice(0,8)}:null;
+const readBS=x=>x&&typeof x==='object'&&/^\d{8}$/.test(x.c)?{c:x.c,a:num(x.a,0,8),b:0}:null; // an open tournament
+const readBI=x=>x&&typeof x==='object'&&/^\d{8}$/.test(x.c)&&Array.isArray(x.to)?{c:x.c,s:'tur',to:x.to.slice(0,8)}:null;
 const code8=()=>String(Math.floor(rnd(1e7,1e8)));
 // an open wagon with room on this side: the fullest first, then the lowest code, so that all choose the same
-const tqOpen=q=>q.ba?crowd.filter(c=>c.bs&&!c.mine&&!q.skip.has(c.bs.c)&&c.bs.c!==q.code&&c.bs.a<4).map(c=>c.bs).sort((x,y)=>y.a-x.a||(x.c<y.c?-1:1))[0]:crowd.filter(c=>c.tr&&!c.mine&&!q.skip.has(c.tr.c)&&c.tr.c!==q.code&&(q.side==='at'?c.tr.a:c.tr.b)<3).map(c=>c.tr).sort((x,y)=>y.a+y.b-x.a-x.b||(x.c<y.c?-1:1))[0];
+const tqOpen=q=>q.ba?crowd.filter(c=>c.tv&&!c.mine&&!q.skip.has(c.tv.c)&&c.tv.c!==q.code&&c.tv.a<8).map(c=>c.tv).sort((x,y)=>y.a-x.a||(x.c<y.c?-1:1))[0]:crowd.filter(c=>c.tr&&!c.mine&&!q.skip.has(c.tr.c)&&c.tr.c!==q.code&&(q.side==='at'?c.tr.a:c.tr.b)<3).map(c=>c.tr).sort((x,y)=>y.a+y.b-x.a-x.b||(x.c<y.c?-1:1))[0];
+function tqSolo(q,bot){Object.assign(q,{solo:1,bot,room:soloRoom(),code:'0',host:true,joined:performance.now(),last:[],probe:0,probeT:0,seen:{},gone:{},fresh:new Map(),noHost:0,lostAt:0,lead:'',kills:[],got:{},sent:0,dirty:true});q.G.e=Date.now();q.my={v:4,a:P.st,w:-1,n:nameOf(),k:P.look,x:P.xp,s:q.side,hs:1,p:0,q:[],sy:1,A:newTA()};tqSend(q,true)}
 function tqSeek(side,code,bot){ // bot: at once and only with bots (the buttons data-bot; take them out of the page when enough people play)
   tqStop();$('evs').hidden=$('dost').hidden=true;card=null;TI=null;
-  const ba=side==='bas',N=ba?4:6;if(!ba&&(!lobby||bot)){if(!bot)toast('Çevrimdışısın. Botlarla deneme turu, altın verilmez.');trenBegin(side);TREN.bot=bot?2:1;return}
+  const ba=side==='tur',N=ba?8:6;if(!ba&&(!lobby||bot)){if(!bot)toast('Çevrimdışısın. Botlarla deneme turu, altın verilmez.');trenBegin(side);TREN.bot=bot?2:1;return}
   const q=TQ={side,ba,N,room:null,code:'',host:false,t0:performance.now(),end:Date.now()+TSEEK*1000,skip:new Set(),asked:new Map(),pick:false,key:'',busy:false,joined:0,G:newTG(N),S:[],who:[],seat:-1,id:'',off:0,rtt:1e9,n:0};
   if(!lobby||bot)tqSolo(q,bot);else{const o=code||tqOpen(q)?.c;tqEnter(q,o||code8(),!o)}tqTimer=setInterval(tqTick,100);tabs(true);$('tara').hidden=false;tqDraw();here(); // shown first: a hidden window has no size to draw faces in
 }
 async function tqEnter(q,code,host){
   const old=q.room;q.busy=true;q.room=null;old?.leave().catch(()=>{});let room;
-  try{room=await lobby.join((q.ba?'baskin-':'tren-')+code)}catch{q.busy=false;if(TQ===q){tqStop();toast('Odaya bağlanılamadı. Birazdan yeniden dene.')}return}
+  try{room=await lobby.join((q.ba?'turnuva-':'tren-')+code)}catch{q.busy=false;if(TQ===q){tqStop();toast('Odaya bağlanılamadı. Birazdan yeniden dene.')}return}
   if(TQ!==q){room.leave().catch(()=>{});return}
   Object.assign(q,{room,code,host,busy:false,joined:performance.now(),G:newTG(q.N),S:[],last:[],who:[],seat:-1,off:0,rtt:1e9,n:0,probe:0,probeT:0,seen:{},gone:{},fresh:new Map(),noHost:0,lostAt:0,lead:'',kills:Array(6).fill(0),got:{},sent:0,dirty:true});
   if(host){q.G.e=q.end}
-  q.my={v:4,n:nameOf(),k:P.look,x:P.xp,s:q.side,hs:host?1:0,p:0,q:[],sy:0,A:q.ba?newBA():newA()};
+  q.my={v:4,a:P.st,w:-1,n:nameOf(),k:P.look,x:P.xp,s:q.side,hs:host?1:0,p:0,q:[],sy:0,A:q.ba?newTA():newA()};
   room.onPeers?.(()=>{},()=>{if(TQ===q&&q.room===room)tqLost()});tqSend(q,true);here();
 }
-const tqSend=(q,now)=>{const t=performance.now();if(!q.room||!now&&(!q.dirty||t-q.sent<90))return;q.sent=t;q.dirty=false;q.room.presence({...q.my,H:q.host?q.G:null}).catch(()=>{})};
-function tqLost(){const run=TREN?.net;tqStop();if(run)menu();toast('Bağlantı koptu.')}
+const tqSend=(q,now)=>{const t=performance.now();if(!q.room||!now&&(!q.dirty||t-q.sent<90))return;q.sent=t;q.dirty=false;q.room.presence({...q.my,H:q.host?q.ba?packTM(q.G):q.G:null}).catch(()=>{})};
+function tqLost(){const run=TREN?.net||TUR;tqStop();if(run)menu();toast('Bağlantı koptu.')}
 function tqStop(){if(!TQ)return;const q=TQ;TQ=null;clearInterval(tqTimer);$('tara').hidden=true;q.room?.leave().catch(()=>{});if(st==='menu')tabs(true);here()}
 function tqTick(){
   const q=TQ;if(!q||TREN)return;if(st!=='menu')return tqStop();
@@ -4293,7 +4314,7 @@ function tqTick(){
       const o=!q.solo&&G.seats.filter(Boolean).length<2&&!q.asked.size&&wait>700&&tqOpen(q);if(o&&o.c<q.code){tqEnter(q,o.c,false);return}
     }else if(!q.host&&q.seat<0&&(G.run||wait>(q.lead?3500:6000))){ // too late or no place left
       q.skip.add(q.code);const o=tqOpen(q);tqEnter(q,o?o.c:code8(),!o);q.end=Math.max(q.end,Date.now()+8000);if(!o)q.G.e=q.end;return}
-    if(G.run&&q.seat>=0){const left=G.at-(Date.now()+q.off);if(left<=0&&(q.host||q.n>=4||left<-1500)){$('tara').hidden=true;clearInterval(tqTimer);q.ba?basBegin(q):trenBegin(q.side,q);return}}
+    if(G.run&&q.seat>=0){const left=G.at-(Date.now()+q.off);if(left<=0&&(q.host||q.n>=4||left<-1500)){$('tara').hidden=true;clearInterval(tqTimer);q.ba?turBegin(q):trenBegin(q.side,q);return}}
   }
   tqDraw();
 }
@@ -4307,7 +4328,7 @@ function tqSync(q){
   const ps=all.filter(p=>p.sameTab||p.kind==='viewer'&&p.presence.v===4&&heard(p)),X=p=>p.sameTab?q.my:p.presence,small=L=>L.reduce((a,b)=>!a||b.peer<a.peer?b:a,null);
   const lead=small(ps.filter(p=>X(p).hs));
   if(lead){q.noHost=0;if(q.host&&!lead.sameTab){q.host=false;q.my.hs=0;q.dirty=true;here()}}
-  else{q.noHost||=now;if(now-q.noHost>1500&&q.lead&&small(ps).sameTab){q.G.at-=q.G.at?q.off:0;q.G.e-=q.G.e?q.off:0;q.off=0;if(!q.G.e)q.G.e=q.end;q.host=true;q.my.hs=1;q.dirty=true;here()}}
+  else{q.noHost||=now;if(now-q.noHost>1500&&q.lead&&small(ps).sameTab){q.G.at-=q.G.at?q.off:0;q.G.e-=q.G.e?q.off:0;for(const m of q.G.m||[])for(const f of['t0','at','te'])m[f]-=m[f]?q.off:0;q.off=0;if(!q.G.e)q.G.e=q.end;q.host=true;q.my.hs=1;q.dirty=true;here()}}
   if(!q.host&&lead){q.G=readTG(X(lead).H,q.N);if(q.lead!==lead.peer){q.lead=lead.peer;q.n=0;q.rtt=1e9;q.probe=0}}
   if(q.host){q.lead=q.id;
     for(const p of ps){const t=num(p.presence.p,0,1e15);if(!p.sameTab&&t&&q.seen[p.peer]!==t){q.seen[p.peer]=t;q.my.q=[...q.my.q.filter(a=>a[0]!==p.peer),[p.peer,t,Date.now()]].slice(-6);q.dirty=true;tqSend(q,true)}}
@@ -4316,9 +4337,10 @@ function tqSync(q){
     if(q.probe&&a&&a[1]===q.probe){const rtt=t-q.probe;q.probe=0;q.n++;if(rtt<q.rtt){q.rtt=rtt;q.off=num(a[2],0,1e15)+rtt/2-t}if(q.n>=4&&!q.my.sy){q.my.sy=1;q.dirty=true}}
     if((q.n<8||t-q.probeT>8000)&&(!q.probe||t-q.probe>1500)){q.probe=q.my.p=q.probeT=t;tqSend(q,true)}
   }
-  const nA=q.ba?newBA:newA,G=q.G,by=new Map(ps.map(p=>[p.peer,p]));q.seat=G.seats.indexOf(q.id);
-  G.seats.forEach((s,i)=>{const p=by.get(s);if(p){const x=X(p);q.who[i]={id:s,n:typeof x.n==='string'&&x.n.trim().slice(0,12)||'Silahşor',k:okLook(x.k),x:n0(x.x)}}else if(q.who[i]&&q.who[i].id!==s&&!isB(s))q.who[i]=null});
-  q.S=G.seats.map((s,i)=>i===q.seat?q.last[i]=q.my.A:isB(s)?q.last[i]=q.host?(G.b[i]||=nA()):G.b[i]||q.last[i]||nA():by.has(s)?q.last[i]=(q.ba?readBA:readAct)(X(by.get(s)).A):q.last[i]||nA());
+  const nA=q.ba?newTA:newA,G=q.G,by=new Map(ps.map(p=>[p.peer,p]));q.seat=G.seats.indexOf(q.id);
+  G.seats.forEach((s,i)=>{const p=by.get(s);if(p){const x=X(p);q.who[i]={id:s,n:typeof x.n==='string'&&x.n.trim().slice(0,12)||'Silahşor',k:okLook(x.k),x:n0(x.x),a:abRead(x.a)}}else if(q.who[i]&&q.who[i].id!==s&&!isB(s))q.who[i]=null});
+  q.S=G.seats.map((s,i)=>i===q.seat?q.last[i]=q.my.A:isB(s)?q.last[i]=q.host?(G.b[i]||=nA()):G.b[i]||q.last[i]||nA():by.has(s)?q.last[i]=(q.ba?readTA:readAct)(X(by.get(s)).A):q.last[i]||nA());
+  if(q.ba)q.izle=new Set(ps.filter(p=>!p.sameTab).map(p=>X(p).w).filter(v=>v>=0));
   if(q.host)tqHost(q,now,ps,by,X);
   tqSend(q);
 }
@@ -4326,16 +4348,16 @@ function tqHost(q,now,ps,by,X){
   const G=q.G;let ch=false;
   if(!G.run){
     G.seats.forEach((s,i)=>{if(s&&!by.has(s)){G.seats[i]='';ch=true}});
-    for(const p of[...ps].sort((a,b)=>b.sameTab-a.sameTab)){if(G.seats.includes(p.peer))continue;const o=X(p).s==='tren'?3:0,i=(q.ba?[1,2,0,3]:[1,0,2].map(v=>v+o)).find(v=>!G.seats[v]);if(i!==undefined){G.seats[i]=p.peer;ch=true}}
+    for(const p of[...ps].sort((a,b)=>b.sameTab-a.sameTab)){if(G.seats.includes(p.peer))continue;const o=X(p).s==='tren'?3:0,i=(q.ba?[0,4,2,6,1,5,3,7]:[1,0,2].map(v=>v+o)).find(v=>!G.seats[v]);if(i!==undefined){G.seats[i]=p.peer;ch=true}}
     const men=G.seats.filter(Boolean).length,ok=ps.every(p=>p.sameTab||X(p).sy),t=Date.now();
     if(men===q.N)G.e=Math.min(G.e,t);
     if(t>=G.e&&(ok||t>G.e+3000)){
-      const F=[...FOES.keys()].sort(()=>Math.random()-.5);G.seats=G.seats.map(s=>s||'b'+F.pop());G.b=G.seats.map(s=>isB(s)?(q.ba?newBA():newA()):null);
+      const F=[...FOES.keys()].sort(()=>Math.random()-.5);G.seats=G.seats.map(s=>s||'b'+F.pop());G.b=G.seats.map(s=>isB(s)?(q.ba?newTA():newA()):null);
       G.sd=Math.floor(Math.random()*1e9);G.at=t+(men>1?3200:1200);G.run=1;ch=true;
     }
     if(ch)here();
-  }else if(!G.res){
-    G.seats.forEach((s,i)=>{if(isB(s)||by.has(s)){delete q.gone[i];return}q.gone[i]||=now;if(now-q.gone[i]>5000){G.b[i]={...q.last[i]||(q.ba?newBA():newA())};G.seats[i]='b'+Math.floor(rnd(0,FOES.length));ch=true}});
+  }else if(q.ba)turHost(q,now,by);else if(!G.res){
+    G.seats.forEach((s,i)=>{if(isB(s)||by.has(s)){delete q.gone[i];return}q.gone[i]||=now;if(now-q.gone[i]>5000){G.b[i]={...q.last[i]||(q.ba?newTA():newA())};G.seats[i]='b'+Math.floor(rnd(0,FOES.length));ch=true}});
   }
   if(ch)q.dirty=true;
 }
@@ -4343,13 +4365,13 @@ function tqHost(q,now,ps,by,X){
 const tqEsc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 function tqDraw(){
   const q=TQ;if(!q||TREN)return;const G=q.G,t=Date.now()+q.off,left=Math.max(0,Math.ceil((G.run?G.at-t:(G.e||q.end)-t)/1000)),clock=left>=60?'1:00':'0:'+String(left).padStart(2,'0');
-  $('tqt').textContent=clock;$('tqp').textContent=G.run?(q.solo?(q.bot?'Botlarla oynuyorsun. Haydutlar geliyor, sipere!':'Çevrimdışısın. Botlarla oynuyorsun, altın verilmez.'):q.ba?'Haydutlar geliyor, sipere!':'Tren kalkıyor, tutun!'):q.pick?'Çağırdığın arkadaşın senin ekibine gelir. Arama bu sırada sürer.':q.ba?'Haydut Baskını, 4 kişilik ekip. Süre dolunca boş yerlere bot girer ve baskın başlar.':'Altın Treni, 3’e 3. Süre dolunca boş yerlere bot girer ve tren kalkar.';$('tqh').textContent=q.pick?'Arkadaş çağır':G.run?(q.ba?'Baskın başlıyor':'Tren kalkıyor'):'Oyuncu aranıyor';
+  $('tqt').textContent=clock;$('tqp').textContent=G.run?(q.solo?(q.bot?'Botlarla oynuyorsun. Turnuva başlıyor!':'Çevrimdışısın. Botlarla oynuyorsun, altın verilmez.'):q.ba?'Silahşorlar tamam, turnuva başlıyor!':'Tren kalkıyor, tutun!'):q.pick?q.ba?'Çağırdığın arkadaşın bu turnuvaya girer. Arama bu sırada sürer.':'Çağırdığın arkadaşın senin ekibine gelir. Arama bu sırada sürer.':q.ba?'Turnuva, 8 silahşor. Süre dolunca boş yerlere bot girer ve düellolar başlar.':'Altın Treni, 3’e 3. Süre dolunca boş yerlere bot girer ve tren kalkar.';$('tqh').textContent=q.pick?'Arkadaş çağır':G.run?(q.ba?'Turnuva başlıyor':'Tren kalkıyor'):'Oyuncu aranıyor';
   $('tqs').hidden=q.pick;$('tqd').hidden=!q.pick;$('tqb').hidden=!!G.run;
   $('tqi').textContent=q.pick?'Aramaya dön':'Arkadaş çağır';$('tqi').classList.toggle('alt',q.pick);$('tqx').hidden=q.pick;
-  const cell=i=>{const s=G.seats[i],mine=s&&s===q.id||!s&&q.seat<0&&i===(q.ba||q.side==='at'?1:4);if(mine)return['ben',nameOf(),'Sen',P.look];if(!s)return null;if(isB(s)){const f=FOES[+s.slice(1)];return['',f.name,'Bot',f.look]}const w=q.who[i];return['',w?.n||'Silahşor',w?'Seviye '+level(w.x):'Geliyor',w?.k||NEW.look]};
+  const cell=i=>{const s=G.seats[i],mine=s&&s===q.id||!s&&q.seat<0&&i===(q.ba?0:q.side==='at'?1:4);if(mine)return['ben',nameOf(),'Sen',P.look];if(!s)return null;if(isB(s)){const f=FOES[+s.slice(1)];return['',f.name,'Bot',f.look]}const w=q.who[i];return['',w?.n||'Silahşor',w?'Seviye '+level(w.x):'Geliyor',w?.k||NEW.look]};
   const C=G.seats.map((v,i)=>cell(i)),key=JSON.stringify(C);
   if(key!==q.key&&!q.pick){q.key=key;const col=(h,L)=>`<div><h3>${h}</h3>${L.map(c=>c?`<div class="kol ${c[0]}"><canvas></canvas><div><b>${tqEsc(c[1])}</b><small>${c[2]}</small></div></div>`:'<div class="kol bos"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="#e8c3a6" stroke-width="3" stroke-linecap="round"/></svg></i><div>Aranıyor</div></div>').join('')}</div>`;
-    if(q.ba){const E=[...C].sort((a,b)=>(b?1:0)-(a?1:0)),h=col('Ekip',E.slice(0,2))+col('',E.slice(2));$('tqs').innerHTML=h.replace('<h3></h3>','<h3>&nbsp;</h3>');const F=E.filter(Boolean);$('tqs').querySelectorAll('canvas').forEach((c,i)=>bust(c,F[i][3]));if(q.pick)dostRows($('tqd'),DOST.L,q);return}
+    if(q.ba){const E=[...C].sort((a,b)=>(b?1:0)-(a?1:0)),h=col('Silahşorlar',E.filter((v,i)=>i%2===0))+col('',E.filter((v,i)=>i%2));$('tqs').innerHTML=h.replace('<h3></h3>','<h3>&nbsp;</h3>');const F=[...E.filter((v,i)=>i%2===0),...E.filter((v,i)=>i%2)].filter(Boolean);$('tqs').querySelectorAll('canvas').forEach((c,i)=>bust(c,F[i][3]));if(q.pick)dostRows($('tqd'),DOST.L,q);return}
     const near=L=>[...L].sort((a,b)=>(b?1:0)-(a?1:0)),A=near(C.slice(0,3)),B=near(C.slice(3));$('tqs').innerHTML=col('Haydutlar',A)+col('Muhafızlar',B);const F=[...A,...B].filter(Boolean);$('tqs').querySelectorAll('canvas').forEach((c,i)=>bust(c,F[i][3]))}
   if(q.pick)dostRows($('tqd'),DOST.L,q);
 }
@@ -4432,7 +4454,7 @@ try{const v=JSON.parse(localStorage.getItem('duel-dost')||'{}'),C=L=>Array.isArr
 const dostSave=()=>{try{localStorage.setItem('duel-dost',JSON.stringify(DOST))}catch{}};if(!DOST.c){DOST.c=code8();dostSave()}
 const codes=x=>Array.isArray(x)?x.filter(c=>typeof c==='string'&&/^\d{8}$/.test(c)).slice(0,40):[],isFriend=c=>!!c&&DOST.L.some(f=>f.c===c),off=(L,c)=>{const i=L.indexOf(c);if(i>=0)L.splice(i,1);return i>=0};
 // what the lobby is told about friends, the search and calls
-const dostHere=()=>{const q=TQ,G=q?.G,n=s=>G.seats.slice(s,s+3).filter(Boolean).length,ac=q&&q.host&&q.room&&!G.run&&!q.solo,ca=q&&q.asked.size&&!G.run&&{c:q.code,to:[...q.asked.keys()].slice(-8)};return{fc:DOST.c,fq:DOST.o.length?DOST.o.slice(-10):null,fa:DOST.a.length?DOST.a.slice(-10):null,tr:ac&&!q.ba?{c:q.code,a:n(0),b:n(3)}:null,bs:ac&&q.ba?{c:q.code,a:G.seats.filter(Boolean).length}:null,ti:ca&&!q.ba?{...ca,s:q.side}:null,bi:ca&&q.ba?ca:null}};
+const dostHere=()=>{const q=TQ,G=q?.G,n=s=>G.seats.slice(s,s+3).filter(Boolean).length,ac=q&&q.host&&q.room&&!G.run&&!q.solo,ca=q&&q.asked.size&&!G.run&&{c:q.code,to:[...q.asked.keys()].slice(-8)};return{fc:DOST.c,fq:DOST.o.length?DOST.o.slice(-10):null,fa:DOST.a.length?DOST.a.slice(-10):null,tr:ac&&!q.ba?{c:q.code,a:n(0),b:n(3)}:null,tv:ac&&q.ba?{c:q.code,a:G.seats.filter(Boolean).length}:null,ti:ca&&!q.ba?{...ca,s:q.side}:null,tx:ca&&q.ba?ca:null}};
 function befriend(c){off(DOST.o,c.fc);off(DOST.x,c.fc);if(!isFriend(c.fc))DOST.L.push({c:c.fc,n:c.name,k:c.look,x:c.xp,t:Date.now()});dostSave()}
 function dostSync(){
   let ch=false;const me_=DOST.c;REQ=[];
@@ -4446,7 +4468,7 @@ function dostSync(){
   $('gdost').classList.toggle('new',REQ.length>0);if(ch){dostSave();here()}
   // a call to the train, only from friends
   const v=!TQ&&!invite&&st==='menu'&&!gate&&crowd.find(c=>c.ti&&c.ti.to.includes(meId)&&isFriend(c.fc)&&!refused.has('t'+c.peer+c.ti.c));
-  if(v&&TI?.ti.c!==v.ti.c){$('tcn').textContent=v.name;$('tch').textContent=v.ti.s==='bas'?'Baskın çağrısı':'Tren çağrısı';$('tce').textContent=v.ti.s==='bas'?'Haydut Baskını, aynı ekiptesiniz':'Altın Treni, '+(v.ti.s==='at'?'Haydutlar':'Muhafızlar')+' ekibi';$('tcag').hidden=false;$('evs').hidden=$('set').hidden=$('tows').hidden=$('dost').hidden=true;bust($('tcc'),v.look);audio();snd.ok();buzz(150)}
+  if(v&&TI?.ti.c!==v.ti.c){$('tcn').textContent=v.name;$('tch').textContent=v.ti.s==='tur'?'Turnuva çağrısı':'Tren çağrısı';$('tce').textContent=v.ti.s==='tur'?'Seni turnuvaya çağırıyor':'Altın Treni, '+(v.ti.s==='at'?'Haydutlar':'Muhafızlar')+' ekibi';$('tcag').hidden=false;$('evs').hidden=$('set').hidden=$('tows').hidden=$('dost').hidden=true;bust($('tcc'),v.look);audio();snd.ok();buzz(150)}
   TI=v||null;$('tcag').hidden=!TI;if(!$('dost').hidden)dostDraw();
 }
 const dostAt=f=>crowd.find(c=>c.fc===f.c&&!c.mine);
@@ -4470,6 +4492,7 @@ function dostAsk(code){
 function dostYes(c){befriend(c);if(!DOST.a.includes(c.fc))DOST.a.push(c.fc);dostSave();here();toast(c.name+' artık arkadaşın.');dostSync()}
 function dostCard(c){const b=$('caf');b.hidden=c.bot!=null||!c.fc||!!c.mine;if(b.hidden)return;const f=isFriend(c.fc),o=DOST.o.includes(c.fc);b.disabled=f||o;b.textContent=f?'Arkadaşın':o?'İstek gönderildi':'Arkadaş ekle'}
 function tqWire(){
+  turWire();
   for(const b of document.querySelectorAll('#evs [data-side]'))b.onclick=()=>withMode(()=>tqSeek(b.dataset.side,'','bot'in b.dataset));
   $('tqx').onclick=tqStop;$('tqi').onclick=()=>{if(!TQ)return;TQ.pick=!TQ.pick;TQ.key='';$('tqd').dataset.key='';tqDraw()};
   $('tqd').onclick=e=>{const r=e.target.closest('.dost'),q=TQ;if(!q||e.target.dataset?.a!=='ask'||!r)return;const f=DOST.L.find(f=>f.c===r.dataset.c),c=f&&dostAt(f);if(!c)return;q.asked.set(c.peer,1);here();tqDraw()};
@@ -4483,6 +4506,214 @@ function tqWire(){
 }
 // ---- end of online train
 
+// ---- Tournament: the tree. Four from the left, four from the right, the last two meet in the middle under the cup.
+// S: P[8] = {n,look,me}, w1[4] w2[2] w3 = winners (index in P or null), now = round being fought 0 1 2, act = matches still running
+const TY=[0,.2766,.7234,1],TX=[.1,.27,.398];
+function kupa(x,y,s,isik=0){
+  const F=(c,d)=>{g.fillStyle=c;g.fill(pathOf(d))},S=(c,w,d)=>{g.strokeStyle=c;g.lineWidth=w;g.stroke(pathOf(d))};g.save();g.translate(x,y);g.scale(s,s);g.lineJoin=g.lineCap='round';
+  if(isik){for(let i=0;i<14;i++){g.save();g.rotate(i*Math.PI/7+isik);const G=g.createLinearGradient(0,0,0,-96);G.addColorStop(0,'#ffd97a66');G.addColorStop(1,'#ffd97a00');g.fillStyle=G;g.beginPath();g.moveTo(-3,0);g.lineTo(-11,-96);g.lineTo(11,-96);g.lineTo(3,0);g.fill();g.restore()}}
+  const D='#2b1420';S(D,9,'M-24 -30Q-47 -32 -44 -14T-17 7M24 -30Q47 -32 44 -14T17 7');S('#d99a34',5,'M-24 -30Q-47 -32 -44 -14T-17 7');S('#a86a1c',5,'M24 -30Q47 -32 44 -14T17 7');
+  const B='M-29 -40H29Q28 -4 14 9Q7 15 7 24H-7Q-7 15 -14 9Q-28 -4 -29 -40Z';S(D,5,B);const G=g.createLinearGradient(-29,0,29,0);for(const [a,c] of[[0,'#c98a2c'],[.22,'#ffe9a8'],[.42,'#ffc65c'],[.72,'#d99a34'],[1,'#8f5a1e']])G.addColorStop(a,c);g.fillStyle=G;g.fill(pathOf(B));
+  S('#8f5a1e',1.6,'M-27.500 -31H27.500');F('#ffe9a8','M-31 -44H31V-37H-31Z');S(D,2.5,'M-31 -44H31V-37H-31Z');
+  const p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?4.6:11;p.push((Math.cos(a)*r).toFixed(1)+' '+(-14+Math.sin(a)*r).toFixed(1))}F('#8f2f2a','M'+p.join('L')+'Z');S('#5e1b1e',1.2,'M'+p.join('L')+'Z');
+  F('#c98a2c','M-9 24H9L13 32H-13Z');S(D,2.5,'M-9 24H9L13 32H-13Z');F('#5e3418','M-20 32H20V45H-20Z');S(D,2.5,'M-20 32H20V45H-20Z');F('#ffc65c','M-11 35.500H11V41H-11Z');g.restore();
+}
+const YUZ=new Map(); // grey faces are made by hand: not every phone knows canvas filters
+function yuz(x,y,r,p,o={}){
+  g.save();if(!p){g.setLineDash([5,5]);g.strokeStyle='#ffe9c466';g.lineWidth=2;g.fillStyle='#33182a';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();g.setLineDash([]);g.fillStyle='#ffe9c477';g.font=`${r*.8}px Bevan,Georgia,serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('?',x,y+1);g.restore();return}
+  g.beginPath();g.arc(x,y,r+4,0,7);g.fillStyle='#1d0c15';g.fill();g.beginPath();g.arc(x,y,r+2.500,0,7);g.fillStyle=o.dim?'#6b4a5c':p.me?'#ffc65c':o.win?'#f0b34a':'#b98a5a';g.fill();
+  const d=cv.width/W,key=p.look+'|'+Math.ceil(2*r*d)+(o.dim?'x':'')+(elOf('df',it(p.look,'skin')[2])?1:0);let c=YUZ.get(key);
+  if(!c){c=document.createElement('canvas');c.width=c.height=Math.ceil(2*r*d);const s=g,u=2*r/49;g=c.getContext('2d');g.scale(d,d);g.fillStyle='#ffc98a';g.fillRect(0,0,2*r,2*r);try{figure({look:p.look},r,2*r+65*u,u*100/18)}finally{g=s}
+    if(o.dim){const q=c.getContext('2d'),I=q.getImageData(0,0,c.width,c.height),a=I.data;for(let i=0;i<a.length;i+=4)a[i]=a[i+1]=a[i+2]=(a[i]*.3+a[i+1]*.59+a[i+2]*.11)*.85;q.putImageData(I,0,0)}if(YUZ.size>60)YUZ.clear();YUZ.set(key,c)}
+  g.beginPath();g.arc(x,y,r,0,7);g.clip();g.drawImage(c,x-r,y-r,2*r,2*r);g.restore();
+  if(o.dim){const q=r*.36,X=x+r*.74,Y=y+r*.7;g.save();g.lineCap='round';g.beginPath();g.arc(X,Y,q,0,7);g.fillStyle='#d8412f';g.strokeStyle='#1d0c15';g.lineWidth=2.500;g.fill();g.stroke();g.strokeStyle='#fff6e6';g.lineWidth=2.600;const k=q*.42;g.beginPath();g.moveTo(X-k,Y-k);g.lineTo(X+k,Y+k);g.moveTo(X+k,Y-k);g.lineTo(X-k,Y+k);g.stroke();g.restore()}
+  if(o.ad!==0){g.font=`700 ${o.fs||13}px Bitter,Georgia,serif`;g.textAlign='center';g.textBaseline='top';g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#2b1420';g.strokeText(p.me?'Sen':p.n,x,y+r+6);g.fillStyle=o.dim?'#b79c94':p.me?'#ffc65c':'#ffe9c4';g.fillText(p.me?'Sen':p.n,x,y+r+6)}
+}
+function goz(x,y,s=1){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#d8412f';g.strokeStyle='#1d0c15';g.lineWidth=2.500;g.beginPath();g.roundRect(-17,-11,34,22,11);g.fill();g.stroke();g.fillStyle='#fff6e6';g.beginPath();g.moveTo(-10,0);g.quadraticCurveTo(0,-9,10,0);g.quadraticCurveTo(0,9,-10,0);g.fill();g.fillStyle='#2b1420';g.beginPath();g.arc(0,0,3.600,0,7);g.fill();g.restore()}
+function agac(S){
+  const kis=H<700,T0=kis?112:Math.max(150,H*.225),B0=H-(kis?237:257),dar=B0-T0<330?.86:1,TZ=kis?[0,.31,.69,1]:TY,X=(s,c)=>s?W-Math.min(W,560)*TX[c]-(W-Math.min(W,560))/2:Math.min(W,560)*TX[c]+(W-Math.min(W,560))/2,Y=i=>T0+(B0-T0)*TZ[i],y2=j=>(Y(j*2)+Y(j*2+1))/2,y3=(y2(0)+y2(1))/2,w_=Math.min(W,430)*dar,R=[w_*.066,w_*.066,w_*.076],goz_=[];
+  g.save();g.translate(0,(T0+y3)/2-y3*.02);S.kupa?.();g.restore();
+  const yol=(P,on)=>{for(const [c,l] of[['#1d0c15',on?8:6],[on?'#ffc65c':'#7a5563',on?4.500:3]]){g.strokeStyle=c;g.lineWidth=l;g.lineJoin='round';g.lineCap='butt';g.beginPath();P.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()}};
+  const T=[];for(const s of[0,1]){for(let j=0;j<2;j++){const m=s*2+j,mx=(X(s,0)+X(s,1))/2;for(let k=0;k<2;k++){const i=m*2+k;T.push([[[X(s,0),Y(j*2+k)],[mx,Y(j*2+k)],[mx,y2(j)],[X(s,1),y2(j)]],S.w1[m]===i])}
+      const w=S.w1[m];T.push([[[X(s,1),y2(j)],[X(s,1),y3],[X(s,2),y3]],w!=null&&S.w2[s]===w])}}
+  T.sort((a,b)=>a[1]-b[1]);for(const [p,on] of T)yol(p,on);
+  const out=(i,r)=>S.out?.includes(i)&&(r===2||r===1&&S.w1[i>>1]===i||r===0)?true:r===0?S.w1[i>>1]!=null&&S.w1[i>>1]!==i:r===1?S.w2[i>>2]!=null&&S.w2[i>>2]!==i:S.w3!=null&&S.w3!==i;
+  for(let i=0;i<8;i++)yuz(X(i>>2,0),Y(i%4),R[0],S.P[i],{dim:out(i,0)});
+  for(let m=0;m<4;m++){const i=S.w1[m];yuz(X(m>>1,1),y2(m%2),R[1],i==null?null:S.P[i],{dim:i!=null&&out(i,1)})}
+  for(const s of[0,1]){const i=S.w2[s];yuz(X(s,2),y3,R[2],i==null?null:S.P[i],{dim:i!=null&&out(i,2),fs:14})}
+  const yz=(t,x,y,f,c,l=5)=>{g.font=f;g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin='round';g.lineWidth=l;g.strokeStyle='#2b1420';g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)};
+  if(!kis||!S.uc||S.skor)yz(S.skor||'FİNAL',W/2,y3+R[2]+(dar<1?40:50),(dar<1?17:20)+'px Bevan,Georgia,serif','#ffc65c',6);
+  if(S.uc){const {m,on}=S.uc,y=y2(1)+(kis?30:dar<1?10:14),r=R[0]*.82,x=W*.067;yz('Üçüncülük',W/2,y-r-10,'700 13px Bitter,Georgia,serif','#e8c3a6',4);for(const [i,d] of[[m.a,-1],[m.b,1]])yuz(W/2+d*x,y,r,S.P[i],{dim:m.w>=0&&m.w!==i||S.out?.includes(i),fs:11});if(on)goz_.push([7,W/2,y])}
+  for(const i of S.act||[])goz_.push(i<4?[i,(X(i>>1,0)+X(i>>1,1))/2,y2(i%2)]:i<6?[i,X(i-4,1),y3]:[6,W/2,y3]);
+  for(const [i,x,y] of goz_)goz(x,y,(i===7?.8:1)*(S.nab||1));return goz_;
+}
+// ---- Tournament, its rules. Eight in one room (the search is the train's). Matches: 0-3 quarter finals, 4 5 semi finals,
+// 6 the final (two wins), 7 for the third place, fought at the same time. The host pairs them, sets every bell, plays the bots and
+// says who won; each player sends only his own duel: A = k which duel, up ea dr, s shots, d damage, kt when he fell the other,
+// rl reloading, rp ropes, v what he sees [yaw, pitch, x of the rival], only while somebody looks on (w = the seat one watches).
+const TK={gold:400,daily:3,sure:60e3,ara:6500,el:4300,ad:['Çeyrek final','Yarı final','Final']};let TUR=null;
+const newTA=()=>({k:-1,up:0,ea:0,dr:0,s:0,d:0,kt:0,rl:0,rp:0,v:null}),newM=(a=-1,b=-1)=>({a,b,w:-1,no:0,sa:0,sb:0,t0:0,at:0,te:0});
+function readTA(x){const o=newTA();if(!x||typeof x!=='object')return o;o.k=Number.isInteger(x.k)?clamp(x.k,-1,999):-1;for(const f of['up','ea','dr','s','d','rl','rp'])o[f]=num(x[f],0,1e6);o.kt=num(x.kt,0,1e15);if(Array.isArray(x.v)&&x.v.length===3)o.v=x.v.map(v=>num(v,-90,90));return o}
+function readTM(o,x){if(Array.isArray(x.m)&&x.m.length===8)o.m=x.m.map(v=>{const m=newM();if(Array.isArray(v)){[m.a,m.b,m.w]=[0,1,2].map(i=>Number.isInteger(v[i])?clamp(v[i],-1,7):-1);[m.no,m.sa,m.sb]=[3,4,5].map(i=>num(v[i],0,9));[m.t0,m.at,m.te]=[6,7,8].map(i=>num(v[i],0,1e15))}return m});o.rd=num(x.rd,0,2);if(Array.isArray(x.out))o.out=x.out.filter(v=>Number.isInteger(v)&&v>=0&&v<8).slice(0,8);o.res=x.res?1:null;return o}
+const packTM=G=>({...G,m:G.m&&G.m.map(m=>[m.a,m.b,m.w,m.no,m.sa,m.sb,m.t0,m.at,m.te])});
+const turNow=()=>Date.now()+(TUR?.q.off||0),turKey=(i,m)=>i*10+m.no,turTur=i=>i<4?0:i<6?1:2,turAd=i=>i===7?'Üçüncülük':TK.ad[turTur(i)];
+const turK=(i,q=TUR.q)=>{const s=q.G.seats[i];if(i===q.seat)return{n:nameOf(),look:q.my.k,a:P.st,me:1};if(isB(s)){const f=FOES[+s.slice(1)]||FOES[0];return{n:f.name,look:f.look,a:null,bot:f}}const w=q.who[i];return{n:w?.n||'Silahşor',look:w?.k||NEW.look,a:w?.a||null}};
+const turHp=(i,q)=>abHp(turK(i,q).a),turS=(i,key,q=TUR.q)=>{const s=q.S[i];return s&&s.k===key?s:newTA()};
+// ---- the host
+function turSet(m,t0){m.t0=t0;m.at=t0+T.hold+Math.round(rnd(...T.wait))}
+function turHost(q,now,by){
+  const G=q.G,c=Date.now()+q.off;if(c<G.at)return;let ch=false;
+  if(!G.m){G.m=Array.from({length:8},()=>newM());G.rd=0;G.out=[];for(let i=0;i<4;i++){Object.assign(G.m[i],{a:i*2,b:i*2+1});turSet(G.m[i],c+TK.ara)}ch=true}
+  G.seats.forEach((s,i)=>{if(isB(s)||by.has(s)){delete q.gone[i];return}q.gone[i]||=now;if(now-q.gone[i]>5000&&!G.out.includes(i)){G.out.push(i);ch=true}});
+  const won=(m,i,w)=>{const A=w===m.a;A?m.sa++:m.sb++;m.te=c;if((A?m.sa:m.sb)>=(i===6?2:1))m.w=w;else{m.no++;turSet(m,c+TK.el)}q.dec=null;ch=true};
+  G.m.forEach((m,i)=>{
+    if(m.a<0||m.b<0||m.w>=0)return;const oa=G.out.includes(m.a),ob=G.out.includes(m.b);
+    if(oa||ob){if(c>m.t0-1500){m.w=ob?m.a:m.b;m.te=c;ch=true}return}
+    const key=turKey(i,m);for(const s of[m.a,m.b])if(isB(G.seats[s])&&G.b[s]?.k!==key){G.b[s]={...newTA(),k:key};(q.ai||={})[s]=null;q.S[s]=G.b[s];ch=true}
+    if(c<m.at)for(const s of[m.a,m.b]){if(turS(s,key,q).ea)return won(m,i,s===m.a?m.b:m.a)}
+    if(c<m.t0)return;for(const [s,o] of[[m.a,m.b],[m.b,m.a]])if(isB(G.seats[s])&&turBot(q,s,o,m,key,c,now))ch=true;
+    const A=turS(m.a,key,q),B=turS(m.b,key,q),la=A.ea||B.d>=turHp(m.a,q),lb=B.ea||A.d>=turHp(m.b,q),D=q.karar||={};
+    if(la||lb){D[key]||=now;if(now-D[key]<350)return;delete D[key];return won(m,i,la&&lb?(B.kt&&(!A.kt||B.kt<A.kt)?m.b:m.a):la?m.b:m.a)} // both fell: the earlier killing shot counts
+    if(c>m.at+TK.sure){const x=1-B.d/turHp(m.a,q),y=1-A.d/turHp(m.b,q),dr=v=>v.up?v.dr:1e9;won(m,i,x!==y?(x>y?m.a:m.b):dr(A)<=dr(B)?m.a:m.b)}
+  });
+  if(!G.res){const M=G.m,L=m=>m.w===m.a?m.b:m.a,done=(a,b)=>M.slice(a,b).every(m=>m.w>=0);
+    if(G.rd===0&&done(0,4)){G.rd=1;Object.assign(M[4],{a:M[0].w,b:M[1].w});Object.assign(M[5],{a:M[2].w,b:M[3].w});turSet(M[4],c+TK.ara);turSet(M[5],c+TK.ara);ch=true}
+    else if(G.rd===1&&done(4,6)){G.rd=2;Object.assign(M[6],{a:M[4].w,b:M[5].w});Object.assign(M[7],{a:L(M[4]),b:L(M[5])});turSet(M[6],c+TK.ara);turSet(M[7],c+TK.ara);ch=true}
+    else if(G.rd===2&&done(6,8)&&c>Math.max(M[6].te,M[7].te)+4200){G.res=1;ch=true}}
+  if(ch)q.dirty=true;
+}
+// a bot draws and shoots as he does in a duel with bots
+function turBot(q,s,o,m,key,c,now){
+  const G=q.G,B=G.b[s],f=turK(s,q).bot,O=turS(o,key,q),w=WEAPON[f.look[7]||0];if(c<m.at)return false;
+  const a=(q.ai||={})[s]||={next:m.at+f.react*rnd(.85,1.2)+f.gap*.25,n:0,rp:0,hang:0};if(O.rp>a.rp){a.rp=O.rp;a.hang=now}
+  if(B.ea||O.ea||O.d>=turHp(s,q)||B.d>=turHp(o,q))return false;let ch=false;
+  if(!B.up&&c>a.next-450){B.up=1;B.dr=Math.round(c-m.at);ch=true}
+  if(B.rl&&c>a.rl){B.rl=0;ch=true}
+  if(c<a.next)return ch;
+  B.s++;a.n++;if(Math.random()<Math.min(.85,f.acc+a.n*.03)*(swing(a.hang||-1e9)?.25:1)/abPace(turK(o,q).a)){B.d+=Math.round(rnd(...f.dmg));if(B.d>=turHp(o,q))B.kt=c}
+  if(w===WEAPON[1])a.next=c+(a.n%2?Math.max(w.gap,f.gap*rnd(.4,.65)):f.gap*rnd(1.25,1.65)+660);else a.next=c+Math.max(w.gap,f.gap*rnd(.75,1.25))+(a.n%w.mag?0:w.bullet*w.mag);
+  if(B.s%w.mag===0){B.rl=1;a.rl=c+T.empty+w.open+w.bullet*w.mag;a.next=Math.max(a.next,a.rl+250)}
+  return true;
+}
+// ---- in and out
+function turBegin(q){leave();leaveDuo();TUR={q,oy:-1,iz:null,key:'',ui:0,sonra:0,yol:[]};q.my.A=newTA();q.my.w=-1;q.dirty=true;$('turt').textContent='Turnuva';$('turk').hidden=$('tury').hidden=$('turg').hidden=true;snd.bell();turAgac()}
+function turOut(){if(!TUR)return;const t=TUR;TUR=null;eyes=null;$('izl').hidden=$('tsur').hidden=true;$('hud').classList.remove('izle');$('bars1').firstElementChild.firstChild.data='Sen';dyT=0;if(TQ===t.q)tqStop();size()}
+function turAgac(){const t=TUR;eyes=null;t.iz=null;dyT=0;fx=[];meHang=-1e9;reloading=false;foe=null;t.q.my.w=-1;t.q.dirty=true;$('izl').hidden=$('tsur').hidden=true;$('hud').classList.remove('izle');$('bars1').firstElementChild.firstChild.data='Sen';t.key='';go('tur');show('tur');tip('');turUi()}
+// my duel now, or -1
+const turBenim=()=>{const q=TUR.q;return q.seat<0||!q.G.m?-1:q.G.m.findIndex(m=>m.w<0&&(m.a===q.seat||m.b===q.seat))};
+function turFoe(i,q=TUR.q){const k_=turK(i,q),h=turHp(i,q);return{name:k_.n,look:k_.look,w:WEAPON[k_.look[7]||0],speed:(k_.bot?k_.bot.speed:FRIEND.speed)*abPace(k_.a),hp:h,max:h,x:rnd(6,13)*(Math.random()<.5?-1:1),to:0,up:0,flash:0,fall:0,walk:0,hurt:0,n:0,next:Infinity,slot:i,bot:!!k_.bot}}
+function turMe(look,a){const w=WEAPON[look[7]||0],mx=abHp(a);me={hp:mx,max:mx,q:abQuick(a),w,ammo:w.mag,cocked:true,cockAt:0,last:-1e9};want=0;meHang=hurtT=-1e9;dyT=0;shots=hits=drawMs=kick=flash=relT=0;fx=[];early=reloading=pulled=false;rp=ejT=thm=0;yaw=pitch=mYaw=mPitch=0}
+function turDuel(i){
+  const t=TUR,q=t.q,m=q.G.m[i],o=m.a===q.seat?m.b:m.a;eyes=null;t.iz=null;$('izl').hidden=true;$('hud').classList.remove('izle');$('bars1').firstElementChild.firstChild.data='Sen';
+  t.oy=turKey(i,m);t.mi=i;t.o=o;t.p=newTA();t.sk=[m.sa,m.sb];t.bit=0;turMe(P.look,P.st);foe=turFoe(o);foe.to=foe.x;q.my.w=-1;q.my.A={...newTA(),k:t.oy};q.S[q.seat]=q.my.A;q.dirty=true;
+  go('holster');say(turAd(i)+(i===6&&m.no?', '+(m.no+1)+'. el':''),foe.name+' karşında. Zil çalınca Emaneti çek düğmesine bas.');$('mx').hidden=true;snd.ok();buzz(80);
+}
+const turYolla=p=>{if(!TUR)return;Object.assign(TUR.q.my.A,p);TUR.q.dirty=true;tqSend(TUR.q,'ea'in p||'d'in p)};
+// ---- every frame
+function turStep(now,dt){
+  const t=TUR,q=t.q;tqSync(q);if(TUR!==t||!TQ)return;const G=q.G,c=turNow();
+  if(q.seat<0){if(!t.yok)t.yok=now;if(now-t.yok>8000){menu();toast('Bağlantın koptu, turnuvadan çıktın.');return}}else t.yok=0;
+  const i=turBenim();
+  if(i>=0&&c>=G.m[i].t0&&t.oy!==turKey(i,G.m[i])&&(st==='tur'||st==='watch'||t.iz)&&!G.out.includes(q.seat))turDuel(i);
+  if(st==='tur'){if(now-t.ui>180)turUi();return}
+  if(t.iz){turIzleStep(now,dt);return}
+  const m=G.m?.[t.mi];if(!m){turAgac();return}
+  const O=turS(t.o,t.oy),p=t.p,run=['holster','wait','signal','fight'].includes(st),on=mode==='motion'&&raw;
+  if(st==='holster'){if(now-tSt>T.hold)toWait(now,now+Math.max(0,m.at-c))}
+  else if(st==='wait'){if(pulled)drawGun(now,true);else if(now>bellAt)ring(now)}
+  else if(st==='signal'){if(pulled)drawGun(now,false)}
+  else if(st==='fight'||st==='won')aimStep(now,dt,on);
+  // what the rival did since the last look
+  if(O.ea&&!p.ea&&run&&st!=='lost'){foe.hp=0;go('fight');show('hud');$('fn').textContent=foe.name;hud();finish(true);tip(foe.name+' erken çekti',1500)}
+  if(O.s>p.s){foe.flash=1;if(O.d<=p.d&&me.hp>0)snd.whiz(foe.w);else snd.shot(true,foe.w)}
+  if(O.d>p.d&&st!=='lost'){me.hp-=O.d-p.d;if(st!=='won')hurt();hud();if(me.hp<=0&&['wait','signal','fight'].includes(st)){me.hp=0;finish(false)}}
+  if(O.rp>p.rp)strungUp();t.p={...O};
+  if(st==='fight'){hands(now);if(q.my.A.rl!==+reloading)turYolla({rl:+reloading})}
+  if(st==='fight'||st==='won'||st==='signal'){foe.up=clamp(foe.up+(O.up&&!O.rl?dt*5:-dt*5),0,1);roam(foe,dt)}
+  if(st==='fight'&&now-(t.vt||0)>110&&q.izle?.has(q.seat)){t.vt=now;turYolla({v:[mYaw,mPitch,foe.x].map(v=>Math.round(v*100)/100)})}
+  // the host has settled it: time is up, or he walked out
+  if(['holster','wait','signal','fight'].includes(st)&&(m.w>=0||turKey(t.mi,m)!==t.oy)&&(t.son||=now)&&now-t.son>500){
+    const w=m.w>=0?m.w===q.seat:(m.a===q.seat?m.sa>t.sk[0]:m.sb>t.sk[1]),kac=G.out.includes(t.o);go('fight');show('hud');$('fn').textContent=foe.name;hud();st='won';t.bit=1;endAt=now+2200;tip(kac?foe.name+' ayrıldı, tur senin.':w?'Süre doldu, canın daha çok. Kazandın!':'Süre doldu, rakibinin canı daha çok.',2200)}
+  if(st==='lost'&&now-dyT>1500)foe.up=Math.max(0,foe.up-dt*1.6);if(st==='won'&&!t.bit)foe.fall=Math.min(1,foe.fall+dt*2.2);
+  if((st==='won'||st==='lost')&&now>endAt){t.son=0;turAgac();return}
+  if(st==='won'||st==='lost')t.son=0;turSure(m,c);settle(now,dt);
+}
+function turSure(m,c){const s=Math.ceil((m.at+TK.sure-c)/1000),on=(st==='fight'||st==='watch')&&s>=0&&s<=20&&m.w<0;$('tsur').hidden=!on;if(on)$('tsur').textContent='Son '+s+' saniye'}
+// ---- looking on through the eyes of either
+function turIzle(i,s){
+  const t=TUR,q=t.q,m=q.G.m?.[i];if(!m||m.w>=0)return turAgac();const o=s===m.a?m.b:m.a,E=turK(s),key=turKey(i,m),A=turS(s,key),O=turS(o,key),x=t.iz?.key===key?t.iz.o===o?foe.x:null:null;
+  audio();turMe(E.look,E.a);foe=turFoe(o);foe.to=foe.x;if(x!=null)foe.x=x;eyes=E.look;st='watch';t.iz={i,s,o,key,A:{...A},O:{...O},bot:!!E.bot,bit:0,zil:turNow()>m.at};me.hp=Math.max(0,me.max-O.d);foe.hp=Math.max(0,foe.max-A.d);
+  me.ammo=me.w.mag-A.s%me.w.mag;q.my.w=s;q.dirty=true;show('hud');st='watch';$('hud').classList.add('izle');$('fn').textContent=foe.name;$('bars1').firstElementChild.firstChild.data=E.n;$('ammo').className='w'+WEAPON.indexOf(me.w);hud();tip('');$('izl').hidden=false;turIzUi();
+}
+function turIzUi(){
+  const z=TUR.iz,m=TUR.q.G.m[z.i];$('izt').textContent=turAd(z.i)+(z.i===7?' düellosu':'')+(z.i===6?' '+m.sa+' - '+m.sb:'');
+  for(const [n,s] of[[0,m.a],[1,m.b]]){const b=$('iz'+n),k_=turK(s),on=s===z.s;b.dataset.s=s;b.setAttribute('aria-pressed',on);b.querySelector('b').textContent=k_.me?'Sen':k_.n;b.querySelector('small').textContent=on?'Gözündesin':'Gözüne geç';bust(b.querySelector('canvas'),k_.look)}
+}
+function turIzleStep(now,dt){
+  const t=TUR,q=t.q,z=t.iz,m=q.G.m[z.i],c=turNow(),A=turS(z.s,z.key),O=turS(z.o,z.key),w=me.w,s=1-Math.exp(-dt*12);
+  if(st==='lost'){if(now-dyT>1500)foe.up=Math.max(0,foe.up-dt*1.6);if(now>endAt){if(m.w<0&&turKey(z.i,m)!==z.key)turIzle(z.i,z.s);else turAgac()}settle(now,dt);return}
+  if(!z.zil&&c>m.at&&turKey(z.i,m)===z.key){z.zil=1;snd.bell()}
+  z.bekle=!A.up;const yazi=!z.zil?'Zil bekleniyor':z.bekle&&!z.bit?'Çekiyor':'';if($('izb').textContent!==yazi)$('izb').textContent=yazi;
+  // the rival walks where the watched man sees him; a bot's aim is made up here
+  if(!z.bot&&A.v){mYaw+=(A.v[0]-mYaw)*s;mPitch+=(A.v[1]-mPitch)*s;const d=A.v[2]-foe.x;foe.walk=foe.hp>0&&Math.abs(d)>.1?foe.walk+dt*10:0;foe.x+=d*s}
+  else{roam(foe,dt);if(A.up){const e=1-Math.exp(-dt*6);mYaw+=(foe.x+Math.sin(now/310)*1.4-mYaw)*e;mPitch+=((A.rl?-3:1)+Math.sin(now/430)*.8-mPitch)*e}else{mYaw+=(0-mYaw)*s*.3;mPitch+=(0-mPitch)*s*.3}}
+  foe.up=clamp(foe.up+(O.up&&!O.rl?dt*5:-dt*5),0,1);
+  if(A.s>z.A.s){me.ammo=Math.max(0,me.ammo-1);me.last=now;me.cocked=false;me.cockAt=0;kick=flash=1;snd.shot(false,w);hud()}
+  if(!!A.rl!==reloading){reloading=!!A.rl;me.cockAt=0;if(reloading){relS=now;relT=now+w.open*me.q;me.ammo=0;snd.open(w)}else{me.ammo=w.mag;me.cocked=true;w===WEAPON[1]?snd.snap():snd.slide()}hud()}
+  if(reloading){if(now-relT>w.bullet*me.q&&me.ammo<w.mag){me.ammo++;relT=now;snd.load(w);hud()}}else if(!me.cocked&&me.ammo){if(!me.cockAt&&now-me.last>180){me.cockAt=me.last+w.gap;ejT=now;snd.slide()}else if(me.cockAt&&now>me.cockAt){me.cocked=true;me.cockAt=0}}
+  if(A.d>z.A.d){const v=A.d-z.A.d;foe.hp=Math.max(0,foe.max-A.d);foe.hurt=1;snd.hit();wound(foe,foe.x+rnd(-1.4,1.4),rnd(-2,1.500),'body',w);fx.push({x:foe.x*FAR,y:4,t:0,txt:'-'+v});hud()}
+  if(O.s>z.O.s){foe.flash=1;O.d>z.O.d?snd.shot(true,foe.w):snd.whiz(foe.w)}
+  if(O.d>z.O.d){me.hp=Math.max(0,me.max-O.d);hurt();hud()}
+  if(A.rp>z.A.rp)stringUp(foe);if(O.rp>z.O.rp)strungUp();
+  if(O.ea&&!z.O.ea||A.ea&&!z.A.ea)tip((A.ea?turK(z.s).n:foe.name)+' erken çekti',2500);
+  z.A={...A};z.O={...O};if(foe.hp<=0||O.ea)foe.fall=Math.min(1,foe.fall+dt*2.2);
+  const bitti=m.w>=0||turKey(z.i,m)!==z.key;
+  if((me.hp<=0||A.ea)&&!z.bit){z.bit=now;st='lost';dyT=now;dyA=yaw;dyP=pitch;dySide=Math.random()<.5?-1:1;endAt=now+3600;foe.walk=0;foe.up=1;reloading=false;$('hud').hidden=true;noise(.35,240,.8);return}
+  if((foe.hp<=0||O.ea||bitti)&&!z.bit){z.bit=now;if(foe.hp>0&&!O.ea&&!$('tip').textContent)tip(m.w>=0||bitti?'Süre doldu':'',1800)}
+  if(z.bit&&now-z.bit>2600&&bitti){if(m.w<0)turIzle(z.i,z.s);else turAgac();return}
+  const j=calm?[0,0]:jolt(now);yaw=mYaw+j[0];pitch=mPitch+kick*kick*4+j[1];turSure(m,c);settle(now,dt);
+}
+// ---- the tree and what stands under it
+const turSuren=()=>{const c=turNow();return(TUR.q.G.m||[]).map((m,i)=>i).filter(i=>{const m=TUR.q.G.m[i];return m.a>=0&&m.b>=0&&m.w<0&&c>m.t0-300&&!TUR.q.G.out.some(s=>s===m.a||s===m.b)})};
+const turElendi=()=>{const G=TUR.q.G,s=TUR.q.seat;return s<0||G.out.includes(s)||!!G.m&&(G.rd===2?!G.m.some(m=>m.w<0&&(m.a===s||m.b===s)):G.m.some(m=>m.w>=0&&m.w!==s&&(m.a===s||m.b===s))&&!(G.rd===1&&(G.m[4].a===s||G.m[4].b===s||G.m[5].a===s||G.m[5].b===s)))};
+function turUi(){
+  const t=TUR,G=t.q.G,s=t.q.seat,c=turNow();t.ui=performance.now();if(G.res){if(!t.bitti)turSon();return}
+  const M=G.m,L=turSuren(),i=turBenim(),el=turElendi(),yari=M&&G.rd===1&&[4,5].some(j=>M[j].w>=0&&M[j].w!==s&&(M[j].a===s||M[j].b===s));
+  const nx=M?Math.min(...M.filter(m=>m.a>=0&&m.w<0).map(m=>m.t0)):0,sn=Math.max(0,Math.ceil((nx-c)/1000)),bas=M&&sn>0&&!L.length;
+  $('turh').textContent=TK.ad[G.rd||0]+(bas?' 0:'+String(sn).padStart(2,'0'):'');
+  $('turp').textContent=!M?'Silahşorlar yerini alıyor.':yari?'Yarı finali kaybettin. Birazdan üçüncülük için çekeceksin.':G.rd===2&&M[6].w>=0&&M[7].w>=0?'Sonuçlar geliyor.':G.rd===2&&s===M[6].w?'Kupa senin! Üçüncülük düellosu bitsin, kürsüye çıkıyoruz.':el?(L.length?'Elendin. Kalan düelloları izleyebilirsin.':'Elendin. Birazdan yeni tur başlıyor, izleyebilirsin.'):i>=0?(M[i].t0>c?turAd(i)+' rakibin: '+turK(M[i].a===s?M[i].b:M[i].a).n:''):G.rd===2?'Diğer düello sürüyor, istersen izle.':'Tur atladın! Öbür düellolar sürüyor, istersen izle.';
+  $('turi').hidden=!L.length;$('turc').hidden=false;if(t.cik&&t.ui-t.cik>4000)t.cik=0;$('turc').textContent=t.cik?'Emin misin? Elenmiş sayılırsın':'Turnuvadan çık';
+}
+function turSon(){
+  const t=TUR,q=t.q,M=q.G.m,s=q.seat;t.bitti=1;const b=M[6].w,i=M[6].a===b?M[6].b:M[6].a,u=M[7].w,yer=s===b?1:s===i?2:s===u?3:0;let a=0,x='';
+  if(yer===1){if(q.solo&&!q.bot)x='Kupa senin! Çevrimdışı olduğun için altın verilmedi.';else if(turHak()){P.tn=(P.tg===bugun()?P.tn:0)+1;P.tg=bugun();a=TK.gold;P.gold+=a;save();x='Kupa senin! '+(turHak()?'Bugün '+turHak()+' ödül hakkın kaldı.':'Bugünkü son ödülünü aldın.')}else x='Kupa senin! Bugünkü 3 ödülünü almıştın, bu turnuva ödülsüzdü.'}
+  else x=yer===2?'Finali kaybettin, ikinci oldun.':yer===3?'Üçüncülük düellosunu kazandın.':s===M[7].a||s===M[7].b?'Yarı finale kadar geldin, dördüncü oldun.':'Çeyrek finalde elendin.';
+  $('turh').textContent='';$('turt').textContent='Turnuva bitti';$('turp').textContent=x;$('turg').replaceChildren();$('turg').hidden=!a;if(a){const o=document.createElement('span'),k_=document.createElement('span');o.className='earn';k_.className='coin';k_.textContent=a;o.append('+',k_);$('turg').append(o)}
+  $('turi').hidden=true;$('turc').textContent='Kasabaya dön';$('tury').hidden=false;$('turk').hidden=false;
+  const el=(n,x)=>{const e=document.createElement(n);if(x!=null)e.textContent=x;return e};$('turk').replaceChildren(...[[2,i,'İkinci'],[1,b,'Şampiyon'],[3,u,'Üçüncü']].map(([n,j,ad])=>{const d=el('div'),k_=turK(j),v=el('canvas');d.append(el('i',n+'.'),v,el('b',k_.me?'Sen':k_.n),el('span',ad));d.v=[v,k_.look];return d}));for(const d of $('turk').children)bust(...d.v);
+  t.t0=performance.now();if(yer===1)for(const [d,l] of[[0,.35],[450,.35],[900,.9]])setTimeout(()=>[466,587,740].forEach(f=>tone(f,l,.12,'square')),d);else snd.ok();
+}
+const bugun=()=>{const d=new Date;return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()},turHak=()=>Math.max(0,TK.daily-(P.tg===bugun()?P.tn:0));
+let turZemin=null;
+function turCiz(now){
+  const t=TUR,G=t.q.G,M=G.m,key=cv.width+'x'+cv.height;
+  if(turZemin?.key!==key){const s=g,f=foe,y=yaw,p=pitch,c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;g=c.getContext('2d');g.setTransform(cv.width/W,0,0,cv.width/W,0,0);foe=null;yaw=20;pitch=-6;try{scene()}finally{foe=f;yaw=y;pitch=p}const D=g.createLinearGradient(0,0,0,H);D.addColorStop(0,'#2b1420f2');D.addColorStop(.45,'#3a1a28d9');D.addColorStop(1,'#2b1420f7');g.fillStyle=D;g.fillRect(0,0,W,H);g=s;c.key=key;turZemin=c}
+  g.drawImage(turZemin,0,0,W,H);const S=Math.min(1.15,W/390,H/760),don=calm?.2:now/9000;
+  if(t.bitti){const T0=(now-t.t0)/1000;kupa(W/2,H*.235,1.2*S,.2+don);if(!calm)for(let i=0;i<64;i++){const v=36+seed(i)*46,x=seed(i+5)*W+Math.sin(T0*1.6+i)*14,y=((seed(i+90)*(H+80)+T0*v)%(H+80))-40;g.save();g.translate(x,y);g.rotate(T0*(1+seed(i+7)*2)+i);g.fillStyle=['#ffc65c','#d8412f','#8fd0c4','#ffe9c4'][i%4];g.globalAlpha=.9;g.fillRect(-3,-5*Math.abs(Math.cos(T0*2+i)),6,10*Math.abs(Math.cos(T0*2+i)));g.restore()}return}
+  const w=i=>M&&M[i].w>=0?M[i].w:null,L=M?turSuren():[];
+  t.goz=agac({P:[0,1,2,3,4,5,6,7].map(i=>turK(i)),w1:[0,1,2,3].map(w),w2:[w(4),w(5)],w3:w(6),out:G.out||[],act:L.filter(i=>i<7),uc:M&&G.rd===2?{m:M[7],on:L.includes(7)}:null,skor:M&&G.rd===2&&(M[6].sa||M[6].sb)?M[6].sa+' - '+M[6].sb:'',nab:calm?1:1+.07*Math.sin(now/170),kupa:()=>kupa(W/2,0,S,.2+don)});
+}
+function turWire(){evSec(1);
+  $('evt1').onclick=()=>evSec(1);$('evt2').onclick=()=>evSec(2);
+  $('turi').onclick=()=>{const L=TUR?turSuren():[];if(!L.length)return;const M=TUR.q.G.m,insan=i=>[M[i].a,M[i].b].filter(s=>!isB(TUR.q.G.seats[s])).length,i=L.sort((a,b)=>insan(b)-insan(a)||(a===7)-(b===7)||a-b)[0],m=M[i];turIzle(i,isB(TUR.q.G.seats[m.a])&&!isB(TUR.q.G.seats[m.b])?m.b:m.a)};
+  $('turc').onclick=()=>{if(!TUR)return;if(TUR.bitti||turElendi()||TUR.cik)return menu();TUR.cik=performance.now();turUi()};
+  $('tury').onclick=()=>{const b=!!TUR?.q.bot;audio();menu();tqSeek('tur','',b)};
+  $('izd').onclick=()=>{if(TUR?.iz)turAgac()};for(const n of[0,1])$('iz'+n).onclick=e=>{const z=TUR?.iz,s=+e.currentTarget.dataset.s;if(z&&s!==z.s&&!z.bit)turIzle(z.i,s)};
+  $('tur').onclick=e=>{if(e.target!==$('tur')||!TUR?.goz)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,o=TUR.goz.find(o=>Math.hypot(x-o[1],y-o[2])<34);if(o)turIzle(o[0],TUR.q.G.m[o[0]].a)};
+}
+function evSec(i){{const c=$('tkup');c.width=c.height=210;const s=g;g=c.getContext('2d');g.scale(2.1,2.1);kupa(50,52,.98);g=s}for(const n of[1,2]){$('evt'+n).setAttribute('aria-selected',n===i);$('evp'+n).hidden=n!==i}if(i===2){const h=turHak();$('thak').textContent='Şampiyon 400 altın alır. '+(h===TK.daily?'Ödül günde 3 kez alınır.':h?'Bugün '+h+' ödül hakkın kaldı.':'Bugünkü 3 ödülünü aldın, yarın yenilenir.');}}
+// ---- end of tournament
+
 // ---- Input ----
 function press(e){
   if(e.target.closest?.('button,.sheet'))return;
@@ -4494,7 +4725,7 @@ function move(e){if(mode==='mouse'&&st==='fight'&&e.pointerType==='mouse'){mYaw=
 addEventListener('pointerdown',press);addEventListener('pointermove',move);
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('resize',size);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&TQ&&!TREN){tqStop();toast('Oyundan çıkınca arama iptal oldu.')}here();music();if(document.hidden&&!['menu','end','lobby','duo'].includes(st))menu()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&TUR&&TUR.q.host&&!TUR.q.solo){const q=TUR.q;q.host=false;q.my.hs=0;tqSend(q,true)}if(document.hidden&&TQ&&!TREN&&!TUR){tqStop();toast('Oyundan çıkınca arama iptal oldu.')}here();music();if(document.hidden&&!['menu','end','lobby','duo','tur'].includes(st)&&!TUR?.iz)menu()});
 function friend(t){if(t)$('fnote').textContent=t;hows();show('friend')}
 // Runs a duel start once the sensor is on, from the player's own tap.
 let waking=false;
@@ -4515,7 +4746,7 @@ $('ef').onclick=()=>{if(P.gold<EN.fill||!lackMs())return;P.gold-=EN.fill;P.full=
 const musicSwitch=()=>{SONG.on=!SONG.on;try{localStorage.setItem('duel-music',SONG.on?'on':'off')}catch{}music()};
 const switches=()=>{for(const [id,on] of[['swm',SONG.on],['swf',OPT.fx],['swv',OPT.vib],['swp',PREM]])$(id).setAttribute('aria-checked',on);$('swv').hidden=!navigator.vibrate;$('mvl').hidden=!SONG.on;$('mvol').value=OPT.vol;volShow()};
 const volShow=()=>{$('mvo').textContent=OPT.vol;$('mvol').style.setProperty('--v',OPT.vol+'%')};
-$('gset').onclick=()=>{card=null;engOpen=false;tabs(true);switches();$('set').hidden=false};$('swx').onclick=()=>{$('set').hidden=true;$('gset').focus()};$('gev').onclick=()=>{card=null;engOpen=false;tabs(true);$('evs').hidden=false};$('evx').onclick=()=>{$('evs').hidden=true;$('gev').focus()};$('grank').onclick=()=>go2('rank');$('gder').onclick=()=>go2('ranked');$('rgo').onclick=seek;$('gear').onclick=()=>{if(st==='fight')gearOpen($('gpick').hidden)};$('gshop').onclick=()=>go2('shop');
+$('gset').onclick=()=>{card=null;engOpen=false;tabs(true);switches();$('set').hidden=false};$('swx').onclick=()=>{$('set').hidden=true;$('gset').focus()};$('gev').onclick=()=>{card=null;engOpen=false;tabs(true);evSec($('evp2').hidden?1:2);$('evs').hidden=false};$('evx').onclick=()=>{$('evs').hidden=true;$('gev').focus()};$('grank').onclick=()=>go2('rank');$('gder').onclick=()=>go2('ranked');$('rgo').onclick=seek;$('gear').onclick=()=>{if(st==='fight')gearOpen($('gpick').hidden)};$('gshop').onclick=()=>go2('shop');
 $('swm').onclick=()=>{musicSwitch();switches()};
 $('mvol').oninput=()=>{OPT.vol=+$('mvol').value;volShow();try{localStorage.setItem('duel-vol',OPT.vol)}catch{}if(tune){const q=tune.v.gain,t=ac.currentTime;q.cancelScheduledValues(t);q.setTargetAtTime(tuneVol(),t,.04)}};
 $('swf').onclick=()=>{OPT.fx=!OPT.fx;try{localStorage.setItem('duel-fx',OPT.fx?'on':'off')}catch{}audio();if(fxOut)fxOut.gain.value=OPT.fx?1:0;snd.ok();switches()};

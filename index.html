@@ -1730,7 +1730,7 @@ function netStep(now){
 const LEASH={side:19,up:12};
 function aimLim(y){
   if(TREN)return TREN.side==='at'?clamp(y,-112,75):clamp(y,-80,80);
-  if(SON)return y; // all the way round
+  if(SON)return SON.mid==null?y:clamp(y,SON.mid-SK.yan,SON.mid+SK.yan); // 200 degrees, the well in the middle
   const L=(duo?duo.foes.filter(f=>f.hp>0):foe?[foe]:[]).map(f=>f.x),R=Math.max(6,W/2/k-4);
   if(L.length)y=clamp(y,Math.min(...L)-R,Math.max(...L)+R);
   return clamp(y,-LEASH.side,LEASH.side);
@@ -1757,7 +1757,7 @@ function aimStep(now,dt,m){
     if(!set&&held&&(up>250&&now-pAt>140||up>900))set=true;
     let y=start,p=CHEST;
     if(SON&&!set)SON.y=start;
-    if(set){y=SON?(SON.y+=wrap(raw.yaw-ref-SON.y)):aimLim(wrap(raw.yaw-ref));p=clamp(raw.pitch-pref,-13,TREN?26:LEASH.up)}
+    if(set){y=SON?(SON.y=aimLim(SON.y+wrap(raw.yaw-ref-SON.y))):aimLim(wrap(raw.yaw-ref));p=clamp(raw.pitch-pref,-13,TREN?26:LEASH.up)}
     // Turned past the edge, the edge comes along: turning back works at once.
     ref=raw.yaw-y;pref=raw.pitch-p;mYaw+=(y-mYaw)*s;mPitch+=(p-mPitch)*s;
   }
@@ -1774,18 +1774,18 @@ function hands(now){
     else reload(false,now);
   }
 }
-// They walk from side to side, and every now and then break off the other way at a run.
+// They walk from side to side, and at any moment break off at a run, mostly the other way.
 function roam(f,dt){
   if(hung(f)){f.walk=0;f.dash=0;return}
   if(f.hp<=0)return;
   const lo=f.lo??-16,hi=f.hi??16;
-  f.dodge=(f.dodge??rnd(.6,1.6))-dt;f.dash=Math.max(0,(f.dash||0)-dt);
+  f.dodge=(f.dodge??rnd(.4,1.1))-dt;f.dash=Math.max(0,(f.dash||0)-dt);
   if(f.dodge<=0){
     // against the way they are going, unless the edge is too near for a run
-    let way=-(Math.sign(f.to-f.x)||(Math.random()<.5?-1:1));if(way>0?hi-f.x<4:f.x-lo<4)way=-way;
-    f.dash=rnd(.3,.5);f.dodge=f.dash+rnd(.9,2.2);f.to=clamp(f.x+way*rnd(5,10),lo,hi);
+    let way=(Math.random()<.75?-1:1)*(Math.sign(f.to-f.x)||(Math.random()<.5?-1:1));if(way>0?hi-f.x<4:f.x-lo<4)way=-way;
+    f.dash=rnd(.25,.55);f.dodge=f.dash+rnd(.35,1.5);f.to=clamp(f.x+way*rnd(5,10),lo,hi);
   }
-  const d=f.to-f.x,v=Math.min(20,f.speed*(f.dash?2.1:1));
+  const d=f.to-f.x,v=Math.min(26,f.speed*1.3*(f.dash?2.3:1));
   if(Math.abs(d)<.2){f.dash=0;if(Math.random()<dt*3)f.to=rnd(lo,hi);f.walk=0}
   else{f.x+=Math.sign(d)*Math.min(Math.abs(d),v*dt);f.walk+=dt*(f.dash?15:10)}
 }
@@ -2208,22 +2208,24 @@ function skyline(){
   for(const x of[53,-68])prop(x,1,.064,9,(F,S)=>{F('#a35a40','M-36 0 L36 0 L36 170 L-36 170Z');F('#2b142030','M14 0 L36 0 L36 170 L14 170Z');F('#5a2c36','M-44 170 L44 170 L0 252Z');F('#2b1420','M-18 118 L18 118 L18 146 Q0 166 -18 146Z');F('#ffc65c','M-11 126 L11 126 Q7 130 7 140 Q0 150 -7 140 Q-7 130 -11 126Z');S('#4a2433',6,'M0 250 L0 284 M-11 270 L11 270')});
 }
 const horse=(c,mane,cloth)=>(F,S)=>{
-  const d=mix(c,'#2b1420',.38),nod=calm?0:Math.sin(performance.now()/900+c.length)*.03;
+  const d=mix(c,'#2b1420',.38),nod=calm?0:GIT!=null?Math.sin(GIT*2.6)*.06:Math.sin(performance.now()/900+c.length)*.03;
+  const bac=(c,x,y,ph,d)=>{if(GIT==null)return F(c,d);g.save();g.translate(x,y);g.rotate(Math.sin(GIT*2.6/KOS+ph)*(KOS>1?.62:.42));g.translate(-x,-y);F(c,d);g.restore()};
   F('#6e303855','M10 -1 Q50 -6 108 -1 Q60 5 10 -1Z');
-  F(d,'M44 42 L51 40 L49 22 L50 3 L43 3 L43 22Z M70 40 L80 42 Q80 30 75 22 L77 3 L70 3 L69 21Z');
+  bac(d,47,42,3.1,'M44 42 L51 40 L49 22 L50 3 L43 3 L43 22Z');bac(d,75,42,.4,'M70 40 L80 42 Q80 30 75 22 L77 3 L70 3 L69 21Z');
   F(mane,'M86 57 Q101 52 98 26 Q96 14 91 10 Q94 28 88 40 Q83 50 86 57Z');
-  F(c,'M34 60 Q48 55 64 59 Q82 64 88 53 Q91 41 86 35 Q72 29 54 32 Q38 29 31 40 Q28 52 34 60Z');F(c,'M33 42 L42 38 L40 21 L40 3 L33 3 L33.500 21Z M76 38 L88 46 Q88 31 83 22 L85 3 L78 3 L77 20 Q74 30 76 38Z');
-  F('#2b1420','M32.500 5 L40.500 5 L41.500 0 L31 0Z M77.500 5 L85.500 5 L86.500 0 L76 0Z');F('#ffffff1c','M36 58 Q50 54 64 57 Q80 61 86 52 Q70 55 52 51 Q40 50 36 58Z');
+  F(c,'M34 60 Q48 55 64 59 Q82 64 88 53 Q91 41 86 35 Q72 29 54 32 Q38 29 31 40 Q28 52 34 60Z');bac(c,38,42,0,'M33 42 L42 38 L40 21 L40 3 L33 3 L33.500 21Z');bac(c,82,42,3.5,'M76 38 L88 46 Q88 31 83 22 L85 3 L78 3 L77 20 Q74 30 76 38Z');
+  bac('#2b1420',38,42,0,'M32.500 5 L40.500 5 L41.500 0 L31 0Z');bac('#2b1420',82,42,3.5,'M77.500 5 L85.500 5 L86.500 0 L76 0Z');F('#ffffff1c','M36 58 Q50 54 64 57 Q80 61 86 52 Q70 55 52 51 Q40 50 36 58Z');
   g.save();g.translate(40,50);g.rotate(nod);g.translate(-40,-50);
   F(c,'M48 58 Q38 74 28 87 L26 94 L22 88 Q15 84 5 70 Q3 65 8 63 Q15 64 20 70 Q27 62 29 46 L42 40Z');F(mane,'M27 90 Q38 85 44 73 Q50 63 55 59 L45 59 Q38 74 26 86 Q22 84 20 78 Q22 88 27 90Z');
   F('#2b1420','M17.200 79 Q18.600 80.600 20 79 Q18.600 77.600 17.200 79Z');F(d,'M5 70 Q3 65 8 63 Q11 63.400 13 65 Q10 69 9 73Z');S('#5a2418',1.700,'M11 77 L17 67 M22 86 L20.500 70 M14 72 Q30 58 46 62');g.restore();
   F(cloth,'M48 60 Q60 63 72 61 L74 44 L47 43Z');S('#ffc65c',1.500,'M47.500 47 L73.800 48');F('#5e3418','M50 60 Q51 68 55 65 Q60 61 66 63 Q71 69 72 62 L70 55 Q60 52 52 55Z');S('#3a1f12',1.800,'M59 55 L58 38 M55.500 38 L60.500 38 L60 34 L56 34Z');
 };
 const cactus=(F,S)=>{F('#6e303855','M-10 0 Q20 -5 44 0 Q20 5 -10 0Z');S('#2b4a3a',17,'M0 4 L0 74 M-28 34 L-28 52 M-28 34 Q-26 26 0 26 M27 44 L27 64 M27 44 Q25 36 0 36');S('#4c7a55',12,'M0 5 L0 74 M-28 35 L-28 52 M-28 35 Q-26 27 0 27 M27 45 L27 64 M27 45 Q25 37 0 37');S('#7fa56a',2,'M-3 8 L-3 74 M-30 36 L-30 52 M25 46 L25 64')};
+let GIT=null,KOS=1; // how far the horse or wagon being drawn has come, in metres; null: it stands
 const wagon=(F,S)=>{
   F('#6e303855','M-64 -2 Q20 -10 100 -2 Q20 6 -64 -2Z');F('#c9a878','M-62 42 Q-70 96 -46 100 Q0 108 48 100 Q70 94 62 42Z');F('#f3dcb0','M-62 42 Q-70 96 -46 100 Q-10 106 20 104 Q34 74 30 42Z');S('#a37c4e',2,'M-34 42 Q-38 88 -26 102 M0 42 L0 104 M34 42 Q38 88 26 102');
   F('#7b3b32','M-68 24 L68 24 L72 46 L-72 46Z');F('#2b142040','M-68 24 L68 24 L69 30 L-69 30Z');S('#4a2433',2,'M-70 38 L70 38');
-  for(const x of[-42,42]){g.save();g.translate(x,19);S('#4a2433',6,'M0 19 A19 19 0 1 1 .01 19Z');S('#a3603f',2.600,'M0 19 A19 19 0 1 1 .01 19Z');for(let i=0;i<8;i++){g.rotate(Math.PI/4);S('#7b3b32',3,'M0 3 L0 16')}F('#4a2433','M0 5 A5 5 0 1 1 .01 5Z');g.restore()}
+  for(const x of[-42,42]){g.save();g.translate(x,19);if(GIT!=null)g.rotate(-GIT/.39);S('#4a2433',6,'M0 19 A19 19 0 1 1 .01 19Z');S('#a3603f',2.600,'M0 19 A19 19 0 1 1 .01 19Z');for(let i=0;i<8;i++){g.rotate(Math.PI/4);S('#7b3b32',3,'M0 3 L0 16')}F('#4a2433','M0 5 A5 5 0 1 1 .01 5Z');g.restore()}
 };
 const rail=(F,S)=>{S('#4a2433',6,'M-50 0 L-50 38 M50 0 L50 38');S('#5a2c36',6,'M-60 32 L60 32');S('#8a4a3a',2,'M-60 34 L60 34')};
 const lamp=(F,S)=>{F('#6e303855','M-8 0 Q10 -4 26 0 Q10 4 -8 0Z');S('#2b1420',5,'M0 0 L0 116 M0 112 Q14 122 22 110');const G=g.createRadialGradient(22,98,2,22,98,34);G.addColorStop(0,'#ffe9a8b0');G.addColorStop(1,'#ffe9a800');g.fillStyle=G;g.fillRect(-14,60,74,74);F('#2b1420','M13 110 L31 110 L27 116 L17 116Z M15 86 L29 86 L30 82 L14 82Z');F('#ffe08a','M14.500 110 L29.500 110 L28 86 L16 86Z')};
@@ -2253,7 +2255,7 @@ function weedArt(){
 }
 function tumble(){
   if(calm)return;
-  const now=performance.now(),ok=st==='menu'||st==='holster'||st==='wait',half=W/2/k;
+  const now=performance.now(),ok=st==='menu'||st==='holster'||st==='wait'||!!SON,half=W/2/k;
   if(!weed){
     if(!weedAt)weedAt=now+rnd(8000,20000);
     if(!ok){if(now>weedAt)weedAt=now+rnd(5000,50000);return} // a rare guest, not a habit
@@ -3763,7 +3765,7 @@ function ride(seat){
   const R=TREN.rides?.seed===TREN.seed?TREN.rides:TREN.rides={seed:TREN.seed},T=TREN.t,home=(seat-1)*4.2,lane=[-1.5,.6,2.6][seat],
     r=R[seat]||={q:dice(TREN.seed+seat*7919+31),legs:[],end:0,z:home,x:lane,out:false},q=r.q;
   while(r.end<=T){
-    const stay=r.legs.length?(r.out?1.5+q()*3:3+q()*5):1+q()*3.5,back=r.out&&q()<.8,die=1+Math.floor(q()*6),far=5+q()*9,to=back?home+(q()-.5)*2.4:clamp(home*.4+(die>3?far:-far),-15,15),x=lane+(q()-.5)*1.1,go=Math.abs(to-r.z)/2.4+1;
+    const stay=r.legs.length?(r.out?1.5+q()*3:3+q()*5):1+q()*3.5,back=r.out&&q()<.8,die=1+Math.floor(q()*6),far=5+q()*9,to=back?home+(q()-.5)*2.4:clamp(home*.4+(die>3?far:-far),-15,15),x=lane+(q()-.5)*1.1,go=Math.abs(to-r.z)/3.2+.8;
     r.legs.push([r.end+stay,r.end+stay+go,r.z,to,r.x,x]);r.end+=stay+go;r.z=to;r.x=x;r.out=!back;
   }
   const s=r.legs.find(v=>T<v[1])||r.legs[r.legs.length-1],e=ease(s[0],s[1],T);return[s[2]+(s[3]-s[2])*e,s[4]+(s[5]-s[4])*e];
@@ -3774,13 +3776,13 @@ function trenPlace(f){
     // the three keep their order along the train, so that nobody rides into another's line of fire
     if(f.way?.life!==f.life){const q=lifeDice(f);f.way={life:f.life,a:q()*6.28,b:q()*6.28,d:q()*6.28,from:f.life?(q()<.6?-17:19):0}}
     const w=f.way,s=TREN.t,mid=ride(1),me_=ride(f.seat),z=f.seat===0?Math.min(me_[0],mid[0]-3.6):f.seat===2?Math.max(me_[0],mid[0]+3.6):mid[0];
-    f.x=me_[1]+.45*Math.sin(s*.33+w.a)+.25*Math.sin(s*.9+w.b);f.z=z+.7*Math.sin(s*.6+w.d)+w.from*(1-ease(0,3,t))-(f.lag||0);f.open=true;return;
+    const ani=f.me?0:1.15*jink(TREN.seed+f.seat*7919+77,s,1.5,.4);f.x=me_[1]+.45*Math.sin(s*.33+w.a)+.25*Math.sin(s*.9+w.b);f.z=z+.7*Math.sin(s*.6+w.d)+ani+w.from*(1-ease(0,3,t))-(f.lag||0);f.open=true;return;
   }
   // a guard stands at a window, then walks along the wagon to the next one. Every life begins in some other place.
   if(f.way?.life!==f.life){const q=lifeDice(f),C=TCARS[q()<(f.life||f.seat===2?.78:1)?2:q()<.5?1:3],L=looks(C);f.way={life:f.life,q,C,end:0,seg:[],z:L[f.life?Math.floor(q()*L.length):[1,4,2][f.seat]%L.length]};f.car=C}
   const w=f.way,L=looks(w.C);
-  while(w.end<=t){const stay=3.2+w.q()*3.6,near=L.filter(z=>Math.abs(z-w.z)>.4&&Math.abs(z-w.z)<5.2),to=near[Math.floor(w.q()*near.length)],go=Math.abs(to-w.z)/1.5;w.seg.push([w.end+stay,w.end+stay+go,w.z,to]);w.end+=stay+go;w.z=to}
-  const s=w.seg.find(v=>t<v[1]),e=s?ease(s[0],s[1],t):1;f.z=s[2]+(s[3]-s[2])*e+(f.seat-1)*.24;f.walk=e>0&&e<1?t*8:0;f.dir=Math.sign(s[3]-s[2]);
+  while(w.end<=t){const stay=2.2+w.q()*2.8,near=L.filter(z=>Math.abs(z-w.z)>.4&&Math.abs(z-w.z)<5.2),to=near[Math.floor(w.q()*near.length)],go=Math.abs(to-w.z)/2.1;w.seg.push([w.end+stay,w.end+stay+go,w.z,to]);w.end+=stay+go;w.z=to}
+  const s=w.seg.find(v=>t<v[1]),e=s?ease(s[0],s[1],t):1;f.z=s[2]+(s[3]-s[2])*e+(f.seat-1)*.24+(f.me?0:.3*jink(TREN.seed+f.seat*7919+55,TREN.t,1.2,.35));f.walk=e>0&&e<1?t*8:0;f.dir=Math.sign(s[3]-s[2]);
   f.x=8.2+f.seat*.26;f.car=w.C;f.open=holeAt(w.C,2.6,f.z);
 }
 // an opening in the wall of a wagon
@@ -4876,35 +4878,47 @@ function evSec(i){{const c=$('tkup');c.width=c.height=210;const s=g;g=c.getConte
 
 // ==== Son Kalan, kaçış, canlı izleme
 // ---- Last man standing. Eight in the square, everyone against everyone. Metres round the well at 0 0; z is the way the
-// street runs, as at yaw 0. Four walk an inner ring, four an outer one the other way, so there are always people in front and
-// behind. Where they are follows from the seat and the common clock alone, as on the train. The room and the search are the
+// street runs, as at yaw 0. Eight posts in a ring: the eye stays on its post, so what lies on the ground lies still, and all the
+// others are within 200 degrees. The figures dodge along the ring. Where they are follows from the seat and the common clock alone, as on the train. The room and the search are the
 // tournament's (q.ba, q.son). Each sends only his own deeds, A: s shots, d damage per seat, h health won back, k felled,
 // td when he fell in seconds (-1 stands), by who did it, tg whom he looks at, rl reloading, v his aim while somebody looks on.
-const SK={gold:300,daily:3,time:120,ara:3.6,heal:25};let SON=null;
+const SK={gold:300,daily:3,time:120,ara:3.6,heal:25,yan:100,r:8.5};let SON=null;
 const newSA=()=>({s:0,d:Array(8).fill(0),h:0,k:0,td:-1,by:-1,tg:-1,rl:0,v:null}),wrapD=a=>((a%360)+540)%360-180;
 function readSA(x){const o=newSA();if(!x||typeof x!=='object')return o;for(const f of['s','h','k','rl'])o[f]=num(x[f],0,1e5);if(Array.isArray(x.d))o.d=o.d.map((v,i)=>num(x.d[i],0,1e5));o.td=Number.isFinite(x.td)?clamp(x.td,-1,999):-1;for(const f of['by','tg'])o[f]=Number.isInteger(x[f])?clamp(x[f],-1,7):-1;if(Array.isArray(x.v)&&x.v.length===2)o.v=x.v.map(v=>num(v,-1e6,1e6));return o}
 const readSM=(o,x)=>{o.res=x.res&&typeof x.res==='object'?{w:Number.isInteger(x.res.w)?clamp(x.res.w,-1,7):-1}:null;return o};
 const dice32=n=>{n=n+0x6D2B79F5|0;let q=Math.imul(n^n>>>15,1|n);q=q+Math.imul(q^q>>>7,61|q)^q;return((q^q>>>14)>>>0)/4294967296};
 // what stands in the square: w half its width, solid from y0 to y1 in metres; s = metres for a unit of its drawing
-const COVER=[{x:0,z:0,fn:()=>well,s:.021,w:.72,y0:0,y1:.74,roof:[1.66,2.24]},...[[.35,()=>crates,.031,1.05,1.75],[1.42,()=>hay,.029,1.25,1.55],[2.5,()=>wagon,.0215,1.75,2.3],[3.5,()=>crates,.031,1.05,1.75],[4.55,()=>hay,.029,1.25,1.55],[5.6,()=>wagon,.0215,1.75,2.3]].map(([a,fn,s,w,y1])=>({x:Math.sin(a)*7.7,z:Math.cos(a)*7.7,fn,s,w,y0:0,y1}))];
-function sonPlace(sd,i,t){ // [x, z, which way he goes round]
-  const f=j=>dice32(sd+i*977+j*131)*6.2832,out=i%2,w=out?-.082:.1,a=(i>>1)*1.5708+(out?.785:0)+dice32(sd)*6.2832+w*(t+2.6*Math.sin(.23*t+f(1)))+.2*Math.sin(.31*t+f(2)),r=(out?11.300:4.500)+(out?1:.75)*Math.sin(.27*t+f(3));
-  return[Math.sin(a)*r,Math.cos(a)*r,Math.sign(w)];
+const COVER=[{x:0,z:0,fn:()=>well,s:.021,w:.72,y0:0,y1:.74,roof:[1.66,2.24]},...[[3.534,4.8,1],[4.32,4.8,0],[5.105,4.8,1],[5.89,4.8,0],[1.178,6.2,0],[1.963,6.2,1]].map(([a,r,c])=>({x:Math.sin(a)*r,z:Math.cos(a)*r,fn:c?()=>crates:()=>hay,s:c?.025:.026,w:c?.85:1.12,y0:0,y1:1.4}))]; // chest high, so nobody is out of sight for good
+// A sudden run to another place, -1 to 1, every so often: from the key and the clock alone, so the same on every phone.
+const jink=(key,t,every,run)=>{const u=t/every+dice32(key)*9,n=Math.floor(u),at=i=>dice32(key+i*613)*2-1,s=dice32(key+n*613+7)*(1-run);return at(n-1)+(at(n)-at(n-1))*ease(s,s+run,u-n)};
+const sonPost=i=>{const a=i*.7854;return[Math.sin(a)*SK.r,Math.cos(a)*SK.r]};
+function sonPlace(sd,i,t){ // [x, z, which way he goes round, 0 = he stands]
+  const a=i*.7854,at=t=>1.7*jink(sd+i*977,t,1.4,.5),s=at(t),v=at(t+.03)-s,r=SK.r+.5*jink(sd+i*977+311,t,2.2,.5);
+  return[Math.sin(a)*r+Math.cos(a)*s,Math.cos(a)*r-Math.sin(a)*s,Math.abs(v)<.004?0:Math.sign(v)];
 }
+// What passes down the street, between two posts and past the well: a horse and wagon, now and then a runaway horse. It stops bullets.
+function sonCart(sd,t){
+  const u=(t-5)/19,n=Math.floor(u);if(t<5)return[];const lone=n%3===2,v=lone?8:4.6,z=-27+(t-5-n*19)*v;if(z>27)return[];
+  const way=dice32(sd+n*337)<.5?-1:1,at=(d,o)=>({x:3.25,z:way*(z+d),way,yol:1,...o}),L=[at(1.7,{at:1,lone,c:n%3,w:.95,y0:.75,y1:1.75})];if(!lone)L.push(at(-1.6,{w:1.5,y0:.45,y1:2.2}));return L;
+}
+// where we see a thing that stops bullets. The horse is always beside its wagon, on the side it is going to: seen end on, the wagon would hide it
+const sonSag=c=>wrapD(sonTo({x:c.x,z:c.z+c.way*.1}).a-sonTo(c).a)>0;
+const covTo=c=>{if(!c.at||c.lone)return sonTo(c);const e=sonTo({x:c.x,z:c.z-c.way*3.3});return{a:e.a+(sonSag(c)?1:-1)*Math.atan(3.3/e.d)*57.2958,d:e.d}};
+const sonCov=()=>SON?.yol?.length?[...COVER,...SON.yol]:COVER;
 const sonNow=()=>SON.q?(Date.now()+SON.q.off-SON.q.G.at)/1000-SK.ara:SON.t;
 function sonBegin(q){
   leave();leaveDuo();const w=WEAPON[P.look[7]||0];turMe(P.look,P.st);
   SON={q,sd:q.G.sd,t:-SK.ara,seat:q.seat,view:q.seat,M:sonCast(q),y:0,hit:[],marks:[],who:[],old:null,izle:false,over:0,bell:false,key:'',at:performance.now()};
-  q.my.A=newSA();q.my.w=-1;q.S[q.seat]=q.my.A;q.dirty=true;sonMove(SON.t);const m=SON.M[SON.view],near=SON.M.filter(o=>o!==m).map(o=>({...sonTo(o),v:sonHides(m,o)})).sort((a,b)=>a.v-b.v||a.d-b.d)[0];yaw=mYaw=start=SON.y=wrapD(near.a+(Math.random()<.5?-1:1)*rnd(9,14));foe=null;SON.mb=yaw;
-  size();go('fight');show('hud');$('hud').classList.add('son');$('ammo').className='w'+WEAPON.indexOf(w);hud();sonBar(true);tip('Etrafına dön, rakiplerini gör. Zil çalınca ateş serbest.',4200);snd.ok();buzz(60);
+  q.my.A=newSA();q.my.w=-1;q.S[q.seat]=q.my.A;q.dirty=true;sonMove(SON.t);const m=SON.M[SON.view],near=SON.M.filter(o=>o!==m).map(o=>({...sonTo(o),v:sonHides(m,o)})).sort((a,b)=>a.v-b.v||a.d-b.d)[0];SON.mid=SON.mb=Math.atan2(-m.x,-m.z)*57.2958;yaw=mYaw=start=SON.y=aimLim(SON.mid+wrapD(near.a-SON.mid)+(Math.random()<.5?-1:1)*rnd(9,14));foe=null;
+  size();go('fight');show('hud');$('hud').classList.add('son');$('ammo').className='w'+WEAPON.indexOf(w);hud();sonBar(true);tip('Sağına soluna bak, rakiplerini gör. Zil çalınca ateş serbest.',4200);snd.ok();buzz(60);
 }
 function sonCast(q){return q.G.seats.map((s,i)=>{const k_=turK(i,q),mx=k_.bot?100:turHp(i,q);return{i,name:k_.me?nameOf():k_.n,look:k_.look,a:k_.a,bot:k_.bot||null,w:WEAPON[k_.look[7]||0],hp:mx,max:mx,x:0,z:0,dir:1,up:0,flash:0,hurt:0,fall:0,walk:i*1.7,tg:-1,td:-1,cuts:null}})}
 function sonOut(){if(!SON)return;const q=SON.q;SON=null;eyes=null;$('izl').hidden=true;$('hud').classList.remove('izle','son');dyT=0;if(q&&TQ===q)tqStop();size()}
-function sonMove(t){for(const m of SON.M){const v=m.td>=0?m.td:t,[x,z,d]=sonPlace(SON.sd,m.i,Math.max(-SK.ara,v));if(m.td<0){m.walk+=clamp(Math.hypot(x-m.x,z-m.z),0,.2)*4.600;m.dir=d}m.x=x;m.z=z}}
+function sonMove(t){for(const m of SON.M){const v=m.td>=0?m.td:t,[x,z,d]=sonPlace(SON.sd,m.i,Math.max(-SK.ara,v));if(m.td<0){m.walk+=clamp(Math.hypot(x-m.x,z-m.z),0,.2)*4.600;m.dir=d||m.dir}m.x=x;m.z=z;if(m.i===SON.view)[m.x,m.z]=sonPost(m.i)}SON.yol=sonCart(SON.sd,t)}
 // from the one whose eyes we have to a place: bearing in degrees, distance
 const sonTo=(p,o=SON.M[SON.view])=>{const x=p.x-o.x,z=p.z-o.z;return{a:Math.atan2(x,z)*57.2958,d:Math.max(.6,Math.hypot(x,z))}};
 // does something stand between two people: 0 clear, 1 it hides the legs, 2 it hides him
-function sonHides(a,b){let v=0;for(const c of COVER){const dx=b.x-a.x,dz=b.z-a.z,L=dx*dx+dz*dz,u=((c.x-a.x)*dx+(c.z-a.z)*dz)/L;if(u<=.05||u>=.95)continue;const q=Math.hypot(a.x+dx*u-c.x,a.z+dz*u-c.z);if(q<c.w*.9)v=Math.max(v,c.y1>1.7?2:1)}return v}
+function sonHides(a,b){let v=0;for(const c of sonCov()){const dx=b.x-a.x,dz=b.z-a.z,L=dx*dx+dz*dz,u=((c.x-a.x)*dx+(c.z-a.z)*dz)/L;if(u<=.05||u>=.95)continue;const q=Math.hypot(a.x+dx*u-c.x,a.z+dz*u-c.z);if(q<c.w*.9)v=Math.max(v,c.y1>2?2:1)}return v}
 // ---- the host: bots, the fallen who have left, the end
 function sonHost(q,now,by){
   const G=q.G,t=(Date.now()+q.off-G.at)/1000-SK.ara;if(G.res)return;let ch=false;
@@ -4974,7 +4988,7 @@ function sonMark(m,X=rnd(-7,7),Y=rnd(48,72),part='body',w=WEAPON[0]){
 }
 // ---- your own shot: the nearest thing on the line stops it
 function sonAim(a=yaw,p=pitch){ // a in degrees like yaw; {m, part, X, Y} or {c} or null
-  let best=null;for(const c of COVER){const e=sonTo(c),w=Math.atan(c.w/e.d)*57.2958,h=Math.tan((p-1)/57.2958)*e.d+1.65;if(Math.abs(wrapD(e.a-a))<w&&(h>c.y0&&h<c.y1||c.roof&&h>c.roof[0]&&h<c.roof[1])&&(!best||e.d<best.d))best={d:e.d,c}}
+  let best=null;for(const c of sonCov()){const e=covTo(c),w=Math.atan(c.w/e.d)*57.2958,h=Math.tan((p-1)/57.2958)*e.d+1.65;if(Math.abs(wrapD(e.a-a))<w&&(h>c.y0&&h<c.y1||c.roof&&h>c.roof[0]&&h<c.roof[1])&&(!best||e.d<best.d))best={d:e.d,c}}
   for(const m of SON.M){if(m.i===SON.view||m.td>=0)continue;const e=sonTo(m),u=sonU(e.d),X=wrapD(a-e.a)/u,Y=(p-sonY(e.d))/u,z=zone(X,Y);if(z&&(!best||e.d<best.d))best={d:e.d,m,part:z[0],X,Y}}
   return best;
 }
@@ -4983,7 +4997,7 @@ function sonFire(w){
   const N=SON,q=N.q,A=q.my.A,got=new Map(),J=calm?jolt(me.last):[0,0];let head=false;A.s++;
   for(let i=0;i<(w.pellets||1);i++){const r=rnd(0,7),s=w.spread?w.spread*Math.sqrt(Math.random()):0,x=yaw+J[0]+Math.cos(r)*s,y=pitch+J[1]+Math.sin(r)*s,h=sonAim(x,y);
     if(h?.m){const v=w.dmg[h.part]*(h.part==='head'?1+mine(3)*.02:1);got.set(h.m,(got.get(h.m)||0)+v);head||=h.part==='head';sonMark(h.m,h.X,h.Y,h.part,w)}
-    else if(!w.pellets||i%2){fx.push({x,y,t:0,dust:1});if(h?.c&&!i)noise(.05,h.c.fn()===well?2600:1100,.35)}}
+    else if(!w.pellets||i%2){fx.push({x,y,t:0,dust:1});if(h?.c&&!i)noise(.05,h.c.fn?.()===well?2600:1100,.35)}}
   let sum=0;for(let [m,v] of got){v=Math.round(v);if(sonHp(q,m.i)<=0)continue;A.d[m.i]+=v;m.hurt=1;sum+=v}
   if(sum){hits++;N.dealt=(N.dealt||0)+sum;snd.hit();fx.push({x:yaw,y:pitch,t:0,txt:(head&&!w.pellets?'Kafa! -':'-')+sum})}
   q.dirty=true;tqSend(q,true);
@@ -4993,9 +5007,10 @@ function sonPeople(now=performance.now()){
   const N=SON,o=N.M[N.view],L=[];const wide=W/2/k+30;
   // small stones and tufts on the ground: they pass by as he walks
   g.fillStyle='#7d3b2e';for(let i=0;i<90;i++){const a=seed(i)*6.2832,r=2+seed(i+200)*17,p={x:Math.sin(a)*r,z:Math.cos(a)*r},e=sonTo(p),v=wrapD(e.a-yaw);if(e.d<1.300||Math.abs(v)>wide-20)continue;const X=px(yaw+v),Y=py(sonY(e.d)),s=(.05+seed(i+400)*.07)/e.d*57.2958*k;g.globalAlpha=.5;g.fillStyle=i%3?'#8a4532':'#f0bd84';g.beginPath();g.ellipse(X,Y,s,s*.42,0,0,7);g.fill()}g.globalAlpha=1;
-  for(const c of COVER)L.push({c,...sonTo(c)});for(const m of N.M)if(m.i!==N.view)L.push({m,...sonTo(m)});
+  for(const c of sonCov())L.push({c,...covTo(c)});for(const m of N.M)if(m.i!==N.view)L.push({m,...sonTo(m)});
   L.sort((a,b)=>b.d-a.d);
   for(const e of L){const v=wrapD(e.a-yaw);if(Math.abs(v)>wide+(e.d<4?25:0))continue;const a=yaw+v,f=sonY(e.d);
+    if(e.c?.yol){sonGecen(e,a,f);continue}
     if(e.c){const s=e.c.s/e.d*57.2958;if(e.d<3){g.globalAlpha=clamp((e.d-1.200)/1.8,.15,1)}prop(a,f,s,3.2/e.d*57,e.c.fn());g.globalAlpha=1;continue}
     const m=e.m,X=px(a),Y=py(f),u=sonU(e.d)*k;if(m.td>=0){if(m.fall<1||m.cuts?.length){g.fillStyle='#7a1220';g.globalAlpha=.8*m.fall;g.beginPath();g.ellipse(X-44*u,Y+2*u,30*u,6*u,0,0,7);g.fill();g.globalAlpha=1}figure({look:m.look,fall:m.fall,cuts:m.cuts},X,Y,u*100/18);continue}
     // the way he looks: at his target, or along his path
@@ -5004,6 +5019,14 @@ function sonPeople(now=performance.now()){
     else{g.fillStyle='#4a182a55';g.beginPath();g.ellipse(X,Y,20*u,3.500*u,0,0,7);g.fill();sideFigure({look:m.look,up:m.up,flash:m.flash,hurt:m.hurt,walk:m.walk,dir:1},X,Y,u,th>0?-1:1,null)}
     if(st==='end')continue;
     const top=Y-116*u,z=clamp(130/e.d,11,14);g.font='700 '+z+'px Bitter,Georgia,serif';g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin='round';g.lineWidth=3.500;g.strokeStyle='#2b1420cc';g.strokeText(m.name,X,top-8);g.fillStyle=N.hit.some(h=>h.i===m.i)?'#ff8a72':'#ffe9c4';g.fillText(m.name,X,top-8);const w=clamp(300/e.d,26,46);g.fillStyle='#2b1420aa';g.fillRect(X-w/2,top-4,w,4.500);g.fillStyle='#d8412f';g.fillRect(X-w/2,top-4,w*clamp(m.hp/m.max,0,1),4.500)}
+}
+// the horse or the wagon that passes: drawn from the side, facing the way it goes for us, its wheels and legs turning
+function sonGecen(e,a,f){
+  const c=e.c,sag=sonSag(c),s=(c.at?.0235:.0205)/e.d*57.2958,dust=calm?0:1,now=performance.now();
+  if(e.d<3.2)g.globalAlpha=clamp((e.d-1.4)/1.8,.2,1);GIT=c.z*c.way*(sag?1:-1);KOS=c.lone?2:1;
+  prop(a,f,s,3.4/e.d*57,(F,S)=>{if(c.at){g.translate(sag?50:-50,0);if(sag)g.scale(-1,1);horse(...(c.lone?['#33262e','#17101a','#c8902f']:['#7a4326','#2b1a18','#a5302a']))(F,S)}else{S('#4a2433',5,sag?'M70 34 L150 44':'M-70 34 L-150 44');wagon(F,S)}});
+  GIT=null;if(dust){const u=k*s;for(let i=0;i<4;i++){const h=(now/700+i/4)%1;g.globalAlpha=.35*(1-h);g.fillStyle='#f2c48c';g.beginPath();g.arc(px(a)-(sag?1:-1)*(40+h*50)*u,py(f)-(4+h*14)*u,(5+h*11)*u,0,7);g.fill()}}
+  g.globalAlpha=1;
 }
 // from which side you were hit: an arrow at that edge, with his name
 function sonArrows(now){
@@ -5230,7 +5253,7 @@ function press(e){
   if(st==='lost'&&performance.now()-dyT>DIE.skip)endAt=0;
   if(st==='fight')fire();
 }
-function move(e){if(mode==='mouse'&&st==='fight'&&e.pointerType==='mouse'){mYaw=SON?SON.mb+(e.clientX-W/2)/(W/380):(e.clientX-W/2)/(TREN?W/170:k);mPitch=clamp((H/2-e.clientY)/k,-35,35)}}
+function move(e){if(mode==='mouse'&&st==='fight'&&e.pointerType==='mouse'){mYaw=SON?SON.mb+(e.clientX-W/2)/(W/210):(e.clientX-W/2)/(TREN?W/170:k);mPitch=clamp((H/2-e.clientY)/k,-35,35)}}
 addEventListener('pointerdown',press);addEventListener('pointermove',move);
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('resize',size);

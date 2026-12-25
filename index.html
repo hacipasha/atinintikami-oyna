@@ -904,7 +904,7 @@ function show(id){for(const i of['login','menu','friend','duo','msg','hud','end'
 function say(h,p){show('msg');$('mh').textContent=h;$('mp').textContent=p}
 function go(s){st=s;tSt=performance.now()}
 function begin(){
-  const f=net?{...FRIEND,prize:net.opp.bo,name:net.opp.n,look:net.opp.k}:FOES[foeI];
+  const f=net?{...FRIEND,prize:net.opp.bo,name:net.opp.n,look:net.opp.k}:{...FOES[foeI],xp:FOES[foeI].prize,prize:botBo(foeI)};
   const w=WEAPON[P.look[7]||0];
   const mx=abHp(P.st),fx0=net?net.opp.a:null;
   me={hp:mx,max:mx,q:abQuick(P.st),w,ammo:w.mag,cocked:true,cockAt:0,last:-1e9};want=0;meHang=-1e9;
@@ -1174,10 +1174,13 @@ function shadows(c,box){
     for(const [R,a] of[[.31,'33'],[.21,'2a']]){q.fillStyle='#ffe6a8'+a;q.beginPath();q.arc(cx,cy-52*u,Math.min(h*R,span*.235*R/.31),0,7);q.fill()}
     try{g=m.getContext('2d');g.scale(d,d);figure({look:f.look},cx,cy,u*100/18);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#24101c';g.fillRect(0,0,m.width,m.height)}finally{g=old}
     q.drawImage(m,0,0,w,h);
-    const many=log.some(s=>s.holes.length>1),tags=[];
+    const many=log.some(s=>s.holes.length>1),TH=20,TW=40,tops=[top,i?Math.max(top,84):top],room=k=>Math.max(1,Math.floor((cy-tops[k])/(TH+5)));
+    // what each shot did stands at the edge, a line leads to its hole, so nothing covers a hole
+    const side=[[],[]],tags=[];if(log.length<=room(0)+room(1))for(const [n,s] of [...log.entries()].map(([n,s])=>{const a=j=>s.holes.reduce((v,z)=>v+z[j],0)/s.holes.length;return[n,{s,x:a(0),y:a(1),c:atisRenk(n,s.kill)}]}).sort((a,b)=>b[1].y-a[1].y)){let k=s.x<0?0:1;if(side[k].length>=room(k)||side[k].length>side[1-k].length&&side[1-k].length<room(1-k))k=1-k;side[k].push(s)}
+    side.forEach((S,k)=>{let y=tops[k];for(const t of S){t.by=Math.max(y,cy-t.y*u-TH/2);y=t.by+TH+5}let lim=cy;for(let m=S.length;m--;){S[m].by=Math.min(S[m].by,lim-TH);lim=S[m].by-5}for(const t of S){t.bx=k?cx+span/4-TW-5:cx-span/4+5;t.k=k;tags.push(t)}});
+    for(const t of tags){const o=t.s.holes.reduce((a,b)=>Math.hypot(b[0]-t.x,b[1]-t.y)<Math.hypot(a[0]-t.x,a[1]-t.y)?b:a);q.strokeStyle=t.c;q.lineWidth=2;q.beginPath();q.moveTo(cx+o[0]*u,cy-o[1]*u);q.lineTo(t.k?t.bx:t.bx+TW,t.by+TH/2);q.stroke()}
     for(const [i,s] of log.entries())for(const [x,y] of s.holes){const X=cx+x*u,Y=cy-y*u,r=clamp(u*(many?.9:1.45),1.6,4.8);q.fillStyle=atisRenk(i,s.kill);q.beginPath();for(let j=0;j<18;j++){const a=j/18*6.2832,l=r*(j%2?1.25:2.1);q.lineTo(X+Math.cos(a)*l,Y+Math.sin(a)*l)}q.fill();q.fillStyle='#160a10';q.beginPath();q.arc(X,Y,r*(many?.45:1),0,7);q.fill()}
-    // what each shot did, beside its hole; they give way to one another
-    if(log.length<=7)for(const s of [...log].sort((a,b)=>b.holes[0][1]-a.holes[0][1])){const a=j=>s.holes.reduce((v,z)=>v+z[j],0)/s.holes.length;let Y=cy-a(1)*u;for(const t of tags)if(Math.abs(t-Y)<19)Y=t+19;tags.push(Y);const X=Math.min(cx+Math.max(a(0)*u+12,0),cx+span/4-42);q.fillStyle=s.kill?'#ffc65c':'#2b1420e0';q.beginPath();q.roundRect(X,Y-9,38,18,5);q.fill();q.textAlign='center';q.textBaseline='middle';q.font='700 13px Bitter,Georgia,serif';q.fillStyle=s.kill?'#2b1420':atisRenk(log.indexOf(s));q.fillText('-'+s.v,X+19,Y+.5)}
+    q.textAlign='center';q.textBaseline='middle';q.font='700 13px Bitter,Georgia,serif';for(const t of tags){q.fillStyle=t.s.kill?'#ffc65c':'#2b1420';q.beginPath();q.roundRect(t.bx,t.by,TW,TH,5);q.fill();q.fillStyle=t.s.kill?'#2b1420':t.c;q.fillText('-'+t.s.v,t.bx+TW/2,t.by+TH/2+.5)}
     const n={};for(const s of log)for(const z of s.holes)n[z[2]]=(n[z[2]]||0)+1;
     q.fillStyle='#2b1420e6';q.beginPath();q.roundRect(cx-span/4+7,h-foot-1,span/2-14,foot-6,8);q.fill();q.textAlign='center';q.textBaseline='middle';q.fillStyle='#ffc65c';q.font='400 15px Bevan,Georgia,serif';q.fillText(f.name+(log.length?'  -'+log.reduce((v,s)=>v+s.v,0):''),cx,h-foot+13,span/2-26);
     q.fillStyle='#ffe9c4';q.font='700 12px Bitter,Georgia,serif';q.fillText(log.length?['head','body','leg'].filter(p=>n[p]).map(p=>NAME[p]+' '+n[p]).join(', '):'Vuramadın',cx,h-foot+32,span/2-26);
@@ -1308,66 +1311,84 @@ const BUSY=['','Düelloda...','Uzakta','Rakip bekliyor','Dönüyor']; // 2 = scr
 const taken=c=>!!c.busy&&c.busy!==2;
 // ---- Life in town. The bots of the computer are always somewhere: 19 stand in the street (HAYAT.sira, one place each), some are
 // in the saloon (ic), the others are away for a while (yol). They change places, duel, talk. Nothing is sent: it is
-// played from the shared clock with seeded chance (ilerle), so every phone in the same town sees the same thing. Nothing in
+// played from the shared clock with seeded chance (ilerle), so every phone sees the same thing, in every town. Nothing in
 // there may depend on the viewer: no Math.random, no screen, no players.
 const HAYAT={sira:[0,4,1,13,3,6,14,2,7,21,5,18,9,16,8,31,10,23,11],ic:new Map(),yol:[],d:null,g:null,key:'',ver:0,olay:[]},SIRA0=[...HAYAT.sira],BLOK=6*36e5;
 const SALON=['Bir limonata daha!','Piyanoyu kim çalacak?','Dün gece çok konuştun sen.','Bu masa benim.','Kâğıtları kim kardı?','Burada silah çekilmez.','Şerefe!','Kasabada yeni yüzler var.','Bana trenden bahsetme.','Turnuvaya yazıldın mı?','Atımı dışarı bağladım.','Bu şapkayı kumarda kazandım.','Duydunuz mu, altın bulmuşlar.','Yarın gün doğarken görüşürüz.'];
 const LAF=[['Var mısın bir ele?','Sen önce kemerini bağla.'],['Atım seninkinden hızlı.','Senin at topallıyor.'],['Bu kasaba ikimize dar.','O zaman sen git.'],['Dün beni vuramadın.','Güneş gözüme girdi.'],['Şapkan yamuk.','Bıyığın da öyle.'],['Trene bilet aldın mı?','Ben trene biletsiz binerim.'],['Rulet masası kurulmuş.','Benden uzak dursun.'],['Elin niye titriyor?','Kahveden, kahveden.'],['Borcunu unutma.','Hangi borç?'],['Yağmur yağar mı?','Buraya mı? Yağmaz.']];
-function hayatKur(blok,key){
-  const H=HAYAT,t=blok*BLOK,z=H.r=tohum('hayat'+key);H.key=key;H.sira=[...SIRA0];H.ic=new Map();H.yol=[];H.d=H.g=null;H.olay=[];H.sz=0;H.ver++;
+function hayatKur(H,blok){
+  const t=blok*BLOK,z=H.r2=tohum('salon'+blok);H.r=tohum('hayat'+blok);H.key=blok;H.sira=[...SIRA0];H.ic=new Map();H.yol=[];H.d=H.g=null;H.olay=[];H.sz=0;H.ver=(H.ver||0)+1;H.dft=[];
   [12,15,17,19,20,22,30,24,25,26,27,28,29,32,33].forEach((i,n)=>{if(n<7)H.ic.set(i,{x:14+n*12,y:74+n*5%15,s:null,e:null,next:t+Math.floor(z()*6000),cik:0});else H.yol.push(i)});
-  H.dn=t+6000;H.sn=t+4000;H.icn=t+9000;H.kn=Math.ceil((ortak()-1500)/5200);
+  H.dn=t+6000;H.sn=t+4000;H.icn=t+9000;H.kn=Math.ceil((ortak()-1500)/5200);return H;
 }
-// a bot's ranked points and record: from his level, the record grows a little every day
-const botRp=f=>Math.min(2000,Math.round(30*f.lv+2.2*f.lv*f.lv)),botGun=()=>clamp(Math.floor((Date.now()-1798156800000)/864e5),0,200);
-const botKart=(f,i)=>{const n=Math.round(4+f.lv*1.5+botGun()*(.3+f.lv*.03)),q=.3+.5*Math.min(1,f.lv/26);return{bot:i,name:f.name,look:f.look,be:f.react,w:Math.round(n*q),l:n-Math.round(n*q),bo:f.prize}};
-const botu=i=>({...FOES[i],bot:i,rp:botRp(FOES[i]),busy:HAYAT.d&&(HAYAT.d.a===i||HAYAT.d.b===i)?1:0,sub:'Bot, '+FOES[i].tag.toLocaleLowerCase('tr')});
+// The duels of the bots are real: each has a winner, the stronger wins more often. What counts is the last twelve hours,
+// worked out again from the clock, so nothing is stored and everybody has the same record.
+const ESKI=new Map(),SAAT12=12*36e5; // block -> its duels [when, winner, loser]
+function eskiDuello(b){if(!ESKI.has(b)){const H=hayatKur({},b);oynat(H,(b+1)*BLOK-1,true);ESKI.set(b,H.dft);for(const k of ESKI.keys())if(k<b-3)ESKI.delete(k)}return ESKI.get(b)}
+const sans=(a,b)=>{const p=(FOES[a].lv+3)**2,q=(FOES[b].lv+3)**2;return p/(p+q)};
+let SKOR=null,skorKey='';
+function skor(){
+  ilerle();const T=Math.floor(ortak()/6e4)*6e4,k=HAYAT.key+'|'+HAYAT.dft.length+'|'+T;if(k===skorKey)return SKOR;skorKey=k;
+  SKOR=FOES.map(f=>({w:0,l:0,p:0,bo:f.prize,son:null}));
+  for(const d of [...eskiDuello(HAYAT.key-2),...eskiDuello(HAYAT.key-1),...HAYAT.dft]){
+    const [t,a,b]=d;if(t<T-SAAT12)continue;const A=SKOR[a],B=SKOR[b],q=sans(a,b);A.w++;B.l++;A.p+=20*(1-q);B.p-=20*(1-q);A.son=B.son=d;
+    A.bo=Math.min(FOES[a].prize*1.5,A.bo+FOES[b].prize*.05);B.bo=Math.max(FOES[b].prize*.7,B.bo*.95);
+  }
+  return SKOR;
+}
+const botBo=i=>Math.round(skor()[i].bo),botRp=f=>clamp(Math.round(30*f.lv+2.2*f.lv*f.lv+skor()[FOES.indexOf(f)].p),0,2200);
+const botKart=(f,i)=>({bot:i,name:f.name,look:f.look,be:f.react,w:skor()[i].w,l:skor()[i].l,bo:botBo(i)});
+function sonDuello(i){const d=skor()[i].son;if(!d)return'';const dk=Math.floor((ortak()-d[0])/6e4),z=dk<1?'Az önce':dk<60?dk+' dakika önce':Math.floor(dk/60)+' saat önce';return ' Son düello: '+z+', '+(d[1]===i?FOES[d[2]].name+' karşısında kazandı.':FOES[d[1]].name+' karşısında kaybetti.')}
+const botu=i=>({...FOES[i],bot:i,prize:botBo(i),rp:botRp(FOES[i]),busy:HAYAT.d&&(HAYAT.d.a===i||HAYAT.d.b===i)?1:0,sub:'Bot, '+FOES[i].tag.toLocaleLowerCase('tr')});
 const rowEl=i=>ROWEL.get('b'+i)?.b,gorunur=e=>{if(!e?.isConnected)return false;const q=e.getBoundingClientRect(),m=(q.left+q.right)/2;return m>50&&m<innerWidth-50};
 // Plays the town up to this moment. Everything happens in order of its time, so it does not matter when a phone joined.
 function ilerle(){
-  const H=HAYAT,T=ortak(),blok=Math.floor(T/BLOK),key=myTown+'|'+blok;if(H.key!==key||T<H.son-5000)hayatKur(blok,key);H.son=T;
-  const a=(x,y)=>x+Math.floor(H.r()*(y-x)),de=(e,o)=>{if(T-e<1500)H.olay.push(o)};
+  const H=HAYAT,T=ortak(),blok=Math.floor(T/BLOK);if(H.key!==blok||T<H.son-5000)hayatKur(H,blok);H.son=T;oynat(H,T);
+}
+// kuru: only who meets whom and who wins, for the hours gone by. What people do inside the saloon has its own chance (r2), so it can be left out.
+function oynat(H,T,kuru){
+  const a=(x,y)=>x+Math.floor(H.r()*(y-x)),a2=(x,y)=>x+Math.floor(H.r2()*(y-x)),de=(e,o)=>{if(T-e<1500)H.olay.push(o)};
   for(;;){
     let e=H.d?H.d.son:H.dn,k=0,w=null,wi;const en=(t,q)=>{if(t<e){e=t;k=q;return true}};
-    en(H.g?H.g.t:H.sn,1);en(H.icn,2);for(const [i,v] of H.ic)if(en(v.cik||v.next,3)){w=v;wi=i}en(H.kn*5200,4);
+    en(H.g?H.g.t:H.sn,1);en(H.icn,2);for(const [i,v] of H.ic)if((v.cik||!kuru)&&en(v.cik||v.next,3)){w=v;wi=i}if(!kuru)en(H.kn*5200,4);
     if(e>T)break;
     if(k===4){if(T-e<1500)laflar(H.kn);else H.kn=Math.max(H.kn,Math.floor((T-1500)/5200));H.kn++;continue}
     H.ver++;
     if(k===0){ // two in the street go to a duel and come back
-      if(H.d){de(e,{k:'laf',i:H.r()<.5?H.d.a:H.d.b,t:['Bir daha çekerim.','Çok yavaşsın!','Bu iş böyle yapılır.'][a(0,3)],m:2,g:'d',w:500});H.d=null;H.dn=e+a(9000,20000)}
-      else{const n=a(1,H.sira.length-1);if(H.g&&(H.g.n===n||H.g.n===n+1))H.dn=e+2000;else H.d={a:H.sira[n],b:H.sira[n+1],son:e+a(12000,22000)}}
+      if(H.d){const {a:A,b:B,k:kz}=H.d;H.dft.push([e,kz,kz===A?B:A]);de(e,{k:'laf',i:kz,t:['Bir daha çekerim.','Çok yavaşsın!','Bu iş böyle yapılır.'][a(0,3)],m:2,g:'d',w:500});H.d=null;H.dn=e+a(30000,50000)}
+      else{const n=a(0,H.sira.length-1);if(H.g&&(H.g.n===n||H.g.n===n+1))H.dn=e+2000;else{const A=H.sira[n],B=H.sira[n+1];H.d={a:A,b:B,k:H.r()<sans(A,B)?A:B,son:e+a(15000,22000)}}}
     }else if(k===1){ // one leaves his place and another takes it; the first place is kept, so there is always an easy rival at hand
       if(H.g){const {n,c,old}=H.g;H.g=null;H.sira[n]=c;H.yol.splice(H.yol.indexOf(c),1,old)}
       else{H.sn=e+a(4000,8000);const n=a(1,H.sira.length),old=H.sira[n];if(H.d?.a!==old&&H.d?.b!==old&&H.yol.length){H.g={n,old,c:H.yol[a(0,H.yol.length)],t:e+750};de(e,{k:'git',i:old})}}
     }else if(k===2){ // in and out of the saloon
       H.icn=e+a(9000,18000);const F=H.yol.filter(i=>i!==H.g?.c);
       if(F.length&&H.ic.size<9){const i=F[a(0,F.length)];H.yol.splice(H.yol.indexOf(i),1);H.ic.set(i,{x:8,y:80,s:null,e:null,next:e+900,cik:0})}
-      if(H.ic.size>6){const L=[...H.ic.values()].filter(v=>!v.cik),v=L[a(0,L.length)];if(v){v.cik=e+Math.round(uz(v.x-8,(v.y-80)*1.4)*75)+400;v.x=8;v.y=80}}
+      if(H.ic.size>6){const L=[...H.ic.values()].filter(v=>!v.cik),v=L[a(0,L.length)];if(v){v.cik=e+6700;v.x=8;v.y=80}}
     }else if(w.cik){H.ic.delete(wi);H.yol.push(wi)}
     else{
-      w.next=e+a(3500,9500);const z=H.r();
-      if(z<.45){let en_=-1,q;for(let n=0;n<16;n++){const x=a(8,93),y=a(73,90);let d=99;for(const [j,o] of H.ic)if(j!==wi)d=Math.min(d,uz(x-o.x,(y-o.y)*2));if(d>en_){en_=d;q=[x,y]}}[w.x,w.y]=q;w.next+=1500}
-      else if(z<.72){if(e>H.sz){H.sz=e+2300;w.s=[e,SALON[a(0,SALON.length)]]}}
-      else w.e=[e,a(0,4)];
+      w.next=e+a2(3500,9500);const z=H.r2();
+      if(z<.45){let en_=-1,q;for(let n=0;n<16;n++){const x=a2(8,93),y=a2(73,90);let d=99;for(const [j,o] of H.ic)if(j!==wi)d=Math.min(d,uz(x-o.x,(y-o.y)*2));if(d>en_){en_=d;q=[x,y]}}[w.x,w.y]=q;w.next+=1500}
+      else if(z<.72){if(e>H.sz){H.sz=e+2300;w.s=[e,SALON[a2(0,SALON.length)]]}}
+      else w.e=[e,a2(0,4)];
     }
   }
 }
 const uz=(x,y)=>Math.sqrt(x*x+y*y); // exact on every phone, unlike Math.hypot
 // Every fourth in the street says something at the same moment, so two bubbles are never side by side.
 function laflar(k){
-  const H=HAYAT,z=tohum('laf'+myTown+'|'+k),h=Math.floor(z()*4),mesgul=i=>i==null||H.d&&(H.d.a===i||H.d.b===i),bir=L=>L[Math.floor(z()*L.length)];
+  const H=HAYAT,z=tohum('laf'+k),h=Math.floor(z()*4),mesgul=i=>i==null||H.d&&(H.d.a===i||H.d.b===i),bir=L=>L[Math.floor(z()*L.length)];
   for(let n=h,g=0;n<H.sira.length;n+=4,g++){
     const i=H.sira[n],j=H.sira[n+1],q=z(),[A,B]=bir(LAF),S=bir(SAYINGS),m=z()<.5?1:2;if(q>.8||mesgul(i))continue;
     if(q<.36&&!mesgul(j)){H.olay.push({k:'laf',i,t:A,m:1,g},{k:'laf',i:j,t:B,m,g,w:2300})}
     else H.olay.push(q>.7?{k:'laf',i,t:'♪ ♫ ♪',m:3,g}:{k:'laf',i,t:S,m:1,g});
   }
 }
-let hayatVer=0;
+let hayatVer=0,dftN=0;
 function hayat(){
   if(st!=='menu'||document.hidden||gate)return;const H=HAYAT;ilerle();
   for(const o of H.olay.splice(0)){if(o.k==='git'){const e=rowEl(o.i);if(tab==='town'&&!calm&&e)e.classList.add('git')}else if(o.w)setTimeout(()=>konus(o.i,o.t,o.m,o.g),o.w);else konus(o.i,o.t,o.m,o.g)}
   const b=Math.floor(ortak()/16000);if(tab==='inn'&&b!==innLine){innLine=b;innKeeper(INNKEEP[b%INNKEEP.length])}
-  if(hayatVer===H.ver)return;hayatVer=H.ver;
+  if(hayatVer===H.ver)return;hayatVer=H.ver;if(tab==='rank'&&!card&&dftN!==H.dft.length){dftN=H.dft.length;ranks()}
   if(tab==='town')row();else if(tab==='inn')innDraw();
 }
 setInterval(hayat,250);
@@ -1379,7 +1400,7 @@ function konus(i,text,k,g){
   const b=document.createElement('div');b.className='tbub';b.setAttribute('aria-hidden','true');b.dataset.g=g;b.dataset.x=x;b.textContent=text;b.style.left=clamp(x,90,innerWidth-90)-up.left+'px';b.style.bottom=up.bottom-q.top+2+'px';T.append(b);setTimeout(()=>b.remove(),3000);kipir(e,k);
 }
 function kipir(e,k){if(calm||!k)return;e.classList.remove('e1','e2','e3');void e.offsetWidth;e.classList.add('e'+k);setTimeout(()=>e.classList.remove('e'+k),3600)}
-const SAYINGS=['Elin titremesin de.','Bugün hava düello havası.','Var mısın bir ele?','Zil çalmadan çekme sakın!','Benden hızlısı yok bu kasabada.','Bakma öyle, çekerim.','Atım nerede benim?','Bu kasaba ikimize dar.','Şapkan güzelmiş.','Gözünü kırpma.','Bir kahveye oynayalım mı?','Dün üç kişiyi devirdim.','Tozlu günler bunlar.','Tabancan paslanmasın.','Kaçan korkaktır!','Hadi bakalım, göster kendini.','Dereceliye giriyorum, gelen var mı?','Ölümsüz\'ü yenen çıkmadı daha.','Rulette bir daha oynamam.','Bugün üç kurşun da ıskaladı beni.','Güneş batıyor, eller kılıfa.','Trenin düdüğünü duydun mu?','Çizmelerim yeni, basma.','Şerif nerede yine?','Bir düello, bir kahve.','Sıralamada adımı gördün mü?'];
+const SAYINGS=['Elin titremesin de.','Bugün hava düello havası.','Var mısın bir ele?','Zil çalmadan çekme sakın!','Benden hızlısı yok bu kasabada.','Bakma öyle, çekerim.','Atım nerede benim?','Bu kasaba ikimize dar.','Şapkan güzelmiş.','Gözünü kırpma.','Bir kahveye oynayalım mı?','Dün üç kişiyi devirdim.','Tozlu günler bunlar.','Tabancan paslanmasın.','Kaçan korkaktır!','Hadi bakalım, göster kendini.','Dereceliye giriyorum, gelen var mı?','Ölümsüz\'ü yenen var mı?','Rulette bir daha oynamam.','Bugün üç kurşun da ıskaladı beni.','Güneş batıyor, eller kılıfa.','Trenin düdüğünü duydun mu?','Çizmelerim yeni, basma.','Şerif nerede yine?','Bir düello, bir kahve.','Sıralamada adımı gördün mü?'];
 function people(){
   return[{me:1,name:nameOf(),look:P.look,sub:'Sen',rp:P.rp},
     ...townies().map(c=>({...c,on:1,sub:c.mine?'Diğer ekranın':'Seviye '+level(c.xp)})),
@@ -1520,8 +1541,8 @@ function tabs(live){
   if(card){
     const c=card,b=c.bot!=null;
     $('cn').textContent=c.name;
-    $('ct').textContent=c.view?'Şu an bu kasabada değil.':b?'Bot rakip.':c.busy?(taken(c)?(c.busy===3?'Meşgul, rakip bekliyor.':c.busy===4?'Meşgul, birazdan kasabada.':'Meşgul, şu an düelloda.'):'Ekranı kapalı, cevap vermeyebilir.'):'Çevrimiçi.';if(c.rp!=null)$('ct').textContent+=' Rütbesi '+RANKS[rankOf(c.rp)][0]+'.';
-    stat('cs',b?[[c.lv,'Seviye'],[c.tag,'Ustalık'],[c.prize,'Başına ödül']]:[[c.xp==null?'–':level(c.xp),'Seviye'],[c.w+'/'+(c.w+c.l),'Galibiyet'],[c.bo,'Başına ödül'],...(tab==='rank'?[[sec(c.be),'En hızlı çekiş']]:[])]);
+    $('ct').textContent=c.view?'Şu an bu kasabada değil.':b?'Bot, '+c.tag.toLocaleLowerCase('tr')+'.':c.busy?(taken(c)?(c.busy===3?'Meşgul, rakip bekliyor.':c.busy===4?'Meşgul, birazdan kasabada.':'Meşgul, şu an düelloda.'):'Ekranı kapalı, cevap vermeyebilir.'):'Çevrimiçi.';if(c.rp!=null)$('ct').textContent+=' Rütbesi '+RANKS[rankOf(c.rp)][0]+'.';if(b)$('ct').textContent+=sonDuello(c.bot);
+    stat('cs',b?[[c.lv,'Seviye'],[skor()[c.bot].w+'/'+(skor()[c.bot].w+skor()[c.bot].l),'Galibiyet'],[c.prize,'Başına ödül']]:[[c.xp==null?'–':level(c.xp),'Seviye'],[c.w+'/'+(c.w+c.l),'Galibiyet'],[c.bo,'Başına ödül'],...(tab==='rank'?[[sec(c.be),'En hızlı çekiş']]:[])]);
     $('card').classList.toggle('view',!!c.view);$('cg').hidden=false;$('cg').textContent=b?'Düello':'Meydan oku';$('cg').disabled=!b&&taken(c);$('cm').hidden=b||!!c.view;$('cm').disabled=!b&&taken(c);$('csm').hidden=b||tab!=='inn';$('csm').textContent=muted.has(c.peer)?'Sesini aç':'Sustur';
   }
   if(card)dostCard(card);

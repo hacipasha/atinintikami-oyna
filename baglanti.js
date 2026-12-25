@@ -12,7 +12,7 @@ window.openRoom=(brokers=[
   const online=()=>links.some(l=>l.connected);
   const put=(topic,o)=>{const t=JSON.stringify(o);for(const l of links)if(l.connected)l.publish(topic,t,{qos:0})};
   function open(name){
-    const topic=BASE+'/r/'+name,others=new Map(),subs=new Set();
+    const topic=BASE+'/r/'+name,others=new Map(),left=new Map(),subs=new Set();
     let mine={},timer=0,last=0,queued=false,closed=false,list=[];
     const self=()=>({peer:id,by:null,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:mine});
     const tell=()=>{
@@ -31,8 +31,8 @@ window.openRoom=(brokers=[
         put(topic+'/'+id,{q:++seq,x:1});for(const l of links)l.unsubscribe(topic+'/+')},
       hear(peer,m){
         if(peer===id||!m||!Number.isFinite(m.q))return;
-        const o=others.get(peer);if(o&&m.q<=o.q)return;
-        if(m.x){if(others.delete(peer))tell();return}
+        const o=others.get(peer);if(o&&m.q<=o.q||m.q<=left.get(peer))return; // çıkandan geç gelen eski mesaj onu geri getirmez
+        if(m.x){left.set(peer,m.q);if(left.size>200)left.delete(left.keys().next().value);if(others.delete(peer))tell();return}
         if(!m.p||typeof m.p!=='object'||!o&&others.size>=60)return;
         others.set(peer,{q:m.q,p:m.p,t:Date.now()});
         if(!o)soon(); // yeni gelen bizi hemen görsün

@@ -3415,7 +3415,7 @@ function sideFigure(f,ox,oy,u,dir,ride,gunNear=dir>0){
   };
   const freeArm=near=>{
     const tint=d=>{if(!near&&!white)F('#2b142040',d)};
-    if(false){ // the hand with the reins lies before the saddle: shoulder, elbow, hand
+    if(ride&&!(wp&&a>.4)){ // the hand with the reins lies before the saddle: shoulder, elbow, hand
       const tx=ride[0]??9,ty=(ride[1]??50)-73.500,far_=Math.hypot(tx,ty),sq=clamp(far_*1.05/28.2,.6,1),A=13.4*sq,B=14.8*sq,d=clamp(far_,4,A+B-.3),dir_=Math.atan2(ty,tx),in_=Math.acos(clamp((A*A+d*d-B*B)/(2*A*d),-1,1)),up_=dir_-in_,ex=Math.cos(up_)*A,ey=Math.sin(up_)*A,lo_=Math.atan2(Math.sin(dir_)*d-ey,Math.cos(dir_)*d-ex),ru=up_+Math.PI/2,rl=lo_+Math.PI/2,EY=60.100;
       const half=(y0,y1)=>{g.save();g.beginPath();g.rect(-30,y0,60,y1-y0);g.clip();F(sleeve,SIDE.arm);trim(SIDE.arm);tint(SIDE.arm);g.restore()};
       g.save();g.translate(ex,73.500+ey);g.rotate(rl);g.scale(1,sq);g.translate(0,-EY);g.save();g.translate(.2,45.200);g.scale(1,1/sq);g.rotate(-rl*.6);boneHand(GRIP.pole);g.restore();half(30,EY+.4);cuff();g.restore();
@@ -3445,7 +3445,7 @@ function sideFigure(f,ox,oy,u,dir,ride,gunNear=dir>0){
       if(cut===2)F(mix(coat,'#2b1420',.2),'M-12 82 L12 82 L12 69 Q4 63 -1 68 Q-6 64 -12 69Z');
       if(cut===16)F('#8d8794','M-12 82 L12 82 L12 72 Q0 68 -12 72Z');
       F(SHADE,'M-14 82 L-2.6 82 Q-6 62 -3.6 46 L-5 14 L-14 14Z');F(LIGHT,'M5.6 77 L8 73 L7.6 52 L6 52 Q6.8 64 5.6 77Z')});
-    if(long||cut===10)S('#00000045',.55,'M5 56 L5 30 M-7.4 50 Q-3 48.6 2 49.6');
+    if(long||cut===10)S('#00000045',.55,ride?'M5 56 L5 45 M-7.4 50 Q-3 48.6 2 49.6':'M5 56 L5 30 M-7.4 50 Q-3 48.6 2 49.6');
     if(cut===0||cut===11||cut===16||cut===6||cut===10)F(dk(coat,.16),'M1.4 79.6 Q5.6 78.6 6.6 73 L7.8 62 Q4.6 66 4.6 70 L2 72.6 L3.4 75Z');
     if([0,5,6,11,16].includes(cut)&&!ride)S('#00000045',.55,'M-2 46 L3.6 45.6');
     if(cut===2){fringe(mix(coat,'#2b1420',.38),-8.4,68.6,-1,67.6,7,6);fringe(mix(coat,'#2b1420',.38),-1,67.6,8,68.6,8,6);fringe(mix(coat,'#2b1420',.38),-8,43.6,7.6,43.6,14,5)}
@@ -3462,7 +3462,7 @@ function sideFigure(f,ox,oy,u,dir,ride,gunNear=dir>0){
   if(cut===3){const P='M-4.6 78.6 Q0 80.4 4.2 78.8 Q11 68 13.6 45.6 Q0 39 -14.6 44.6 Q-11.6 68 -4.6 78.6Z';F(coat,P);inside(P,()=>{const z=(y,c,w,q)=>{let d='M-24 '+y;for(let i=-23,n=0;i<=24;i+=2.6,n++)d+=`L${i} ${y+(n%2?q:-q)}`;S(c,w,d)};z(49,'#2b1f3a',2.6,0);z(53,'#ffd98a',1.4,1.2);z(57,'#2f8f8a',2.2,0);z(61,'#f6e3c0',1.1,1.2);z(68,'#2b1f3a',1.6,0);z(72,'#ffd98a',1.1,1.2);F(SHADE,'M-20 82 L-3 82 Q-6 60 -5 36 L-20 36Z')});fringe('#f6e3c0',-14.4,44.8,13.4,45.6,22,3.6)}
   g.restore();
   if(cut!==3)gunNear?gunArm(true):freeArm(true);
-  else{const n=gunNear?gunArm:freeArm;g.save();g.beginPath();g.rect(a>.3||ride?4:-30,-10,120,150);g.clip();n(true);g.restore()}
+  else{const n=gunNear?gunArm:freeArm;g.save();g.beginPath();ride&&n===freeArm&&!(wp&&a>.4)?g.rect(-30,-10,120,68):g.rect(a>.3||ride?4:-30,-10,120,150);g.clip();n(true);g.restore()}
   if(cut===4){F(GOLD,'M-3.600 78.6 Q0 79.8 4 78 L4.6 75.4 Q0 74 -4.4 75.6Z');S('#d99a34',.8,[-3.6,-2,-.4,1.2,2.8,4.2].map(x=>`M${x} 75.4L${x*1.1} 71.4`).join(''))}
   // ---- head
   F(skin,fem?'M-3.6 82 L1.6 80 L1.9 74 L-4 74Z':'M-4.6 82 L1.8 79.6 L2.6 73.4 L-5.2 73.4Z');F('#2b142050',fem?'M-2.6 80.4 L1.6 79.4 L1.9 75 Q0 77.6 -3 78.6Z':'M-3 80.6 L1.8 79.2 L2.5 74.6 Q0 77.6 -3.6 78.6Z');
@@ -3793,7 +3793,7 @@ function solid(L){
   }
 }
 // at x, z; it runs along +z. ph = where it is in its stride
-function horseParts(x,z,c,ph,hand=[.3,1.72,.12]){
+function horseParts(x,z,c,ph,hand=[.3,1.7,.03]){
   const bob=calm?0:Math.sin(ph*2)*.035,P=(f,s,y)=>[x+s,y+bob,z+f],R=(f,s,y,r)=>[x+s,y+bob,z+f,r],L=[],mane=shade(c,-.72),far=shade(c,-.2),hoof='#2b1420',nod=calm?0:Math.sin(ph*2+.8)*.05,dep=(f,s,y)=>cam(...P(f,s,y))[2],D=dep(-.05,0,1.2);
   const trunk=[R(-.82,0,1.3,.15),R(-.6,0,1.25,.285),R(-.2,0,1.19,.275),R(.2,0,1.17,.28),R(.5,0,1.23,.285),R(.72,0,1.42,.215)],neck=[R(.5,0,1.26,.27),R(.74,0,1.44,.205),R(.93,0,1.68+nod*.5,.15),R(1.09,0,1.89+nod,.118),R(1.2,0,1.9+nod,.118),R(1.33,0,1.79+nod,.108),R(1.47,0,1.66+nod,.078),R(1.57,0,1.57+nod,.066)];
   const near=[trunk],back=[],front=dep(1.1,0,1.8)<D-.75;if(front)L.push({c,T:[neck],o:.1});else near.push(neck);
@@ -3811,7 +3811,7 @@ function horseParts(x,z,c,ph,hand=[.3,1.72,.12]){
   L.push({c:mane,T:[0,1,2,3].map(i=>{const a=(i-1.5)*.045,b=Math.sin(ph*1+i*.9)*(calm?0:.05);return[R(-.87,a*.3,1.43,.045),R(-1.0,a+w*.3,1.45-Math.abs(a)*.4,.052),R(-1.2,a*1.6+w*.7,1.34+w*.2-i*.02,.05),R(-1.4-.04*i,a*2+w+b*.4,1.13+w*.4+b,.036),R(-1.52-.09*(i%3),a*2.4+w*1.2+b*.6,.93+w*.6+b*1.4,.006)]}),o:.1});
   // blanket and saddle lie over the back
   for(let i=0;i<14;i++){const a=.42+i*.165,b=a+.17,rr=.3,q=(w,f)=>P(f,Math.cos(w)*rr,1.195+Math.sin(w)*rr*1.03);L.push([[q(a,-.36),q(a,.26),q(b,.26),q(b,-.36)],i===0||i===13?'#ffc65c':Math.sin((a+b)/2)>.8?'#b5392f':'#a3302a',.12])}
-  L.push({c:'#6b3a22',T:[[R(-.36,0,1.63,.055),R(-.27,0,1.55,.1),R(-.05,0,1.51,.1),R(.12,0,1.54,.085),R(.21,0,1.63,.04),R(.22,0,1.7,.045)]],o:hand[0]<.35&&dep(-.36,0,1.6)<D-.22?.8:.16});
+  L.push({c:'#6b3a22',T:[[R(-.36,0,1.63,.055),R(-.27,0,1.55,.1),R(-.05,0,1.51,.1),R(.12,0,1.54,.085),R(.21,0,1.63,.04),R(.22,0,1.7,.045)]],o:.16});
   {const nose=[],q=.1;const nd=dep(1.43,0,1.7);let on=0;for(let k=0;k<28;k++){const i=k%14,a=i*.4488,see=dep(1.43+Math.cos(a)*.055,Math.sin(a)*.09,1.7+Math.cos(a)*.075)<nd+.004;if(!on){if(!see)on=1;continue}if(!see){if(nose.length)break;continue}nose.push(R(1.43+Math.cos(a)*.055,Math.sin(a)*.09,1.7+Math.cos(a)*.075+nod,.011))}if(nose.length>1)L.push({c:'#4a2433',T:[nose],o:.09});for(const s of[-1,1])if(dep(1.2,s*.12,1.85)<dep(1.2,0,1.85)+.03)L.push({c:'#4a2433',T:[[R(1.44,s*.09,1.7+nod,.01),R(1.28,s*.115,1.84+nod,.01),R(1.14,s*.112,1.99+nod,.01)],[R(1.14,s*.112,1.99+nod,.01),R(1.2,s*.118,1.85+nod,.01),R(1.17,s*.09,1.76+nod,.01)]],o:.13})}
   for(const s of[-1,1])L.push({c:'#4a2433',T:[[R(1.42,s*.085,1.68+nod,.011),R(.9,s*.17,1.6+nod*.4,.011),R(hand[0],s*hand[2],hand[1],.011)]],o:.05});
   return L;
@@ -3954,7 +3954,7 @@ function trenSide(f,L,bob){
   const v=sideOn(f.x,1.9,f.z,1);if(Math.abs(v.s)<.5&&!v.toward)return false;
   const q=at3(f.x,.83+bob,f.z-.05),hip=at3(f.x,1.56+bob,f.z-.05);if(!q||!hip)return false;const u=q[2]*.0172,d=cam(f.x,1.9,f.z)[2]-.86;
   L.push({d,draw(){g.save();g.beginPath();
-    if(Math.abs(v.s)>=.5){g.rect(q[0]-90*u,q[1]-170*u,180*u,170*u-34*u);g.clip();const h=at3(f.x+.04,1.7+bob,f.z+.3),w=Math.sign(v.s);sideFigure(f,q[0],q[1],u,w,h?[clamp((h[0]-q[0])/u*w,-6,20),clamp((q[1]-h[1])/u,44,60)]:[8,50])}
+    if(Math.abs(v.s)>=.5){g.rect(q[0]-90*u,q[1]-170*u,180*u,170*u-10*u);g.clip();const h=at3(f.x+.04,1.7+bob,f.z+.3),w=Math.sign(v.s);sideFigure(f,q[0],q[1],u,w,h?[clamp((h[0]-q[0])/u*w,-6,20),clamp((q[1]-h[1])/u,44,60)]:[8,50])}
     else seated(f,q,u,bob);
     g.restore()}});return true;
 }
@@ -4240,7 +4240,7 @@ async function tqEnter(q,code,host){
   const old=q.room;q.busy=true;q.room=null;old?.leave().catch(()=>{});let room;
   try{room=await lobby.join('tren-'+code)}catch{q.busy=false;if(TQ===q){tqStop();toast('Odaya bağlanılamadı. Birazdan yeniden dene.')}return}
   if(TQ!==q){room.leave().catch(()=>{});return}
-  Object.assign(q,{room,code,host,busy:false,joined:performance.now(),G:newTG(),S:[],last:[],who:[],seat:-1,off:0,rtt:1e9,n:0,probe:0,probeT:0,seen:{},gone:{},noHost:0,lostAt:0,lead:'',kills:Array(6).fill(0),got:{},sent:0,dirty:true});
+  Object.assign(q,{room,code,host,busy:false,joined:performance.now(),G:newTG(),S:[],last:[],who:[],seat:-1,off:0,rtt:1e9,n:0,probe:0,probeT:0,seen:{},gone:{},fresh:new Map(),noHost:0,lostAt:0,lead:'',kills:Array(6).fill(0),got:{},sent:0,dirty:true});
   if(host){q.G.e=q.end}
   q.my={v:4,n:nameOf(),k:P.look,x:P.xp,s:q.side,hs:host?1:0,p:0,q:[],sy:0,A:newA()};
   room.onPeers?.(()=>{},()=>{if(TQ===q&&q.room===room)tqLost()});tqSend(q,true);here();
@@ -4254,7 +4254,7 @@ function tqTick(){
     tqSync(q);if(TQ!==q||q.busy)return;const G=q.G,wait=performance.now()-q.joined;
     if(q.host&&!G.run){ // alone in a wagon while somebody else waits in another: go there
       const o=G.seats.filter(Boolean).length<2&&!q.asked.size&&wait>700&&tqOpen(q);if(o&&o.c<q.code){tqEnter(q,o.c,false);return}
-    }else if(!q.host&&q.seat<0&&(G.run||wait>3500)){ // too late or no place left
+    }else if(!q.host&&q.seat<0&&(G.run||wait>(q.lead?3500:6000))){ // too late or no place left
       q.skip.add(q.code);const o=tqOpen(q);tqEnter(q,o?o.c:code8(),!o);q.end=Math.max(q.end,Date.now()+8000);if(!o)q.G.e=q.end;return}
     if(G.run&&q.seat>=0){const left=G.at-(Date.now()+q.off);if(left<=0&&(q.host||q.n>=4||left<-1500)){$('tara').hidden=true;clearInterval(tqTimer);trenBegin(q.side,q);return}}
   }
@@ -4265,12 +4265,14 @@ function tqSync(q){
   const now=performance.now(),all=q.room.peers(),mine=all.find(p=>p.sameTab);
   if(!q.room.connected()){q.lostAt||=now;if(now-q.lostAt>6000)tqLost();return}
   q.lostAt=0;if(!mine)return;q.id=mine.peer;
-  const ps=all.filter(p=>p.sameTab||p.kind==='viewer'&&p.presence.v===4),X=p=>p.sameTab?q.my:p.presence,small=L=>L.reduce((a,b)=>!a||b.peer<a.peer?b:a,null);
+  // everybody writes at least every two or three seconds: who has been silent for longer has gone, even without a goodbye
+  const heard=p=>{const f=q.fresh.get(p.peer);if(!f||f.o!==p.presence){q.fresh.set(p.peer,{o:p.presence,t:now});return true}return now-f.t<(onClaude?15000:5500)};
+  const ps=all.filter(p=>p.sameTab||p.kind==='viewer'&&p.presence.v===4&&heard(p)),X=p=>p.sameTab?q.my:p.presence,small=L=>L.reduce((a,b)=>!a||b.peer<a.peer?b:a,null);
   const lead=small(ps.filter(p=>X(p).hs));
   if(lead){q.noHost=0;if(q.host&&!lead.sameTab){q.host=false;q.my.hs=0;q.dirty=true;here()}}
-  else{q.noHost||=now;if(now-q.noHost>1500&&small(ps).sameTab&&(q.G.run||now-q.joined>2500)){q.G.at-=q.G.at?q.off:0;q.G.e-=q.G.e?q.off:0;q.off=0;q.host=true;q.my.hs=1;q.dirty=true;here()}}
+  else{q.noHost||=now;if(now-q.noHost>1500&&q.lead&&small(ps).sameTab){q.G.at-=q.G.at?q.off:0;q.G.e-=q.G.e?q.off:0;q.off=0;if(!q.G.e)q.G.e=q.end;q.host=true;q.my.hs=1;q.dirty=true;here()}}
   if(!q.host&&lead){q.G=readTG(X(lead).H);if(q.lead!==lead.peer){q.lead=lead.peer;q.n=0;q.rtt=1e9;q.probe=0}}
-  if(q.host){
+  if(q.host){q.lead=q.id;
     for(const p of ps){const t=num(p.presence.p,0,1e15);if(!p.sameTab&&t&&q.seen[p.peer]!==t){q.seen[p.peer]=t;q.my.q=[...q.my.q.filter(a=>a[0]!==p.peer),[p.peer,t,Date.now()]].slice(-6);q.dirty=true;tqSend(q,true)}}
   }else if(lead){
     const a=Array.isArray(X(lead).q)&&X(lead).q.find(a=>Array.isArray(a)&&a[0]===q.id),t=Date.now();

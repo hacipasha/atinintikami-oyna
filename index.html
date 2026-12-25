@@ -4244,7 +4244,7 @@ function trenResult(){
   $('eh').textContent=win?'Kazandınız':'Kaybettiniz';$('ep').textContent=T.won==='A'?(at?'Kasayı patlattınız, soygun tamam.':'Haydutlar kasayı patlattı.'):(at?'Tren istasyona ulaştı, kasa kurtuldu.':'Kasa istasyona sağ salim ulaştı.');
   const A=$('again');A.disabled=false;A.textContent='Tekrar oyna';
   $('res').innerHTML=[[T.kills,at?'İndirdiğin muhafız':'İndirdiğin haydut',1],[at?T.dealt:Math.round(T.safe/TR.safe*100)+'%',at?'Kasaya hasarın':'Kasanın kalan canı',1],[hits+'/'+shots,'İsabet',1],[T.deaths,'Vurulman',1]].map(r=>`<div class="h"><b>${r[0]}</b>${r[1]}</div>`).join('');
-  if(T.net)netResult(T);
+  if(T.net)netResult(T);else if(T.bot===2)botResult(T);
 }
 
 // ---- Online train. Whoever presses Saldır or Savun looks for an open wagon in the lobby or opens one. The host seats the
@@ -4280,7 +4280,7 @@ const code8=()=>String(Math.floor(rnd(1e7,1e8)));
 const tqOpen=q=>q.ba?crowd.filter(c=>c.bs&&!c.mine&&!q.skip.has(c.bs.c)&&c.bs.c!==q.code&&c.bs.a<4).map(c=>c.bs).sort((x,y)=>y.a-x.a||(x.c<y.c?-1:1))[0]:crowd.filter(c=>c.tr&&!c.mine&&!q.skip.has(c.tr.c)&&c.tr.c!==q.code&&(q.side==='at'?c.tr.a:c.tr.b)<3).map(c=>c.tr).sort((x,y)=>y.a+y.b-x.a-x.b||(x.c<y.c?-1:1))[0];
 function tqSeek(side,code,bot){ // bot: at once and only with bots (the buttons data-bot; take them out of the page when enough people play)
   tqStop();$('evs').hidden=$('dost').hidden=true;card=null;TI=null;
-  const ba=side==='bas',N=ba?4:6;if(!ba&&(!lobby||bot)){if(!bot)toast('Çevrimdışısın. Botlarla deneme turu, altın verilmez.');trenBegin(side);TREN.bot=1;return}
+  const ba=side==='bas',N=ba?4:6;if(!ba&&(!lobby||bot)){if(!bot)toast('Çevrimdışısın. Botlarla deneme turu, altın verilmez.');trenBegin(side);TREN.bot=bot?2:1;return}
   const q=TQ={side,ba,N,room:null,code:'',host:false,t0:performance.now(),end:Date.now()+TSEEK*1000,skip:new Set(),asked:new Map(),pick:false,key:'',busy:false,joined:0,G:newTG(N),S:[],who:[],seat:-1,id:'',off:0,rtt:1e9,n:0};
   if(!lobby||bot)tqSolo(q,bot);else{const o=code||tqOpen(q)?.c;tqEnter(q,o||code8(),!o)}tqTimer=setInterval(tqTick,100);tabs(true);$('tara').hidden=false;tqDraw();here(); // shown first: a hidden window has no size to draw faces in
 }
@@ -4354,7 +4354,7 @@ function tqHost(q,now,ps,by,X){
 const tqEsc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 function tqDraw(){
   const q=TQ;if(!q||TREN)return;const G=q.G,t=Date.now()+q.off,left=Math.max(0,Math.ceil((G.run?G.at-t:(G.e||q.end)-t)/1000)),clock=left>=60?'1:00':'0:'+String(left).padStart(2,'0');
-  $('tqt').textContent=clock;$('tqp').textContent=G.run?(q.solo?(q.bot?'':'Çevrimdışısın. ')+'Botlarla oynuyorsun, altın verilmez.':q.ba?'Haydutlar geliyor, sipere!':'Tren kalkıyor, tutun!'):q.pick?'Çağırdığın arkadaşın senin ekibine gelir. Arama bu sırada sürer.':q.ba?'Haydut Baskını, 4 kişilik ekip. Süre dolunca boş yerlere bot girer ve baskın başlar.':'Altın Treni, 3’e 3. Süre dolunca boş yerlere bot girer ve tren kalkar.';$('tqh').textContent=q.pick?'Arkadaş çağır':G.run?(q.ba?'Baskın başlıyor':'Tren kalkıyor'):'Oyuncu aranıyor';
+  $('tqt').textContent=clock;$('tqp').textContent=G.run?(q.solo?(q.bot?'Botlarla oynuyorsun. Haydutlar geliyor, sipere!':'Çevrimdışısın. Botlarla oynuyorsun, altın verilmez.'):q.ba?'Haydutlar geliyor, sipere!':'Tren kalkıyor, tutun!'):q.pick?'Çağırdığın arkadaşın senin ekibine gelir. Arama bu sırada sürer.':q.ba?'Haydut Baskını, 4 kişilik ekip. Süre dolunca boş yerlere bot girer ve baskın başlar.':'Altın Treni, 3’e 3. Süre dolunca boş yerlere bot girer ve tren kalkar.';$('tqh').textContent=q.pick?'Arkadaş çağır':G.run?(q.ba?'Baskın başlıyor':'Tren kalkıyor'):'Oyuncu aranıyor';
   $('tqs').hidden=q.pick;$('tqd').hidden=!q.pick;$('tqb').hidden=!!G.run;
   $('tqi').textContent=q.pick?'Aramaya dön':'Arkadaş çağır';$('tqi').classList.toggle('alt',q.pick);$('tqx').hidden=q.pick;
   const cell=i=>{const s=G.seats[i],mine=s&&s===q.id||!s&&q.seat<0&&i===(q.ba||q.side==='at'?1:4);if(mine)return['ben',nameOf(),'Sen',P.look];if(!s)return null;if(isB(s)){const f=FOES[+s.slice(1)];return['',f.name,'Bot',f.look]}const w=q.who[i];return['',w?.n||'Silahşor',w?'Seviye '+level(w.x):'Geliyor',w?.k||NEW.look]};
@@ -4432,7 +4432,9 @@ function netResult(T){
   if(win){P.gold+=g;save();$('ep').textContent+=' Kasadaki '+POT+' altından payın '+g+'.'}else $('ep').textContent+=' Kasadaki altını karşı ekip aldı.';
   gainLine(g,0,0);
 }
-const trenGo=side=>{const b=TREN&&(TREN.solo||TREN.bot)&&!!lobby;menu();tqSeek(side,'',b)}; // once more, the same way
+// the train with bots only, from its own button: the winner takes the whole safe, as he would online with bots in the empty places
+function botResult(T){const win=(T.won==='A')===(T.side==='at');if(win){P.gold+=POT;save()}$('ep').textContent+=win?' Kasadaki '+POT+' altın senin.':' Kasadaki altını karşı ekip aldı.';gainLine(win?POT:0,0,0)}
+const trenGo=side=>{const b=!!TREN&&(TREN.bot===2||!!TREN.net?.bot);menu();tqSeek(side,'',b)}; // once more, the same way
 
 // ---- Friends. No accounts: the list lives on this phone, and people find each other in the lobby by an eight-digit code.
 // fc my code, fq whom I ask, fa whom I have just accepted (until they know).
@@ -4823,7 +4825,7 @@ function basEnd(w){const T=TREN;T.won=w;T.over=performance.now()+1900;T.kal=basK
 const bugun=()=>{const d=new Date;return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()},basHak=()=>Math.max(0,BAS.daily-(P.ba===bugun()?P.bn:0));
 function basResult(){
   const T=TREN,w=T.won;T.dy=null;T.down=0;yaw=pitch=mYaw=mPitch=0;T.dyn=[];T.bang=[];st='end';show('end');tip('');$('rres').hidden=$('gain').hidden=$('tside').hidden=true;$('eh').textContent=w?'Kasaba kurtuldu':'Kasaba düştü';let s=w?'Altı dalgayı durdurdunuz, reis yere serildi.':'Haydutlar '+T.wv+'. dalgada kasabayı aldı.',a=0;
-  if(w){if(T.solo)s+=' Botlarla oynadığın için altın verilmedi.';else if(basHak()){a=BAS.gold;P.bn=(P.ba===bugun()?P.bn:0)+1;P.ba=bugun();P.gold+=a;save();s+=basHak()?' Bugün '+basHak()+' ödül hakkın kaldı.':' Bugünkü son ödülünü aldın.'}else s+=' Bugünkü 3 ödülünü almıştın, bu baskın ödülsüzdü.'}
+  if(w){if(T.solo&&!T.net?.bot)s+=' Çevrimdışı olduğun için altın verilmedi.';else if(basHak()){a=BAS.gold;P.bn=(P.ba===bugun()?P.bn:0)+1;P.ba=bugun();P.gold+=a;save();s+=basHak()?' Bugün '+basHak()+' ödül hakkın kaldı.':' Bugünkü son ödülünü aldın.'}else s+=' Bugünkü 3 ödülünü almıştın, bu baskın ödülsüzdü.'}
   $('ep').textContent=s;gainLine(a,0,0);const A=$('again');A.disabled=false;A.textContent='Tekrar oyna';
   $('res').innerHTML=[[T.kills,'İndirdiğin haydut'],[Math.round(T.safe)+'%','Kasabanın kalan canı'],[hits+'/'+shots,'İsabet'],[T.deaths,'Vurulman']].map(r=>`<div class="h"><b>${r[0]}</b>${r[1]}</div>`).join('');
 }

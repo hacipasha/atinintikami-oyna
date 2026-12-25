@@ -63,7 +63,7 @@ button.alt{background:#4a2433;box-shadow:0 4px 0 #1d0c15}
 #row .place{flex:none;width:122px;height:1px}
 #row canvas{position:static;display:block;width:122px;height:min(34vh,250px);touch-action:pan-x;pointer-events:none}
 #row span{display:block;margin:0 4px;padding:7px 4px 8px;background:#5a2c36;border-radius:4px;box-shadow:0 3px 0 #2b1420;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#tbub{position:absolute;z-index:2;transform:translateX(-50%);width:max-content;max-width:170px;padding:7px 11px;border-radius:10px;background:#fff3dc;color:var(--ink);font-size:14px;font-weight:700;line-height:1.25;text-align:center;pointer-events:none;box-shadow:0 2px 0 #2b142055;animation:pop .22s ease-out}#tbub::after{content:"";position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:#fff3dc;border-bottom:0}@keyframes pop{from{opacity:0;transform:translateX(-50%) translateY(8px)}}
+.tbub{position:absolute;z-index:2;transform:translateX(-50%);width:max-content;max-width:170px;padding:7px 11px;border-radius:10px;background:#fff3dc;color:var(--ink);font-size:14px;font-weight:700;line-height:1.25;text-align:center;pointer-events:none;box-shadow:0 2px 0 #2b142055;animation:pop .22s ease-out}.tbub::after{content:"";position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:#fff3dc;border-bottom:0}@keyframes pop{from{opacity:0;transform:translateX(-50%) translateY(8px)}}
 #row .nm{display:flex;justify-content:center;align-items:center;gap:4px;margin:0;padding:0;background:none!important;box-shadow:none}#row .nm u{text-decoration:none;overflow:hidden;text-overflow:ellipsis}#row .nm svg{flex:none;width:21px;height:21px;margin:-3px 0}
 #row span small{display:block;font-size:13px;font-weight:500;color:#ffd9a5}
 #row .me span{background:var(--gold);color:var(--ink);box-shadow:0 3px 0 #a86a2c}#row .me small{color:#5a2c36}
@@ -328,7 +328,7 @@ body:has(#login:not([hidden])) #cb{display:none}
 <div id="toast" role="status" hidden></div>
 <div class="ui" id="menu">
   <header id="top"><button id="who"><i><canvas id="face"></canvas><b id="tl"></b></i><span id="tn"></span><svg id="tick" viewBox="0 0 24 24" aria-hidden="true"><path class="t" d="M12 1l2.900 2.200 3.600-.1 1 3.500 3 2-1.200 3.400 1.200 3.400-3 2-1 3.500-3.600-.1L12 23l-2.900-2.200-3.600.1-1-3.500-3-2L2.700 12 1.500 8.600l3-2 1-3.500 3.600.1z"/><path fill="none" stroke="#2b1420" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round" d="M7.500 12.300l3.200 3.200 5.900-6.500"/></svg></button><button class="pow" id="pw"><svg viewBox="0 0 17 22" aria-hidden="true"><path d="M10 0 0 13h6l-2 9L17 8h-7z"/></svg><span id="pn"></span><small id="pt"></small></button><span class="coin" id="gold" aria-label="Altın"></span></header>
-  <main class="tab" id="town"><h1>Atın İntikamı</h1><button id="count" aria-haspopup="dialog">Kasabaya bağlanılıyor</button><div id="row"></div><div id="tbub" hidden aria-hidden="true"></div><div id="side"><button id="gset" aria-label="Ayarlar"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#d9b48a" stroke="#1d0c15" stroke-width="2" stroke-linejoin="round"><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(0 24 24)"/><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(45 24 24)"/><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(90 24 24)"/><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(135 24 24)"/><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(180 24 24)"/><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(225 24 24)"/><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(270 24 24)"/><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(315 24 24)"/></g><circle cx="24" cy="24" r="14.500" fill="#d9b48a" stroke="#1d0c15" stroke-width="2"/><g fill="#d9b48a"><path d="M21 8h6l.6 5h-7.200z" transform="rotate(0 24 24)"/><path d="M21 8h6l.6 5h-7.200z" transform="rotate(45 24 24)"/><path d="M21 8h6l.6 5h-7.200z" transform="rotate(90 24 24)"/><path d="M21 8h6l.6 5h-7.200z" transform="rotate(135 24 24)"/><path d="M21 8h6l.6 5h-7.200z" transform="rotate(180 24 24)"/><path d="M21 8h6l.6 5h-7.200z" transform="rotate(225 24 24)"/><path d="M21 8h6l.6 5h-7.200z" transform="rotate(270 24 24)"/><path d="M21 8h6l.6 5h-7.200z" transform="rotate(315 24 24)"/></g><circle cx="24" cy="24" r="6.500" fill="#2b1420" stroke="#1d0c15" stroke-width="2"/><path fill="none" stroke="#fff0d2" stroke-width="2.500" stroke-linecap="round" d="M14 22a10.500 10.500 0 0 1 7-7.600"/></svg></button><button id="grank" aria-label="Sıralama"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="#1d0c15" stroke-width="7" d="M13 11H6q0 12 10 13M35 11h7q0 12-10 13"/><path fill="none" stroke="#e39a2d" stroke-width="3.500" d="M13 11H6q0 12 10 13M35 11h7q0 12-10 13"/><g stroke="#1d0c15" stroke-width="2" stroke-linejoin="round"><path fill="#d98a2b" d="M21 28h6v8h-6z"/><path fill="#8a4a2c" d="M13 36h22v8H13z"/><path fill="#ffc65c" d="M11 5h26q0 25-13 26Q11 30 11 5z"/></g><path fill="#fff0c4" d="M14.500 8h4q0 11 4 18-8-4-8-18z"/><path fill="#a3281c" d="m25.500 10 1.900 4 4.400.5-3.200 3 .8 4.300-3.900-2.100-3.900 2.100.8-4.300-3.200-3 4.400-.5z"/><path fill="#ffc65c" d="M18 39h12v2H18z"/></svg></button><button id="gshop" aria-label="Dükkân"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#1d0c15" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path fill="#b8543a" d="M8 6h32v38H8z"/><path fill="#7a2f24" d="M5 4h38v5H5z"/><path fill="#ffe0a0" d="M12 11h24v8H12z"/><path fill="#c8342a" d="M6.0 22h7.2v4q0 3.9600000000000004 -3.6 3.9600000000000004t-3.6 -3.9600000000000004z"/><path fill="#fff0d2" d="M13.2 22h7.2v4q0 3.9600000000000004 -3.6 3.9600000000000004t-3.6 -3.9600000000000004z"/><path fill="#c8342a" d="M20.4 22h7.2v4q0 3.9600000000000004 -3.6 3.9600000000000004t-3.6 -3.9600000000000004z"/><path fill="#fff0d2" d="M27.6 22h7.2v4q0 3.9600000000000004 -3.6 3.9600000000000004t-3.6 -3.9600000000000004z"/><path fill="#c8342a" d="M34.8 22h7.2v4q0 3.9600000000000004 -3.6 3.9600000000000004t-3.6 -3.9600000000000004z"/><path fill="#4a1f1a" d="M19 31h10v13H19z"/><path fill="#ffc65c" d="M11 32h5v6h-5zM32 32h5v6h-5z"/><path fill="#8a4a2c" d="M4 43h40v3.500H4z"/></g><path d="M15 15h18" stroke="#6b2a1e" stroke-width="2.600" stroke-dasharray="3.500 1.600"/></svg></button><button id="gev" aria-label="Etkinlikler"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#1d0c15" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path fill="#f6e3c0" d="M6 9h36v33H6z"/><path fill="#c63526" d="M6 9h36v10H6z"/><path fill="#ffc65c" d="M24.00 21.00L26.41 27.28L33.13 27.63L27.90 31.87L29.64 38.37L24.00 34.70L18.36 38.37L20.10 31.87L14.87 27.63L21.59 27.28z"/><path fill="#d9b48a" d="M13 4h4v9h-4zM31 4h4v9h-4z"/></g><path fill="#a86a2c" opacity=".35" d="M38 20h3v21h-3z"/><path stroke="#fff3bd" stroke-width="1.6" stroke-linecap="round" fill="none" d="M20.500 28.200l2.200-.4"/></svg></button><button id="gder" aria-label="Dereceli"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#1d0c15" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffc65c" d="M24.00 4.00L30.47 15.10L43.02 17.82L34.46 27.40L35.76 40.18L24.00 35.00L12.24 40.18L13.54 27.40L4.98 17.82L17.53 15.10z"/><circle fill="#e09a34" cx="24.00" cy="4.00" r="3"/><circle fill="#e09a34" cx="43.02" cy="17.82" r="3"/><circle fill="#e09a34" cx="35.76" cy="40.18" r="3"/><circle fill="#e09a34" cx="12.24" cy="40.18" r="3"/><circle fill="#e09a34" cx="4.98" cy="17.82" r="3"/><circle cx="24" cy="24" r="8" fill="#d8412f"/></g><path fill="none" stroke="#ffe9c4" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" d="M20 26l4-4 4 4"/><path fill="none" stroke="#fff3bd" stroke-width="1.6" stroke-linecap="round" d="M21 12.500l2-5"/></svg></button><button id="gdost" aria-label="Arkadaşlar"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#1d0c15" stroke-width="2.2" stroke-linejoin="round"><path fill="#2f8f8a" d="M22 41v-5q0-8 10.500-8T43 36v5z"/><circle cx="32.500" cy="20" r="6.400" fill="#d9966a"/><path fill="#8a5a3c" d="M22.500 16.500h20q-2 3-5 3h-10q-3 0-5-3zM27 16.500q.5-7 5.500-7t5.500 7z"/><path fill="#d8412f" d="M4 43v-6q0-9 12-9t12 9v6z"/><circle cx="16" cy="19.500" r="7.400" fill="#f0c09a"/><path fill="#ffc65c" d="M3.500 15.500h25q-2.500 3.700-6.500 3.700H10q-4 0-6.500-3.700zM9 15.500q.8-9 7-9t7 9z"/></g></svg></button></div></main>
+  <main class="tab" id="town"><h1>Atın İntikamı</h1><button id="count" aria-haspopup="dialog">Kasabaya bağlanılıyor</button><div id="row"></div><div id="side"><button id="gset" aria-label="Ayarlar"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#d9b48a" stroke="#1d0c15" stroke-width="2" stroke-linejoin="round"><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(0 24 24)"/><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(45 24 24)"/><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(90 24 24)"/><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(135 24 24)"/><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(180 24 24)"/><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(225 24 24)"/><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(270 24 24)"/><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(315 24 24)"/></g><circle cx="24" cy="24" r="14.500" fill="#d9b48a" stroke="#1d0c15" stroke-width="2"/><g fill="#d9b48a"><path d="M21 8h6l.6 5h-7.200z" transform="rotate(0 24 24)"/><path d="M21 8h6l.6 5h-7.200z" transform="rotate(45 24 24)"/><path d="M21 8h6l.6 5h-7.200z" transform="rotate(90 24 24)"/><path d="M21 8h6l.6 5h-7.200z" transform="rotate(135 24 24)"/><path d="M21 8h6l.6 5h-7.200z" transform="rotate(180 24 24)"/><path d="M21 8h6l.6 5h-7.200z" transform="rotate(225 24 24)"/><path d="M21 8h6l.6 5h-7.200z" transform="rotate(270 24 24)"/><path d="M21 8h6l.6 5h-7.200z" transform="rotate(315 24 24)"/></g><circle cx="24" cy="24" r="6.500" fill="#2b1420" stroke="#1d0c15" stroke-width="2"/><path fill="none" stroke="#fff0d2" stroke-width="2.500" stroke-linecap="round" d="M14 22a10.500 10.500 0 0 1 7-7.600"/></svg></button><button id="grank" aria-label="Sıralama"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="#1d0c15" stroke-width="7" d="M13 11H6q0 12 10 13M35 11h7q0 12-10 13"/><path fill="none" stroke="#e39a2d" stroke-width="3.500" d="M13 11H6q0 12 10 13M35 11h7q0 12-10 13"/><g stroke="#1d0c15" stroke-width="2" stroke-linejoin="round"><path fill="#d98a2b" d="M21 28h6v8h-6z"/><path fill="#8a4a2c" d="M13 36h22v8H13z"/><path fill="#ffc65c" d="M11 5h26q0 25-13 26Q11 30 11 5z"/></g><path fill="#fff0c4" d="M14.500 8h4q0 11 4 18-8-4-8-18z"/><path fill="#a3281c" d="m25.500 10 1.900 4 4.400.5-3.200 3 .8 4.300-3.900-2.100-3.900 2.100.8-4.300-3.200-3 4.400-.5z"/><path fill="#ffc65c" d="M18 39h12v2H18z"/></svg></button><button id="gshop" aria-label="Dükkân"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#1d0c15" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path fill="#b8543a" d="M8 6h32v38H8z"/><path fill="#7a2f24" d="M5 4h38v5H5z"/><path fill="#ffe0a0" d="M12 11h24v8H12z"/><path fill="#c8342a" d="M6.0 22h7.2v4q0 3.9600000000000004 -3.6 3.9600000000000004t-3.6 -3.9600000000000004z"/><path fill="#fff0d2" d="M13.2 22h7.2v4q0 3.9600000000000004 -3.6 3.9600000000000004t-3.6 -3.9600000000000004z"/><path fill="#c8342a" d="M20.4 22h7.2v4q0 3.9600000000000004 -3.6 3.9600000000000004t-3.6 -3.9600000000000004z"/><path fill="#fff0d2" d="M27.6 22h7.2v4q0 3.9600000000000004 -3.6 3.9600000000000004t-3.6 -3.9600000000000004z"/><path fill="#c8342a" d="M34.8 22h7.2v4q0 3.9600000000000004 -3.6 3.9600000000000004t-3.6 -3.9600000000000004z"/><path fill="#4a1f1a" d="M19 31h10v13H19z"/><path fill="#ffc65c" d="M11 32h5v6h-5zM32 32h5v6h-5z"/><path fill="#8a4a2c" d="M4 43h40v3.500H4z"/></g><path d="M15 15h18" stroke="#6b2a1e" stroke-width="2.600" stroke-dasharray="3.500 1.600"/></svg></button><button id="gev" aria-label="Etkinlikler"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#1d0c15" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path fill="#f6e3c0" d="M6 9h36v33H6z"/><path fill="#c63526" d="M6 9h36v10H6z"/><path fill="#ffc65c" d="M24.00 21.00L26.41 27.28L33.13 27.63L27.90 31.87L29.64 38.37L24.00 34.70L18.36 38.37L20.10 31.87L14.87 27.63L21.59 27.28z"/><path fill="#d9b48a" d="M13 4h4v9h-4zM31 4h4v9h-4z"/></g><path fill="#a86a2c" opacity=".35" d="M38 20h3v21h-3z"/><path stroke="#fff3bd" stroke-width="1.6" stroke-linecap="round" fill="none" d="M20.500 28.200l2.200-.4"/></svg></button><button id="gder" aria-label="Dereceli"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#1d0c15" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffc65c" d="M24.00 4.00L30.47 15.10L43.02 17.82L34.46 27.40L35.76 40.18L24.00 35.00L12.24 40.18L13.54 27.40L4.98 17.82L17.53 15.10z"/><circle fill="#e09a34" cx="24.00" cy="4.00" r="3"/><circle fill="#e09a34" cx="43.02" cy="17.82" r="3"/><circle fill="#e09a34" cx="35.76" cy="40.18" r="3"/><circle fill="#e09a34" cx="12.24" cy="40.18" r="3"/><circle fill="#e09a34" cx="4.98" cy="17.82" r="3"/><circle cx="24" cy="24" r="8" fill="#d8412f"/></g><path fill="none" stroke="#ffe9c4" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" d="M20 26l4-4 4 4"/><path fill="none" stroke="#fff3bd" stroke-width="1.6" stroke-linecap="round" d="M21 12.500l2-5"/></svg></button><button id="gdost" aria-label="Arkadaşlar"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#1d0c15" stroke-width="2.2" stroke-linejoin="round"><path fill="#2f8f8a" d="M22 41v-5q0-8 10.500-8T43 36v5z"/><circle cx="32.500" cy="20" r="6.400" fill="#d9966a"/><path fill="#8a5a3c" d="M22.500 16.500h20q-2 3-5 3h-10q-3 0-5-3zM27 16.500q.5-7 5.500-7t5.500 7z"/><path fill="#d8412f" d="M4 43v-6q0-9 12-9t12 9v6z"/><circle cx="16" cy="19.500" r="7.400" fill="#f0c09a"/><path fill="#ffc65c" d="M3.500 15.500h25q-2.500 3.700-6.500 3.700H10q-4 0-6.500-3.700zM9 15.500q.8-9 7-9t7 9z"/></g></svg></button></div></main>
   <main class="tab" id="wear" hidden><div class="stage"><canvas id="big"></canvas></div>
     <div class="sheet fit"><div class="chips" id="parts" role="group" aria-label="Bölüm"></div><div class="grid" id="items"></div><button id="buy" hidden></button><p class="note" id="wn"></p></div></main>
   <main class="tab" id="prof" hidden><div class="stage"><canvas id="big2"></canvas></div>
@@ -465,6 +465,9 @@ body:has(#login:not([hidden])) #cb{display:none}
 {
 const $=i=>document.getElementById(i), cv=$('c');
 let g=cv.getContext('2d');
+// One clock for every phone, and chance that falls the same on all of them: the same words give the same numbers.
+var saatFark=0;function ortak(){return Date.now()+saatFark}
+const tohum=t=>{let h=2166136261;for(const c of String(t))h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let q=Math.imul(h^h>>>15,1|h);q=q+Math.imul(q^q>>>7,61|q)^q;return((q^q>>>14)>>>0)/4294967296}};
 const rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), D=Math.PI/180;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -1292,7 +1295,7 @@ function town(all){
   dostSync();
   if(st==='menu')tabs(true);
 }
-$('row').addEventListener('scroll',()=>{rowMoved=performance.now();if(!$('tbub').hidden)$('tbub').hidden=true},{passive:true});
+$('row').addEventListener('scroll',()=>{rowMoved=performance.now();document.querySelectorAll('.tbub').forEach(b=>b.remove())},{passive:true});
 roomReady.then(room=>{
   if(!room){$('count').textContent='Çevrimdışısın, botlar burada';return}
   lobby=room;here();settled=1;setTimeout(townSettle,2500);
@@ -1302,60 +1305,79 @@ roomReady.then(room=>{
 const BUSY=['','Düelloda...','Uzakta','Rakip bekliyor','Dönüyor']; // 2 = screen off, the rest wear the sign
 const taken=c=>!!c.busy&&c.busy!==2;
 // ---- Life in town. The bots of the computer are always somewhere: 19 stand in the street (HAYAT.sira, one place each), some are
-// in the saloon (ic), the others are away for a while (yol). They change places, duel, talk. Every phone has its own, nothing is sent.
-const HAYAT={sira:[0,4,1,13,3,6,14,2,7,21,5,18,9,16,8,31,10,23,11],ic:new Map(),yol:[],d:null,dn:6000,sn:4000,icn:9000,sz:0};
+// in the saloon (ic), the others are away for a while (yol). They change places, duel, talk. Nothing is sent: it is
+// played from the shared clock with seeded chance (ilerle), so every phone in the same town sees the same thing. Nothing in
+// there may depend on the viewer: no Math.random, no screen, no players.
+const HAYAT={sira:[0,4,1,13,3,6,14,2,7,21,5,18,9,16,8,31,10,23,11],ic:new Map(),yol:[],d:null,g:null,key:'',ver:0,olay:[]},SIRA0=[...HAYAT.sira],BLOK=6*36e5;
 const SALON=['Bir limonata daha!','Piyanoyu kim çalacak?','Dün gece çok konuştun sen.','Bu masa benim.','Kâğıtları kim kardı?','Burada silah çekilmez.','Şerefe!','Kasabada yeni yüzler var.','Bana trenden bahsetme.','Turnuvaya yazıldın mı?','Atımı dışarı bağladım.','Bu şapkayı kumarda kazandım.','Duydunuz mu, altın bulmuşlar.','Yarın gün doğarken görüşürüz.'];
 const LAF=[['Var mısın bir ele?','Sen önce kemerini bağla.'],['Atım seninkinden hızlı.','Senin at topallıyor.'],['Bu kasaba ikimize dar.','O zaman sen git.'],['Dün beni vuramadın.','Güneş gözüme girdi.'],['Şapkan yamuk.','Bıyığın da öyle.'],['Trene bilet aldın mı?','Ben trene biletsiz binerim.'],['Rulet masası kurulmuş.','Benden uzak dursun.'],['Elin niye titriyor?','Kahveden, kahveden.'],['Borcunu unutma.','Hangi borç?'],['Yağmur yağar mı?','Buraya mı? Yağmaz.']];
-{const H=HAYAT,o=[12,15,17,19,20,22,30,24,25,26,27,28,29,32,33];o.forEach((i,n)=>{if(n<7)H.ic.set(i,{x:14+n*12,y:74+n*5%15,s:null,e:null,next:0,cik:0});else H.yol.push(i)})}
+function hayatKur(blok,key){
+  const H=HAYAT,t=blok*BLOK,z=H.r=tohum('hayat'+key);H.key=key;H.sira=[...SIRA0];H.ic=new Map();H.yol=[];H.d=H.g=null;H.olay=[];H.sz=0;H.ver++;
+  [12,15,17,19,20,22,30,24,25,26,27,28,29,32,33].forEach((i,n)=>{if(n<7)H.ic.set(i,{x:14+n*12,y:74+n*5%15,s:null,e:null,next:t+Math.floor(z()*6000),cik:0});else H.yol.push(i)});
+  H.dn=t+6000;H.sn=t+4000;H.icn=t+9000;H.kn=Math.ceil((ortak()-1500)/5200);
+}
 // a bot's ranked points and record: from his level, the record grows a little every day
 const botRp=f=>Math.min(2000,Math.round(30*f.lv+2.2*f.lv*f.lv)),botGun=()=>clamp(Math.floor((Date.now()-1798156800000)/864e5),0,200);
 const botKart=(f,i)=>{const n=Math.round(4+f.lv*1.5+botGun()*(.3+f.lv*.03)),q=.3+.5*Math.min(1,f.lv/26);return{bot:i,name:f.name,look:f.look,be:f.react,w:Math.round(n*q),l:n-Math.round(n*q),bo:f.prize}};
 const botu=i=>({...FOES[i],bot:i,rp:botRp(FOES[i]),busy:HAYAT.d&&(HAYAT.d.a===i||HAYAT.d.b===i)?1:0,sub:'Bot, '+FOES[i].tag.toLocaleLowerCase('tr')});
 const rowEl=i=>ROWEL.get('b'+i)?.b,gorunur=e=>{if(!e?.isConnected)return false;const q=e.getBoundingClientRect(),m=(q.left+q.right)/2;return m>50&&m<innerWidth-50};
-const al=L=>L.splice(Math.floor(Math.random()*L.length),1)[0];
-function hayat(){
-  const H=HAYAT,now=performance.now();if(st!=='menu'||document.hidden||gate)return;
-  const dur=now-rowMoved>1500&&!card&&!invite,sokak=tab==='town',yer=Math.max(0,CAP-1-townies().length);
-  // two in the street go to a duel and come back
-  if(H.d){if(now>H.d.son){const {a,b}=H.d;H.d=null;H.dn=now+rnd(9000,20000);if(sokak){row();const w=Math.random()<.5?a:b,l=w===a?b:a;setTimeout(()=>{if(gorunur(rowEl(w)))konus(w,['Bir daha çekerim.','Çok yavaşsın!','Bu iş böyle yapılır.'][Math.floor(rnd(0,3))],2);else if(gorunur(rowEl(l)))konus(l,'Bu sefer kaydım.',1)},500)}}}
-  else if(now>H.dn&&yer>4){const i=1+Math.floor(rnd(0,yer-2)),a=H.sira[i],b=H.sira[i+1];if(a!==card?.bot&&b!==card?.bot){H.d={a,b,son:now+rnd(12000,22000)};if(sokak)row()}}
-  // one leaves his place and another takes it; the first place is kept, so there is always an easy rival at hand
-  if(now>H.sn&&(dur||!sokak)&&yer>3){
-    H.sn=now+rnd(5000,10000);const L=[...Array(yer).keys()].slice(1).filter(n=>H.sira[n]!==H.d?.a&&H.sira[n]!==H.d?.b),V=L.filter(n=>gorunur(rowEl(H.sira[n]))),n=(V.length&&Math.random()<.5?V:L)[Math.floor(rnd(0,(V.length&&Math.random()<.5?V:L).length))],F=H.yol;
-    if(n!=null&&F.length){const c=F[Math.floor(rnd(0,F.length))],old=H.sira[n],e=rowEl(old),swap=()=>{if(H.sira[n]!==old||!H.yol.includes(c)||H.d&&(H.d.a===old||H.d.b===old))return;H.sira[n]=c;H.yol.splice(H.yol.indexOf(c),1,old);if(st==='menu'&&tab==='town')row()};
-      if(sokak&&!calm&&gorunur(e)){e.classList.add('git');setTimeout(()=>{e.classList.remove('git');swap()},750)}else swap()}}
-  // the saloon
-  if(now>H.icn){H.icn=now+rnd(9000,18000);const F=[...H.yol];
-    if(F.length&&H.ic.size<9){const i=al(F);H.yol.splice(H.yol.indexOf(i),1);H.ic.set(i,{x:8,y:80,s:null,e:null,next:now+900,cik:0})}
-    if(H.ic.size>6){const L=[...H.ic].filter(([,v])=>!v.cik),[,v]=L[Math.floor(rnd(0,L.length))]||[];if(v){v.cik=now+Math.hypot(v.x-8,(v.y-80)*1.4)*75+400;v.x=8;v.y=80}}}
-  for(const [i,v] of H.ic){
-    if(v.cik){if(now>v.cik&&card?.bot!==i){H.ic.delete(i);H.yol.push(i)}continue}
-    if(now<v.next)continue;v.next=now+rnd(3500,9500);const z=Math.random();
-    if(z<.45){let en=-1,q;for(let n=0;n<24;n++){const x=rnd(8,92),y=rnd(73,89),d=Math.min(Math.hypot(x-INN.x,(y-INN.y)*2),...[...H.ic].map(([j,o])=>j===i?99:Math.hypot(x-o.x,(y-o.y)*2)));if(d>en){en=d;q=[x,y]}}[v.x,v.y]=q;v.next+=1500}
-    else if(z<.72){if(now>H.sz){H.sz=now+2300;v.s=[now,SALON[Math.floor(rnd(0,SALON.length))]]}}
-    else v.e=[now,Math.floor(rnd(0,4))];
+// Plays the town up to this moment. Everything happens in order of its time, so it does not matter when a phone joined.
+function ilerle(){
+  const H=HAYAT,T=ortak(),blok=Math.floor(T/BLOK),key=myTown+'|'+blok;if(H.key!==key||T<H.son-5000)hayatKur(blok,key);H.son=T;
+  const a=(x,y)=>x+Math.floor(H.r()*(y-x)),de=(e,o)=>{if(T-e<1500)H.olay.push(o)};
+  for(;;){
+    let e=H.d?H.d.son:H.dn,k=0,w=null,wi;const en=(t,q)=>{if(t<e){e=t;k=q;return true}};
+    en(H.g?H.g.t:H.sn,1);en(H.icn,2);for(const [i,v] of H.ic)if(en(v.cik||v.next,3)){w=v;wi=i}en(H.kn*5200,4);
+    if(e>T)break;
+    if(k===4){if(T-e<1500)laflar(H.kn);else H.kn=Math.max(H.kn,Math.floor((T-1500)/5200));H.kn++;continue}
+    H.ver++;
+    if(k===0){ // two in the street go to a duel and come back
+      if(H.d){de(e,{k:'laf',i:H.r()<.5?H.d.a:H.d.b,t:['Bir daha çekerim.','Çok yavaşsın!','Bu iş böyle yapılır.'][a(0,3)],m:2,g:'d',w:500});H.d=null;H.dn=e+a(9000,20000)}
+      else{const n=a(1,H.sira.length-1);if(H.g&&(H.g.n===n||H.g.n===n+1))H.dn=e+2000;else H.d={a:H.sira[n],b:H.sira[n+1],son:e+a(12000,22000)}}
+    }else if(k===1){ // one leaves his place and another takes it; the first place is kept, so there is always an easy rival at hand
+      if(H.g){const {n,c,old}=H.g;H.g=null;H.sira[n]=c;H.yol.splice(H.yol.indexOf(c),1,old)}
+      else{H.sn=e+a(4000,8000);const n=a(1,H.sira.length),old=H.sira[n];if(H.d?.a!==old&&H.d?.b!==old&&H.yol.length){H.g={n,old,c:H.yol[a(0,H.yol.length)],t:e+750};de(e,{k:'git',i:old})}}
+    }else if(k===2){ // in and out of the saloon
+      H.icn=e+a(9000,18000);const F=H.yol.filter(i=>i!==H.g?.c);
+      if(F.length&&H.ic.size<9){const i=F[a(0,F.length)];H.yol.splice(H.yol.indexOf(i),1);H.ic.set(i,{x:8,y:80,s:null,e:null,next:e+900,cik:0})}
+      if(H.ic.size>6){const L=[...H.ic.values()].filter(v=>!v.cik),v=L[a(0,L.length)];if(v){v.cik=e+Math.round(uz(v.x-8,(v.y-80)*1.4)*75)+400;v.x=8;v.y=80}}
+    }else if(w.cik){H.ic.delete(wi);H.yol.push(wi)}
+    else{
+      w.next=e+a(3500,9500);const z=H.r();
+      if(z<.45){let en_=-1,q;for(let n=0;n<16;n++){const x=a(8,93),y=a(73,90);let d=99;for(const [j,o] of H.ic)if(j!==wi)d=Math.min(d,uz(x-o.x,(y-o.y)*2));if(d>en_){en_=d;q=[x,y]}}[w.x,w.y]=q;w.next+=1500}
+      else if(z<.72){if(e>H.sz){H.sz=e+2300;w.s=[e,SALON[a(0,SALON.length)]]}}
+      else w.e=[e,a(0,4)];
+    }
   }
-  if(tab==='inn')innDraw();
 }
-setInterval(hayat,1000);
+const uz=(x,y)=>Math.sqrt(x*x+y*y); // exact on every phone, unlike Math.hypot
+// Every fourth in the street says something at the same moment, so two bubbles are never side by side.
+function laflar(k){
+  const H=HAYAT,z=tohum('laf'+myTown+'|'+k),h=Math.floor(z()*4),mesgul=i=>i==null||H.d&&(H.d.a===i||H.d.b===i),bir=L=>L[Math.floor(z()*L.length)];
+  for(let n=h,g=0;n<H.sira.length;n+=4,g++){
+    const i=H.sira[n],j=H.sira[n+1],q=z(),[A,B]=bir(LAF),S=bir(SAYINGS),m=z()<.5?1:2;if(q>.8||mesgul(i))continue;
+    if(q<.36&&!mesgul(j)){H.olay.push({k:'laf',i,t:A,m:1,g},{k:'laf',i:j,t:B,m,g,w:2300})}
+    else H.olay.push(q>.7?{k:'laf',i,t:'♪ ♫ ♪',m:3,g}:{k:'laf',i,t:S,m:1,g});
+  }
+}
+let hayatVer=0;
+function hayat(){
+  if(st!=='menu'||document.hidden||gate)return;const H=HAYAT;ilerle();
+  for(const o of H.olay.splice(0)){if(o.k==='git'){const e=rowEl(o.i);if(tab==='town'&&!calm&&e)e.classList.add('git')}else if(o.w)setTimeout(()=>konus(o.i,o.t,o.m,o.g),o.w);else konus(o.i,o.t,o.m,o.g)}
+  const b=Math.floor(ortak()/16000);if(tab==='inn'&&b!==innLine){innLine=b;innKeeper(INNKEEP[b%INNKEEP.length])}
+  if(hayatVer===H.ver)return;hayatVer=H.ver;
+  if(tab==='town')row();else if(tab==='inn')innDraw();
+}
+setInterval(hayat,250);
+if(!onClaude&&/^http/.test(location.protocol)){const t0=Date.now();fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(q=>{const t1=Date.now(),d=Date.parse(q.headers.get('date')),f=d+500-(t0+t1)/2;if(f===f&&t1-t0<4000&&Math.abs(f)>1500)saatFark=Math.round(f)}).catch(()=>{})}
 // one of them says something and moves to it: k as in the saloon, 1 nod 2 laugh 3 dance
-function konus(i,text,k){
-  const e=rowEl(i),b=$('tbub'),up=$('town').getBoundingClientRect();if(!gorunur(e)||st!=='menu'||tab!=='town'||card||invite)return;const q=e.getBoundingClientRect();
-  b.hidden=true;void b.offsetWidth;b.textContent=text;b.hidden=false;b.style.left=clamp((q.left+q.right)/2,90,innerWidth-90)-up.left+'px';b.style.bottom=up.bottom-q.top+2+'px';clearTimeout(bubT);bubT=setTimeout(()=>b.hidden=true,3000);kipir(e,k);
+function konus(i,text,k,g){
+  const e=rowEl(i),T=$('town'),up=T.getBoundingClientRect();if(!gorunur(e)||st!=='menu'||tab!=='town'||card||invite)return;const q=e.getBoundingClientRect(),x=(q.left+q.right)/2;
+  document.querySelectorAll('.tbub').forEach(b=>{if(b.dataset.g===String(g)||Math.abs(+b.dataset.x-x)<172)b.remove()});
+  const b=document.createElement('div');b.className='tbub';b.setAttribute('aria-hidden','true');b.dataset.g=g;b.dataset.x=x;b.textContent=text;b.style.left=clamp(x,90,innerWidth-90)-up.left+'px';b.style.bottom=up.bottom-q.top+2+'px';T.append(b);setTimeout(()=>b.remove(),3000);kipir(e,k);
 }
 function kipir(e,k){if(calm||!k)return;e.classList.remove('e1','e2','e3');void e.offsetWidth;e.classList.add('e'+k);setTimeout(()=>e.classList.remove('e'+k),3600)}
-// Now and then one of them in view says something, so the street is not silent.
 const SAYINGS=['Elin titremesin de.','Bugün hava düello havası.','Var mısın bir ele?','Zil çalmadan çekme sakın!','Benden hızlısı yok bu kasabada.','Bakma öyle, çekerim.','Atım nerede benim?','Bu kasaba ikimize dar.','Şapkan güzelmiş.','Gözünü kırpma.','Bir kahveye oynayalım mı?','Dün üç kişiyi devirdim.','Tozlu günler bunlar.','Tabancan paslanmasın.','Kaçan korkaktır!','Hadi bakalım, göster kendini.','Dereceliye giriyorum, gelen var mı?','Ölümsüz\'ü yenen çıkmadı daha.','Rulette bir daha oynamam.','Bugün üç kurşun da ıskaladı beni.','Güneş batıyor, eller kılıfa.','Trenin düdüğünü duydun mu?','Çizmelerim yeni, basma.','Şerif nerede yine?','Bir düello, bir kahve.','Sıralamada adımı gördün mü?'];
-let saidLast='',bubT=0;
-function chatter(){
-  if(st!=='menu'||tab!=='town'||document.hidden||gate||card||invite)return;
-  const H=HAYAT,V=H.sira.filter(i=>gorunur(rowEl(i))&&i!==H.d?.a&&i!==H.d?.b);if(!V.length)return;
-  const n=Math.floor(rnd(0,V.length)),i=V[n],j=V[n+1]??V[n-1],z=Math.random();
-  if(j!=null&&z<.45){const [a,b]=LAF[Math.floor(rnd(0,LAF.length))];konus(i,a,1);setTimeout(()=>konus(j,b,Math.random()<.5?1:2),2300);return}
-  if(z>.86){konus(i,'♪ ♫ ♪',3);return}
-  const S=SAYINGS.filter(t=>t!==saidLast);konus(i,saidLast=S[Math.floor(rnd(0,S.length))],1);
-}
-(function again(){setTimeout(()=>{chatter();again()},5200+Math.random()*3500)})();
 function people(){
   return[{me:1,name:nameOf(),look:P.look,sub:'Sen',rp:P.rp},
     ...townies().map(c=>({...c,on:1,sub:c.mine?'Diğer ekranın':'Seviye '+level(c.xp)})),
@@ -1420,7 +1442,7 @@ function pickOne(p,don){backTown=null;kartDost=don===true;card=p;tabs()} // don:
 // presence (b) like the town chat, so nothing is kept. The barkeeper and the bots (HAYAT.ic) belong to the house.
 const INNKEEP=['Silahlar kılıfta kalsın, burası barış yeri.','Bir oyuncuya dokun, meydan oku.','Yere dokun, oraya yürürsün.','Piyanist yine geç kaldı.','Kaybeden ısmarlar, kasabanın kuralı bu.'];
 const MUG='<svg viewBox="0 0 38 38" aria-label="Kadeh kaldırdı"><path fill="none" stroke="#2b1420" stroke-width="4" d="M25 16h5q4 0 4 5t-4 6h-5"/><path fill="#ffc65c" stroke="#2b1420" stroke-width="2.5" d="M8 13h18v20H8z"/><path fill="#fff" stroke="#2b1420" stroke-width="2.5" d="M6 14q-2-7 5-7 3-5 8-1 7-1 8 4 1 4-3 4z"/></svg>';
-const guys=new Map();let innTalk=0,innLine=0,innTop=0;
+const guys=new Map();let innLine=0,innTop=0;
 function innRead(b){
   if(!b||typeof b!=='object')return null;
   const m=(a,f)=>Array.isArray(a)&&Number.isFinite(a[0])&&f(a[1])?[a[0],a[1]]:null;
@@ -1458,6 +1480,7 @@ function innGuy(id,p,b){
 function innDraw(){
   const L=[...townies().filter(c=>c.b),...[...HAYAT.ic].map(([i,b])=>({...botu(i),busy:0,peer:'b'+i,b}))],kisi=L.filter(c=>c.bot==null).length,K=$('innk'),ids=new Set(['me',...L.map(c=>c.peer)]);
   for(const [k,n] of guys)if(k!=='keep'&&!ids.has(k)){clearTimeout(n.bt);n.l.remove();n.el.remove();guys.delete(k)}
+  const yeni=guys.has('me')&&L.find(c=>c.bot==null&&!guys.has(c.peer)&&!muted.has(c.peer));if(yeni)setTimeout(()=>innKeeper('Hoş geldin '+yeni.name+'!'),900);
   innGuy('me',{me:1,name:nameOf(),look:P.look},INN);for(const c of L)innGuy(c.peer,c,c.b);
   $('innn').textContent=(lobby?kisi+1+' oyuncu, ':'Çevrimdışısın, ')+HAYAT.ic.size+' bot içeride';
   if(!guys.has('keep')&&$('inw').clientHeight>80){
@@ -1474,16 +1497,17 @@ function doorIn(){
   D.hidden=true;void D.offsetWidth;D.hidden=false;audio();snd.door();clearTimeout(doorT);doorT=setTimeout(doorShut,1560);
 }
 function innEnter(){
-  INN.x=Math.round(rnd(22,74));INN.y=Math.round(rnd(76,88));INN.s=INN.e=null;go2('inn');
+  ilerle();{let en=-1;const L=[...HAYAT.ic.values(),...townies().filter(c=>c.b).map(c=>c.b)];for(let n=0;n<24;n++){const x=Math.round(rnd(22,74)),y=Math.round(rnd(76,88)),d=Math.min(99,...L.map(o=>uz(x-o.x,(y-o.y)*2)));if(d>en){en=d;INN.x=x;INN.y=y}}} // where nobody stands
+  INN.s=INN.e=null;go2('inn');
   const R=$('inr');R.scrollLeft=R.scrollWidth*INN.x/100-R.clientWidth/2;doorIn();
-  innLine=0;setTimeout(()=>innKeeper('Hoş geldin '+nameOf()+'!'),calm?500:1600);
-  clearInterval(innTalk);innTalk=setInterval(()=>innKeeper(INNKEEP[innLine++%INNKEEP.length]),16000);
+  innLine=Math.floor(ortak()/16000);setTimeout(()=>innKeeper('Hoş geldin '+nameOf()+'!'),calm?500:1600);
 }
-function innOut(){doorShut();clearInterval(innTalk);for(const n of guys.values()){clearTimeout(n.bt);if(n.el.contains($('innk')))$('inw').append($('innk'));n.l.remove();n.el.remove()}guys.clear()}
+function innOut(){doorShut();for(const n of guys.values()){clearTimeout(n.bt);if(n.el.contains($('innk')))$('inw').append($('innk'));n.l.remove();n.el.remove()}guys.clear()}
 function stat(id,L){$(id).innerHTML=L.map(q=>`<div><b>${q[0]}</b>${q[1]}</div>`).join('')}
 function go2(t){if(t!=='ranked')unseek();tqStop();$('dost').hidden=true;$('evs').hidden=$('set').hidden=$('tows').hidden=true;const was=tab;tab=t;tryOn=null;if(fit&&t!=='wear'&&t!=='shop'){fit=null;toast('Kaydetmediğin değişiklik geri alındı.')}card=null;engOpen=false;if(t==='rank')by='w';if(t==='shop'&&part==='skin')part='hat';tabs();$('items').scrollTop=0;if(was!==t&&(was==='inn'||t==='inn')){if(was==='inn')innOut();here();chatBtn()}}
 // Draws whichever tab is open. live = only people changed, so leave the other tabs alone.
 function tabs(live){
+  ilerle();
   bar();
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===(tab==='rank'||tab==='ranked'?'town':tab)));
   $('town').hidden=tab!=='town';$('wear').hidden=tab!=='wear'&&tab!=='shop';$('prof').hidden=tab!=='prof';$('rank').hidden=tab!=='rank';$('ranked').hidden=tab!=='ranked';if(tab==='ranked')derece();$('team').hidden=tab!=='team';$('inn').hidden=tab!=='inn';if(tab==='inn')innDraw();if(tab==='rank')ranks();if(tab==='team'){$('tmn').textContent=nameOf();sprite($('tme'),{look:P.look})}
@@ -1904,7 +1928,7 @@ function hear(room,who,name,look,list){
     if(!Array.isArray(m)||!Number.isFinite(m[0])||typeof m[1]!=='string')continue;
     const key=room+who+m[0];if(said.has(key))continue;said.add(key);
     const text=tidy(m[1]);if(!text||muted.has(who)||Date.now()-m[0]>12*60e3)continue;
-    tell(room,{who,name,look,text});
+    tell(room,{who,name,look,text});if(room==='g')botCevap(m[0],text);
   }
 }
 function tell(room,m){
@@ -1944,14 +1968,17 @@ function chatSend(){
   saidAt=now;$('ci').value='';C.mine=[...C.mine,[now,text]].slice(-4);
   if(chatRoom==='t')dsend({c:C.mine});else here({c:C.mine});
   tell(chatRoom,{who:'me',mine:true,text});
-  if(chatRoom==='g'&&Math.random()<.7)setTimeout(()=>botYaz(text),rnd(2500,6000));
+  if(chatRoom==='g')botCevap(now,text,1);
 }
-const CEVAP=['Hadi o zaman, sokakta bekliyorum.','Laf çok, icraat yok.','Aynen öyle.','Sen onu benim tabancama anlat.','Haha, güzel dedin.','Ben de tam onu diyecektim.','Salona gel, konuşuruz.','Önce bir düello, sonra sohbet.'],SELAM=['Selam, hoş geldin!','Selam kovboy.','Ooo, kimler gelmiş!'];let botT=0;
-function botYaz(soru){
-  const i=Math.floor(rnd(0,FOES.length)),L=soru?/(^|\s)(selam|merhaba|sa|slm|hey|naber)/i.test(soru)?SELAM:CEVAP:SAYINGS,C=CHAT.g,n=C.new;if(muted.has('b'+i))return;
-  tell('g',{who:'b'+i,name:FOES[i].name+' (bot)',look:FOES[i].look,text:L[Math.floor(rnd(0,L.length))]});if(!soru){C.new=n;badges()}
+const CEVAP=['Hadi o zaman, sokakta bekliyorum.','Laf çok, icraat yok.','Aynen öyle.','Sen onu benim tabancama anlat.','Haha, güzel dedin.','Ben de tam onu diyecektim.','Salona gel, konuşuruz.','Önce bir düello, sonra sohbet.'],SELAM=['Selam, hoş geldin!','Selam kovboy.','Ooo, kimler gelmiş!'];let botK=0;
+function botYaz(soru,z,ses){
+  const i=Math.floor(z()*FOES.length),L=soru?/(^|\s)(selam|merhaba|sa|slm|hey|naber)/i.test(soru)?SELAM:CEVAP:SAYINGS,text=L[Math.floor(z()*L.length)],C=CHAT.g,n=C.new;if(muted.has('b'+i))return;
+  const B=C.log.filter(m=>m.bot);if(B.length>11)C.log.splice(C.log.indexOf(B[0]),1); // they must not push the players' words out
+  tell('g',{who:'b'+i,bot:1,name:FOES[i].name+' (bot)',look:FOES[i].look,text});if(!ses){C.new=n;badges()}
 }
-setInterval(()=>{const now=performance.now();if(chatOpen&&chatRoom==='g'&&!document.hidden&&now>botT){if(botT)botYaz('');botT=now+rnd(9000,20000)}},1000);
+// An answer hangs on the message it answers, so everybody who hears the one sees the same other.
+function botCevap(at,text,ses){const z=tohum('cevap'+at);if(z()<.7)setTimeout(()=>botYaz(text,z,ses),Math.max(200,Math.min(6000,at+2500+z()*3500-ortak())))}
+setInterval(()=>{if(!lobby||document.hidden)return;const k=Math.floor(ortak()/25000);for(let n=Math.max(botK+1,k-4);n<=k;n++)botYaz('',tohum('sohbet'+n));botK=k},1000);
 // ---- Two against two. Seats 0 and 1 are one team, 2 and 3 the other. Everything travels as presence.
 // Each phone publishes only what its own player did; the host adds the seats, the bell, the bots and
 // the result (G). Health is never sent: everyone works it out from the same damage counters.
@@ -2374,7 +2401,7 @@ const rail=(F,S)=>{S('#4a2433',6,'M-50 0 L-50 38 M50 0 L50 38');S('#5a2c36',6,'M
 const lamp=(F,S)=>{F('#6e303855','M-8 0 Q10 -4 26 0 Q10 4 -8 0Z');S('#2b1420',5,'M0 0 L0 116 M0 112 Q14 122 22 110');const G=g.createRadialGradient(22,98,2,22,98,34);G.addColorStop(0,'#ffe9a8b0');G.addColorStop(1,'#ffe9a800');g.fillStyle=G;g.fillRect(-14,60,74,74);F('#2b1420','M13 110 L31 110 L27 116 L17 116Z M15 86 L29 86 L30 82 L14 82Z');F('#ffe08a','M14.500 110 L29.500 110 L28 86 L16 86Z')};
 // Beyond the duel ground, so nothing here ever hides a rival.
 // A tumbleweed blows down the street now and then, behind everybody: in town, and in the hush before the bell.
-let weed=null,weedAt=0,WEED=null;
+let weed=null,weedAt=0,weedN=0,WEED=null;
 function weedArt(){
   const c=document.createElement('canvas'),q=c.getContext('2d'),R=96;c.width=c.height=2*R;q.translate(R,R);q.lineCap='round';
   let s=11;const u=()=>(s=(s*16807)%2147483647)/2147483647;
@@ -2399,6 +2426,10 @@ function weedArt(){
 function tumble(){
   if(calm)return;
   const now=performance.now(),ok=st==='menu'||st==='holster'||st==='wait'||!!SON,half=W/2/k;
+  if(!weed&&st==='menu'){ // in town by the shared clock, once a minute
+    const T=ortak(),n=Math.floor(T/6e4),z=tohum('ot'+myTown+'|'+n),at=n*6e4+4000+z()*36000;if(weedN===n||T<at||T>at+1500)return;
+    weedN=n;const dir=z()<.7?1:-1;weed={x:yaw-dir*(half+4),dir,y:-8.6+z()*2.2,r:1.7+z()*.8,v:5+z()*2.2,t:now,p:0,a:0,dust:[]};
+  }
   if(!weed){
     if(!weedAt)weedAt=now+rnd(8000,20000);
     if(!ok){if(now>weedAt)weedAt=now+rnd(5000,50000);return} // a rare guest, not a habit
@@ -2406,7 +2437,7 @@ function tumble(){
     const dir=Math.random()<.7?1:-1;weed={x:yaw-dir*(half+4),dir,y:rnd(-8.6,-6.4),r:rnd(1.7,2.5),v:rnd(5,7.2),t:now,p:0,a:0,dust:[]};
   }
   const w=weed,dt=Math.min(.05,(now-w.t)/1000);w.t=now;
-  const gust=1+.45*Math.sin(now/900)+.2*Math.sin(now/370),d=w.v*gust*dt,was=w.p;
+  const gt=ortak()%36e5,gust=1+.45*Math.sin(gt/900)+.2*Math.sin(gt/370),d=w.v*gust*dt,was=w.p;
   w.x+=d*w.dir;w.a+=d/w.r*w.dir*.85;w.p+=dt*(1.1+gust*.35);
   // uneven hops: a high one, then two low ones
   const q=w.p%1,n=Math.floor(w.p),hop=[2.3,.8,1.3][n%3]*4*q*(1-q);
@@ -2601,7 +2632,7 @@ const GRIP={
 };
 function life(f){
   let s=f.beat;if(s==null){s=7;for(const c of(f.name||'')+f.look.join())s=(s*31+c.charCodeAt(0))%9973;try{f.beat=s}catch{}}
-  const t=performance.now()/1000+s*1.37,p=5+s%7*.17,q=t/p%1,breath=q<.42?.5-.5*Math.cos(Math.PI*q/.42):.5+.5*Math.cos(Math.PI*(q-.42)/.58);
+  const t=ortak()%36e5/1000+s*1.37,p=5+s%7*.17,q=t/p%1,breath=q<.42?.5-.5*Math.cos(Math.PI*q/.42):.5+.5*Math.cos(Math.PI*(q-.42)/.58);
   // one blink every few seconds, now and then two in a row
   const w=3.9+s%5*.6,n=Math.floor(t/w),x=t-n*w-(n*7+s)%10*.12,one=v=>v<0||v>.28?0:v<.1?v/.1:v<.15?1:1-(v-.15)/.13;
   return[breath*(.025-.013*(f.up||0)),Math.max(one(x),(n+s)%5===0?one(x-.42):0)];

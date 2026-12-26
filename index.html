@@ -405,7 +405,7 @@ body:has(#ymh.cek:not([hidden])) #ammo{visibility:hidden}
       <section id="abil" aria-labelledby="abh"><div class="abh"><h3 id="abh">Özellikler</h3><span id="abp" role="status"></span></div><div id="abl"></div></section>
       <div class="stats" id="stats"></div>
       <button id="bf" class="alt">Kodla özel düello</button>
-      <button id="lo" class="alt" hidden>Çıkış yap</button>
+      <p id="lgn" class="note" hidden>Kaydın yalnız bu telefonda. Hesap açarsan başka telefonda da gelir.</p><button id="lgr" hidden>Hesap aç ya da giriş yap</button><button id="lo" class="alt" hidden>Çıkış yap</button>
       <details><summary>Nasıl oynanır</summary><ol>
         <li>Zil 3 ile 5 saniye arasında çalar. Çalınca Emaneti çek düğmesine bas.</li>
         <li>Zil çalmadan basan düelloyu kaybeder.</li>
@@ -480,6 +480,7 @@ body:has(#ymh.cek:not([hidden])) #ammo{visibility:hidden}
       <button type="button" id="lgo"><svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.640 9.205c0-.639-.057-1.252-.164-1.841H9v3.481h4.844a4.140 4.140 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.430 0 4.467-.806 5.956-2.180l-2.908-2.259c-.806.540-1.837.860-3.048.860-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.710A5.410 5.410 0 0 1 3.682 9c0-.593.102-1.170.282-1.710V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.580c1.321 0 2.508.454 3.440 1.345l2.582-2.580C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.290C4.672 5.163 6.656 3.580 9 3.580z"/></svg>Google</button>
       <button type="button" id="lap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.960-1.040-2.040.027-3.910 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.090 1.013 1.454 2.208 3.090 3.792 3.039 1.520-.065 2.090-.987 3.935-.987 1.831 0 2.350.987 3.960.948 1.637-.026 2.676-1.480 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.220-4.857-.026-3.040 2.480-4.494 2.597-4.559-1.429-2.090-3.623-2.324-4.390-2.376-2-.156-3.675 1.090-4.610 1.090zM15.530 3.830c.843-1.012 1.400-2.427 1.245-3.830-1.207.052-2.662.805-3.532 1.818-.780.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Apple</button>
     </div>
+    <button type="button" class="lnk" id="lms" hidden>Hesapsız oyna</button>
     <div class="foot" id="lfoot"><span id="lq"></span><button type="button" class="lnk" id="lt"></button></div>
   </div>
 </div>
@@ -532,6 +533,7 @@ body:has(#ymh.cek:not([hidden])) #ammo{visibility:hidden}
   </div>
 </div>
 
+<script src="hesap.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i), cv=$('c');
@@ -667,7 +669,12 @@ function clean(d){
 }
 try{const d=JSON.parse(localStorage.getItem('duel-save'));if(d){P=clean(d.p);base=d.b&&clean(d.b)}}catch{}
 function keep(){try{localStorage.setItem('duel-save',JSON.stringify({p:P,b:base}))}catch{}}
-function save(){keep();bar();here();sync();post()}
+function save(){keep();bar();here();syncSoon();post()}
+// The account server is told at most every few seconds, and at once when the page is left or looked at again.
+let syncT=0;
+function syncSoon(){if(!window.hesap)return sync();if(store)syncT||=setTimeout(syncNow,4000)}
+function syncNow(){clearTimeout(syncT);syncT=0;return sync()}
+document.addEventListener('visibilitychange',()=>{if(window.hesap&&store&&(syncT||!document.hidden))syncNow()});
 async function sync(){
   if(!store)return;
   if(syncing){again=true;return}
@@ -690,10 +697,11 @@ async function sync(){
         if(P.full===b.full)P.full=d.full;
         P.best=P.best&&d.best?Math.min(P.best,d.best):P.best||d.best;
       }
+      if(q.exists)ydBirles(q.data().y);
       // Numbers are merged from here on, even if the account refuses the write.
       const sent=clean(P);
       if(q.exists){base=clean(q.data());keep()}
-      await store.set(sent);
+      await store.set({...sent,y:YD});
       base=sent;keep();bar();here();if(st==='menu')tabs();if(gate==='name'&&P.n&&!window.hesap)pass();
     }
   }catch{}
@@ -1829,7 +1837,7 @@ function abilities(){
 $('abl').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||!abLeft())return;const S=[...P.st];S[+b.dataset.i]++;P.st=S;audio();snd.ok();save();abilities()};
 function profile(){
   abilities();
-  $('nick').textContent=nameOf();$('lo').hidden=!window.hesap;
+  $('nick').textContent=nameOf();$('lo').hidden=!window.hesap||!store;$('lgr').hidden=$('lgn').hidden=!window.hesap||!!store;
   const l=level(P.xp),a=xpAt(l),b=xpAt(l+1);
   $('lvt').textContent='Seviye '+l+', sonraki seviyeye '+(b-P.xp)+' puan';$('xp').style.width=(P.xp-a)/(b-a)*100+'%';
   stat('stats',[[P.w,'Galibiyet'],[P.l,'Yenilgi'],[P.bounty,'Başına ödül'],[sec(P.best),'En hızlı çekiş'],[P.gold,'Altın'],[P.own.length,'Eşya']]);
@@ -5763,7 +5771,7 @@ $('mx').onclick=()=>{OPEN.clear();menu()};$('back').onclick=menu;$('tside').oncl
 // signUp takes the name with it and must refuse a taken one (dolu) before it opens the account.
 // The sign-in calls give {name, store}: name is '' until claimed, store is the save, as on claude.ai.
 // Errors carry a code from OOPS. Without window.hesap only the name is asked, once.
-const OOPS={yanlis:'E-posta ya da şifre yanlış.',kayitli:'Bu e-posta zaten kayıtlı. Giriş yap.',dolu:'Bu ad alınmış, başka bir ad dene.',cok:'Çok fazla deneme oldu. Biraz sonra tekrar dene.',iptal:''};
+const OOPS={yanlis:'E-posta ya da şifre yanlış.',kayitli:'Bu e-posta zaten kayıtlı. Giriş yap.',dolu:'Bu ad alınmış, başka bir ad dene.',cok:'Çok fazla deneme oldu. Biraz sonra tekrar dene.',iptal:'',eposta:'Geçerli bir e-posta yaz.',zayif:'Bu şifre çok kolay, daha zorunu seç.'};
 const VIEW={
   wait:['Bağlanılıyor'],
   in:['Giriş yap','','Giriş yap','Hesabın yok mu?','Kayıt ol','up'],
@@ -5779,14 +5787,19 @@ function login(v){
   $('lh').textContent=h;$('li').textContent=i;$('lg').textContent=go;$('lq').textContent=q;$('lt').textContent=t;$('lt').dataset.v=to;loginSay('');
   $('lform').hidden=v==='wait';$('lme').hidden=!mail;$('lmp').hidden=!pw;$('lmn').hidden=v!=='name'&&v!=='up';$('lmr').hidden=$('lnn').hidden=v!=='up';
   if(v==='up')$('lmr').after($('lme'));else $('lform').prepend($('lme'));
-  $('lf').hidden=v!=='in';$('lor').hidden=$('lvia').hidden=!pw;$('lfoot').hidden=!t;
+  $('lms').hidden=!window.hesap||v==='wait'||v==='forgot'||v==='name';$('lap').hidden=!window.hesap?.apple;
+  $('lf').hidden=v!=='in';$('lgo').hidden=!window.hesap?.google;$('lor').hidden=$('lvia').hidden=!pw||$('lgo').hidden&&$('lap').hidden;$('lfoot').hidden=!t;
   $('lw').value=$('lr').value='';$('lw').type=$('lr').type='password';$('ls').textContent='Göster';$('lw').autocomplete=v==='up'?'new-password':'current-password';$('lw').placeholder=v==='up'?'En az 8 karakter':'';
   if(v==='name'||v==='up')$('ln').value=P.n;
   show('login');
 }
 function pass(){gate='';menu();invited()}
 async function came(u){
-  store=u.store||null;await sync();
+  // Another account's save on this phone is not this one's to merge.
+  try{const e=localStorage.getItem('duel-hesap');if(e&&u.id&&e!==u.id){base=null;P={...NEW};keep();ydSil()}}catch{}
+  store=u.store||null;await syncNow();
+  if(u.id&&!base){store=null;throw 0} // the save could not be read or written: try again rather than play apart from it
+  try{if(u.id)localStorage.setItem('duel-hesap',u.id)}catch{}
   if(u.name){P.n=u.name;save();pass()}else login('name');
 }
 async function work(f){
@@ -5801,7 +5814,7 @@ $('lform').onsubmit=e=>{e.preventDefault();
     if(!/^[\p{L}\p{N} ]{3,12}$/u.test(n))return loginSay('Ad 3-12 karakter olsun; harf, rakam ve boşluk kullan.');
     if(TAKEN.includes(n.toLocaleLowerCase('tr')))return loginSay(OOPS.dolu);
   }
-  if(v==='name')return work(async()=>{await window.hesap?.claim(n);P.n=n;save();pass()});
+  if(v==='name')return work(async()=>{if(store)await window.hesap?.claim(n);P.n=n;save();pass()});
   if(v==='up'){
     if(w.length<8)return loginSay('Şifre en az 8 karakter olsun.');
     if(w!==$('lr').value)return loginSay('İki şifre aynı değil.');
@@ -5811,15 +5824,17 @@ $('lform').onsubmit=e=>{e.preventDefault();
   if(!w)return loginSay('Şifreni yaz.');
   work(async()=>came(await(v==='up'?hesap.signUp(m,w,n):hesap.signIn(m,w))));
 };
+$('lms').onclick=()=>{if(working)return;try{localStorage.setItem('duel-misafir','1')}catch{}P.n?pass():login('name')};
+$('lgr').onclick=()=>{tabs(true);login('up')};
 $('lt').onclick=()=>login($('lt').dataset.v);$('lf').onclick=()=>login('forgot');
 $('ls').onclick=()=>{const h=$('lw').type==='password';$('lw').type=$('lr').type=h?'text':'password';$('ls').textContent=h?'Gizle':'Göster'};
 $('lgo').onclick=()=>work(async()=>came(await hesap.google()));$('lap').onclick=()=>work(async()=>came(await hesap.apple()));
 // Leaving clears this phone, so first make sure the account holds everything.
 $('lo').onclick=async()=>{
-  await sync();
+  while(syncing)await new Promise(r=>setTimeout(r,60));await syncNow();
   if(!base||JSON.stringify(clean(P))!==JSON.stringify(clean(base))){toast('Kaydın gönderilemedi, çıkış yapılmadı. Tekrar dene.');return}
   try{await hesap.signOut()}catch{toast('Çıkış yapılamadı. Tekrar dene.');return}
-  store=base=null;P={...NEW};keep();bar();login('in');
+  store=base=null;P={...NEW};keep();ydSil();try{localStorage.removeItem('duel-hesap')}catch{}bar();login('in');
 };
 
 // ==== Yenilikler (deneme). Her biri YN'deki anahtariyla acilip kapanir.
@@ -5829,7 +5844,19 @@ const ynYaz=()=>{try{localStorage.setItem('duel-yeni-ac',JSON.stringify(YN))}cat
 // Kendi kaydi: P'ye dokunmaz, yalniz odenen altin P.gold'a gider.
 const YD={g:0,go:{},ga:[],sandik:0,hg:0,hs:0,ck:0,rb:{},say:{},sr:0,br:0,cr:0,hr:0,kl:0,od:{},yol:[],hd:[0]};
 try{const v=JSON.parse(localStorage.getItem('duel-yeni')||'{}');for(const a in YD)if(v[a]!=null&&typeof v[a]===typeof YD[a])YD[a]=v[a]}catch{}
-const ydYaz=()=>{try{localStorage.setItem('duel-yeni',JSON.stringify(YD))}catch{}};
+const ydSakla=()=>{try{localStorage.setItem('duel-yeni',JSON.stringify(YD))}catch{}},ydYaz=()=>{ydSakla();if(window.hesap)syncSoon()};
+const YD0=JSON.stringify({g:0,go:{},ga:[],sandik:0,hg:0,hs:0,ck:0,rb:{},say:{},sr:0,br:0,cr:0,hr:0,kl:0,od:{},yol:[],hd:[0]}),ydSil=()=>{Object.assign(YD,JSON.parse(YD0));ydSakla()};
+// Hesaptaki gorev kaydi bu telefondakiyle birlesir: sayilar buyuk olan, alinan oduller ikisinin toplami. Bir odul iki kez alinmaz.
+function ydBirles(d){
+  if(!d||typeof d!=='object')return;const sy=v=>Number.isFinite(v)?v:0,ob=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},ls=v=>Array.isArray(v)?v.filter(Number.isFinite):[],bir=(a,b)=>[...new Set([...a,...b])],enb=(a,b)=>{for(const x in b)if(Number.isFinite(b[x]))a[x]=Math.max(sy(a[x]),b[x])};
+  if(sy(d.g)>YD.g){YD.g=d.g;YD.go={...ob(d.go)};YD.ga=ls(d.ga);YD.sandik=sy(d.sandik)}else if(d.g===YD.g){enb(YD.go,ob(d.go));YD.ga=bir(YD.ga,ls(d.ga));YD.sandik=Math.max(YD.sandik,sy(d.sandik))}
+  if(sy(d.hg)>YD.hg){YD.hg=d.hg;YD.hs=sy(d.hs)}else if(d.hg===YD.hg)YD.hs=Math.max(YD.hs,sy(d.hs));
+  for(const x of['ck','kl','sr','br','cr','hr'])YD[x]=Math.max(YD[x],sy(d[x]));
+  enb(YD.say,ob(d.say));enb(YD.rb,ob(d.rb));YD.yol=bir(YD.yol,ls(d.yol));
+  const od=ob(d.od);for(const x in od){const a=ls(od[x]),b=YD.od[x];if(a.length===2&&(!b||a[0]>b[0]||a[0]===b[0]&&a[1]>b[1]))YD.od[x]=a}
+  const h=ls(d.hd);if(h[0]>YD.hd[0])YD.hd=h;else if(h[0]===YD.hd[0])YD.hd=bir(YD.hd,h);
+  ydSakla();solGun();
+}
 const gunS=(t=ortak())=>{const d=new Date(t);return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
 const altinVer=n=>{P.gold+=n;save()};
 // Odullu oynama hakki: etkinlik basina gunde 3
@@ -6716,7 +6743,11 @@ $('yesi').onclick=()=>withMode(()=>ymGo('sise'));$('yeba').onclick=()=>withMode(
 const yenile_=()=>{$('yafs').hidden=!YN.poster;$('yesi').hidden=!YN.sise;$('yeba').hidden=!YN.baskin;$('yecek').hidden=!YN.cek;$('yeha').hidden=!YN.hay;$('yeski').hidden=!YN.sise&&!YN.baskin&&!YN.cek&&!YN.hay;solGun()};yenile_();
 
 acilis();
-if(window.hesap){login('wait');hesap.user().then(u=>u?came(u):login('in')).catch(()=>login('in'))}
+// Not signed in: a guest who chose to stay one goes straight in. Without a connection the save on this phone is played on.
+if(window.hesap){
+  const misafir=()=>{try{return localStorage.getItem('duel-misafir')}catch{}},hesapli=()=>{try{return localStorage.getItem('duel-hesap')}catch{}};
+  login('wait');hesap.user().then(u=>u?came(u):P.n&&misafir()&&!hesapli()?pass():login('in')).catch(()=>{if(P.n){pass();if(hesapli())toast('Hesabına bağlanılamadı. Kaydın bu telefonda, sonraki açılışta gönderilecek.')}else login('in')});
+}
 else if(!P.n)login('name');
 function invited(){if(gate)return;const t=/^#iki-(\d{5})$/.exec(location.hash);if(t&&!duo&&!net&&st==='menu'){$('code').value=t[1];friend('İkiye iki maça davetlisin. Katıl’a dokun.');return}const c=/^#duel-(\d{4})$/.exec(location.hash);if(c&&!net&&st==='menu'){$('code').value=c[1];friend(c[1]+' kodlu odaya davetlisin. Katıl’a dokun.')}}
 invited();addEventListener('hashchange',invited);

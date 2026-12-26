@@ -3362,6 +3362,7 @@ function hatArt({F,S,E,D,inside,fringe,fur,side},hat,hatC){
     E('#ffe9a030',0,96.4,8);E('#ffe9a040',0,96.4,5.6);F('#4a3a34','M-1.6 101.4 L1.6 101.4 L2 98 L-2 98Z');E('#8a6a34',0,96.4,3.7);E('#4a3a34',0,96.4,3);E('#ffc65c',0,96.4,2.6);E('#fff6d8',0,96.4,1.5)}
   if(hat===10){F(hatC,'M-7.4 88.8 L-5.8 101.4 Q0 103 5.8 101.4 L7.4 88.8 Q0 87 -7.4 88.8Z');F(SHADE,'M2.8 87.8 L2.4 102 Q4.4 101.8 5.8 101.4 L7.4 88.8Z');E('#8f1a16',0,101.4,5.8,1.3);S('#1d1420',.8,'M0 101.6 Q7 103 8.8 97 L9 91');fringe('#1d1420',8,91,10,91,4,4.6);D(GOLD,.9,9,91.4)}
 }
+let KOL=[10.500,60,3,1,4.1];
 function figure(f,ox,oy,kk){
   const u=kk*18/100,L=f.look,skin=it(L,'skin')[2],[, ,coat,cut=0]=it(L,'coat'),[, ,neck,tie=0]=giy(L,'scarf'),[, ,hatC,hat]=it(L,'hat'),[, ,cloth,leg]=giy(L,'pants'),[, ,shoe,sh]=it(L,'boots'),[, ,strap,buckle]=giy(L,'belt');
   const boot=[FOOT,FOOT,MID,MID,FOOT,TALL,MID,TALL,TALL,FOOT,TALL,TALL,TALL][sh],tuck=boot!==FOOT&&![3,4,6,12,13].includes(leg);
@@ -3494,7 +3495,7 @@ function figure(f,ox,oy,kk){
   // in the saddle the elbow bends and the hand goes out to the reins
   const EL=[14.8,60.5],bx=arm?arm[0]/(fem?.9:1)-EL[0]:0,by=arm?arm[1]-EL[1]:0,bl=clamp(Math.hypot(bx,by)/15,.62,1.15),bt=Math.atan2(bx,-by)-.08,bend=draw=>{g.save();g.translate(...EL);g.rotate(bt);g.scale(1,bl);g.translate(-EL[0],-EL[1]);draw();g.restore()};
   const half=(y,z,draw)=>{g.save();g.beginPath();g.rect(-40,y,100,z-y);g.clip();draw();g.restore()},whole=()=>{F(sleeve,ARM);trim();F(SHADE,ARM)};
-  if(two){g.save();g.translate(0,76);g.scale(1,1.38);g.translate(0,-76);half(EL[1],100,whole);g.restore()}else if(arm){half(EL[1],100,whole);E(sleeve,EL[0]-.7,EL[1],3.05,3);E(SHADE,EL[0]-.7,EL[1],3.05,3);bend(()=>half(20,EL[1]+.3,whole))}else whole();
+  if(two);else if(arm){half(EL[1],100,whole);E(sleeve,EL[0]-.7,EL[1],3.05,3);E(SHADE,EL[0]-.7,EL[1],3.05,3);bend(()=>half(20,EL[1]+.3,whole))}else whole();
   if(a<.6){g.save();g.translate(a*4,a*12);
     g.save();g.scale(-1,1);F(sleeve,ARM);trim();F(SHADE,'M9 76 L10.6 75.6 L13.6 47 L12.8 47 L11 62Z');g.restore();
     g.restore()}
@@ -3659,18 +3660,40 @@ function figure(f,ox,oy,kk){
     const C='M-8 80.4 Q0 76.2 8 80.4 Q9 76.6 6.8 73 Q0 69.2 -6.8 73 Q-9 76.6 -8 80.4Z',A='M2.4 77.6 Q8 78 11.6 74.6 Q15 68 14.2 55.4 L8.4 55 Q9 65 5.6 70.6Z',N=mix(neck,'#ffffff',.55);
     F(neck,A);inside(A,()=>S(N,1.1,'M7 61.6 L16 62 M7 58.6 L16 59 M7 65 L16 65.4'));fringe(N,8.6,55,14,55.4,6,3.2);S('#00000045',.5,'M5 75.6 Q9.4 73.6 10.6 66');F(neck,C);S('#00000040',.55,'M-7 76.6 Q0 72.4 7.2 76.6 M-6.6 74.4 Q-1 70.8 4 72');F(SHADE,'M3 78.2 Q6 79 8 80.4 Q9 76.6 6.8 73 Q4.4 71.6 2 71.2Z')}
 
+  // the left arm of the two-handed aim: one limb from the shoulder to the back of the hand, thicker and lighter as it comes nearer
+  const solKol=(S0,C,W,w1)=>{let agz;const N=14,A=[],B=[],w0=4.3,at=t=>[(1-t)*(1-t)*S0[0]+2*t*(1-t)*C[0]+t*t*W[0],(1-t)*(1-t)*S0[1]+2*t*(1-t)*C[1]+t*t*W[1]];
+    for(let i=0;i<=N;i++){const t=i/N,p=at(t),u=at(Math.min(1,t+.02)),v=at(Math.max(0,t-.02)),l=Math.hypot(u[0]-v[0],u[1]-v[1])||1,n=[-(u[1]-v[1])/l,(u[0]-v[0])/l],w=w0+(w1-w0)*t;A.push([p[0]+n[0]*w,p[1]+n[1]*w]);B.push([p[0]-n[0]*w,p[1]-n[1]*w])}
+    const pt=p=>p[0].toFixed(2)+' '+p[1].toFixed(2),a0=A[0],b0=B[0],dx=S0[0]-at(.04)[0],dy=S0[1]-at(.04)[1],dl=Math.hypot(dx,dy),k=w0*1.25/dl,way='M'+A.map(pt).join('L')+'L'+B.reverse().map(pt).join('L')+`C${pt([b0[0]+dx*k,b0[1]+dy*k])} ${pt([a0[0]+dx*k,a0[1]+dy*k])} ${pt(a0)}Z`;
+    if(!white){g.save();g.beginPath();g.rect(-13,40,25.4,40);g.clip();g.translate(-.6,-2.200);F('#1408103a',way);g.restore()}
+    F(sleeve,way);
+    inside(way,()=>{const X=W[0]-S0[0],Y=W[1]-S0[1];g.save();g.translate(...S0);g.rotate(Math.atan2(X,-Y)-.12);g.scale(1.12,Math.hypot(X,Y)/(cut>=30&&cut<=37?20.5:25));g.translate(-12.8,-73);trim();g.restore();
+      const q=g.createLinearGradient(...S0,...W);q.addColorStop(0,'#12081266');q.addColorStop(.45,'#12081230');q.addColorStop(.8,'#ffffff10');q.addColorStop(1,'#1208124a');g.fillStyle=q;g.fillRect(-40,20,90,80);
+      S('#0000003a',2.600,'M'+B.map(pt).join('L'));S('#ffffff1c',1.300,'M'+A.map(pt).join('L'));
+      const m=at(.42),n=at(.5),e=[n[1]-m[1],m[0]-n[0]],z=Math.hypot(...e);S('#00000040',.5,`M${pt([m[0]-e[0]/z*3.4,m[1]-e[1]/z*3.4])}Q${pt([n[0],n[1]])} ${pt([m[0]+e[0]/z*1.2,m[1]+e[1]/z*1.2])}`)});
+    { // the open cuff: the hand comes out of it towards the viewer
+      const c=W,b=at(.9),r=Math.atan2(c[1]-b[1],c[0]-b[0]),el=(q,v)=>{g.beginPath();g.ellipse(c[0],c[1],w1*.6*q,w1*1.04*q,r,0,7);g.fillStyle=white?'#fff0d8':v;g.fill()};
+      el(1,sleeve);if(!white){el(1,'#ffffff16');if(cut>=30&&cut<=37)el(.92,'#efe6d6');el(cut>=30&&cut<=37?.78:.84,'#1d0f17')}agz=[c[0],c[1],r,w1*.6*.82,w1*1.04*.82]}
+    return agz;
+  };
   // the raised gun stays in front of hair and scarves: it is the warning before a shot
   g.save();if(fem)g.scale(.9,1);
   if(a>=.6){
     // aiming straight at the viewer: short forearm, fist, muzzle
     F(sleeve,'M-9.6 76 Q-15.6 75 -14.8 67 L-12.6 58.4 L-4 58.4 L-4.4 68Z');S('#00000045',.6,'M-12.6 60.4 L-4 60.4');
-    if(two){g.save();g.translate(0,3)}
+    let agiz;if(two){const [ex,ey,dy,s,w1]=KOL;agiz=solKol([12,72],[ex,ey],[-8+7.57*s,68.5+dy-10.44*s],w1);g.save();g.translate(-8,68.5+dy);g.scale(s,s);g.translate(8,-68.5)}
     const hole=y=>{E(G[2],-8,y,3.5);E(G[0],-8,y,2.9);E('#120a10',-8,y,1.9)};
     const O='#1d0f16';
     const front=!white&&gunPic('z'+wp,L,wp?33:24);
     if(front&&elOf('f'+wp,skin)){ // the real grip, seen from the muzzle: X to his left, Y down, in gun millimetres
       const q=wp?.1:.115,H=wp?165:146.400,w=H*front.width/front.height;if(!wp)F(sleeve,'M-12.7 60 L-4 60 L-4.6 56.2 L-12 56.2Z');
-      g.save();g.translate(-8,wp?68.500:66.500);g.scale(q,-q);g.drawImage(front,-w/2,wp?-32.500:-35.200,w,H);gripPic('f'+wp,skin);g.restore();
+      g.save();g.translate(-8,wp?68.500:66.500);g.scale(q,-q);g.drawImage(front,-w/2,wp?-32.500:-35.200,w,H);if(two){ // the wrist comes out of the depth of the open cuff: seen inside the hole, and in front of its near edge
+        const [cx,cy,r,A,B]=agiz,[,,dy,s]=KOL,el=()=>{g.beginPath();g.ellipse(cx,cy,A,B,r,0,7)},el_=()=>{g.translate(-8,68.5+dy);g.scale(s,s);g.translate(0,-4.5);g.rotate(.12);g.translate(0,4.5);g.scale(q,-q);gripPic('f'+wp,skin)};
+        g.restore();g.restore();
+        g.save();el();g.clip();el_();g.restore();
+        g.save();el();g.clip();const z=g.createLinearGradient(cx-Math.cos(r)*A,cy-Math.sin(r)*A,cx+Math.cos(r)*A,cy+Math.sin(r)*A);z.addColorStop(0,'#14080ee6');z.addColorStop(.45,'#14080e99');z.addColorStop(1,'#14080e00');g.fillStyle=z;g.fillRect(cx-9,cy-9,18,18);g.restore();
+        g.save();g.beginPath();g.save();g.translate(cx,cy);g.rotate(r);g.rect(0,-60,90,120);g.restore();g.clip();el_();g.restore();
+        g.save();g.translate(-8,68.5+dy);g.scale(s,s);g.translate(8,-68.5);g.save();
+      }else gripPic('f'+wp,skin);g.restore();
     }else if(front){ // the fist closes round the grip behind the trigger: frame and barrels lie over it, the guard over the fingers
       const h=wp?33:24,w=h*front.width/front.height,top=wp?70.2:72.6;
       const part=(x,y0,r,ink)=>{g.save();g.beginPath();g.roundRect(-8-x,y0,2*x,40,r);if(ink){g.strokeStyle=O;g.lineWidth=.9;g.stroke()}g.clip();g.scale(1,-1);g.drawImage(front,-8-w/2,-top,w,h);g.restore()};
@@ -3692,10 +3715,8 @@ function figure(f,ox,oy,kk){
       for(const x of[-10.900,-5.100]){E(O,x,64.200,3.500);E(G[1],x,64.200,3);E(G[0],x-.250,64.450,2.650);E('#120a10',x,64.200,1.950)}
       E(O,-8,67.300,1);E(GOLD,-8,67.300,.650);
     }
-    if(two){g.restore(); // both sleeves reach the wrists: the left from the elbow under the fore-end, the right from behind the lock
-      const fore='M11.2 59.400 Q6 58.800 1.100 62.300 L-2.900 58 Q4 52.200 11.400 51 Q17.500 50.600 17.500 55.800 Q14.800 59.600 11.200 59.400Z',wr='M-12.900 71.400 Q-17.500 72.300 -18 68 Q-17.900 63.200 -13.800 60 L-11.300 64.400 Q-13.200 68 -12.900 71.400Z';
-      F(sleeve,fore);inside(fore,()=>{g.save();g.translate(14.200,54.600);g.rotate(Math.atan2(-15.100,-5.600)-.08);g.scale(1,1.24);g.translate(-EL[0],-EL[1]);trim();g.restore()});F(SHADE,fore);S('#00000045',.5,'M2.500 61.300 Q.6 58.800 -1.500 57 M11 59.300 Q12.800 57.800 12.800 55.800');
-      g.translate(0,3);F(sleeve,wr);S('#00000045',.5,'M-14.300 71.700 Q-14.700 67.800 -12.700 63.300');
+    if(two){const wr='M-12.900 71.400 Q-17.500 72.300 -18 68 Q-17.900 63.200 -13.800 60 L-11.300 64.400 Q-13.200 68 -12.900 71.400Z';
+      F(sleeve,wr);S('#00000045',.5,'M-14.300 71.700 Q-14.700 67.800 -12.700 63.300');g.restore();
     }
   }
   g.restore();
@@ -5474,7 +5495,7 @@ const sonNow=()=>SON.q?(Date.now()+SON.q.off-SON.q.G.at)/1000-SK.ara:SON.t;
 function sonBegin(q){
   leave();leaveDuo();const rul=!!q.rul,w=WEAPON[rul?0:P.look[7]||0];turMe(rul?rulLook(P.look):P.look,P.st);
   SON={q,rul,kills:0,nis:-1,ln:0,sn:0,R:null,sd:q.G.sd,t:-SK.ara,seat:q.seat,view:q.seat,M:sonCast(q),y:0,hit:[],marks:[],who:[],old:null,izle:false,over:0,bell:false,key:'',at:performance.now()};
-  q.my.A=newSA();q.my.w=-1;q.S[q.seat]=q.my.A;q.dirty=true;sonMove(SON.t);const m=SON.M[SON.view],near=SON.M.filter(o=>o!==m).map(o=>({...sonTo(o),v:sonHides(m,o)})).sort((a,b)=>a.v-b.v||a.d-b.d)[0];SON.mid=SON.mb=Math.atan2(-m.x,-m.z)*57.2958;yaw=mYaw=start=SON.y=aimLim(SON.mid+wrapD(near.a-SON.mid)+(Math.random()<.5?-1:1)*rnd(9,14));foe=null;
+  q.my.A=newSA();q.my.w=-1;q.S[q.seat]=q.my.A;q.dirty=true;sonMove(SON.t);const m=SON.M[SON.view],near=SON.M.filter(o=>o!==m).map(o=>({...sonTo(o),v:sonHides(m,o)})).sort((a,b)=>a.v-b.v||a.d-b.d)[0];SON.mid=SON.mb=Math.atan2(-m.x,-m.z)*57.2958;yaw=mYaw=start=SON.y=rul?SON.mid:aimLim(SON.mid+wrapD(near.a-SON.mid)+(Math.random()<.5?-1:1)*rnd(9,14));foe=null;
   size();go('fight');show('hud');$('hud').classList.add('son');$('ammo').className='w'+WEAPON.indexOf(w);hud();sonBar(true);tip(rul?'Tek silah, altı yuva, tek kurşun. Silah sana gelince bir rakip seç ve çek.':'Sağına soluna bak, rakiplerini gör. Zil çalınca ateş serbest.',4200);snd.ok();buzz(60);
 }
 function sonCast(q){return q.G.seats.map((s,i)=>{const k_=turK(i,q),mx=k_.bot?100:turHp(i,q);return{i,name:k_.me?nameOf():k_.n,look:q.rul?rulLook(k_.look):k_.look,a:k_.a,bot:k_.bot||null,w:WEAPON[q.rul?0:k_.look[7]||0],hp:mx,max:mx,x:0,z:0,dir:1,up:0,flash:0,hurt:0,fall:0,walk:i*1.7,tg:-1,td:-1,cuts:null}})}
@@ -5580,7 +5601,9 @@ function sonPeople(now=performance.now()){
     if(e.c){const s=e.c.s/e.d*57.2958;if(e.d<3){g.globalAlpha=clamp((e.d-1.200)/1.8,.15,1)}prop(a,f,s,3.2/e.d*57,e.c.fn());g.globalAlpha=1;continue}
     const m=e.m,X=px(a),Y=py(f),u=sonU(e.d)*k;if(m.td>=0){if(m.fall<1||m.cuts?.length){g.fillStyle='#7a1220';g.globalAlpha=.8*m.fall;g.beginPath();g.ellipse(X-44*u,Y+2*u,30*u,6*u,0,0,7);g.fill();g.globalAlpha=1}figure({look:m.look,fall:m.fall,cuts:m.cuts},X,Y,u*100/18);continue}
     // the way he looks: at his target, or along his path
-    const tg=m.tg>=0&&m.tg!==m.i?N.M[m.tg]:null,dirA=N.rul&&!tg?Math.atan2(-m.x,-m.z):tg&&(m.up>.15||N.rul)?Math.atan2(tg.x-m.x,tg.z-m.z):Math.atan2(m.z,-m.x)+(m.dir<0?Math.PI:0),th=wrapD(dirA*57.2958-e.a-180),front=Math.abs(th)<(m.front?62:50);m.front=front;
+    const tg=m.tg>=0&&m.tg!==m.i?N.M[m.tg]:null,dirA=N.rul&&!tg?Math.atan2(-m.x,-m.z):tg&&(m.up>.15||N.rul)?Math.atan2(tg.x-m.x,tg.z-m.z):Math.atan2(m.z,-m.x)+(m.dir<0?Math.PI:0),th0=wrapD(dirA*57.2958-e.a-180),el=N.rul?rulEl(N):-1,
+      // at the roulette table he shows us his face only when it is about us; else he is turned to the side his target is on
+      yan=el>=0&&m.tg!==N.view,sag=yan?(tg?(wrapD(sonTo(tg).a-e.a)>0?1:-1):m.sag||1):0,th=yan?-sag:th0,front=!yan&&(el>=0||Math.abs(th)<(m.front?62:50));m.front=front;if(yan)m.sag=sag;
     if(front){m.kk??={};figure(Object.assign(m.kk,{look:m.look,up:m.up,flash:m.flash,hurt:m.hurt,walk:m.walk,cuts:m.cuts,live:true,name:m.name}),X,Y,u*100/18)}
     else{g.fillStyle='#4a182a55';g.beginPath();g.ellipse(X,Y,20*u,3.500*u,0,0,7);g.fill();sideFigure({look:m.look,up:m.up,flash:m.flash,hurt:m.hurt,walk:m.walk,dir:1},X,Y,u,th>0?-1:1,null)}
     if(st==='end')continue;

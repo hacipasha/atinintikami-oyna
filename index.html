@@ -4381,6 +4381,32 @@ function trenBegin(side,net){
   size();go('fight');show('hud');$('hud').classList.add('tren');$('fn').textContent='Kasa';$('ammo').className='w'+WEAPON.indexOf(w);
   tip(side==='at'?'Sağında tren var. Kasaya ve muhafızlara ateş et. Sola dönünce atının önünü görürsün.':'Pencereden bak, atlıları vur. Kasayı istasyona kadar koru.',5200);hud();trenBar();snd.bell();
 }
+// ---- Trenin sesi: arkada cok ince bir cuf cuf ve tekerlek ugultusu, arada bir buhar. Olculer bir kez hesaplanir, dongu dikissizdir.
+let TSES=null,trenBuf=null;
+function trenLoop(){
+  const R=ac.sampleRate,n=Math.round(R*1.76),b=ac.createBuffer(1,n,R),o=b.getChannelData(0),e=Math.round(R*.2),t=new Float32Array(n+e);
+  let u=0,v=0,l1=0,l2=0,h1=0;const adim=n/8;
+  for(let i=0;i<n+e;i++){const w=Math.random()*2-1,q=i%adim/R,m=Math.floor(i/adim)%4; // dort vurus, ilki kuvvetli
+    u+=(w-u)*.012;v+=(u-v)*.05;                                  // raylarin ugultusu
+    l1+=(w-l1)*(m?.085:.11);l2+=(l1-l2)*.16;h1+=(l2-h1)*.02;       // bacanin solugu
+    const z=Math.min(1,q/.018)*Math.exp(-q*(m?17:12))*[1,.55,.72,.5][m];t[i]=(l2-h1)*z*3.2+v*1.5}
+  for(const a of[.06,.2,.94,1.08])for(let i=0,s=Math.round(a*R);i<R*.05;i++){const y=i/R;t[s+i]+=Math.sin(y*6.2832*290)*Math.exp(-y*95)*.16+(Math.random()*2-1)*Math.exp(-y*160)*.06} // ray ekleri
+  let k=0;for(let i=0;i<n;i++){o[i]=i<e?t[i]*Math.sqrt(i/e)+t[n+i]*Math.sqrt(1-i/e):t[i];k=Math.max(k,Math.abs(o[i]))}
+  for(let i=0;i<n;i++)o[i]/=k;return b;
+}
+function trenBuhar(){
+  const t=ac.currentTime,L=1.9,n=Math.round(ac.sampleRate*L),b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=Math.random()*2-1;
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),a=ac.createGain();s.buffer=b;f.type='bandpass';f.Q.value=.6;f.frequency.setValueAtTime(4200,t);f.frequency.exponentialRampToValueAtTime(1900,t+L);
+  a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(.075,t+.07);a.gain.exponentialRampToValueAtTime(.03,t+.6);a.gain.exponentialRampToValueAtTime(.0001,t+L);s.connect(f).connect(a).connect(TSES.v);s.start(t);
+}
+function trenSes(){
+  const ac_=!!TREN&&(st==='fight'||st==='watch')&&!document.hidden&&ac?.state==='running';
+  if(!ac_){if(TSES){const q=TSES;TSES=null;const t=ac.currentTime;q.v.gain.cancelScheduledValues(t);q.v.gain.setTargetAtTime(0,t,.18);q.s.stop(t+1.2)}return}
+  if(!TSES){const s=ac.createBufferSource(),a=ac.createGain(),v=ac.createGain(),t=ac.currentTime;s.buffer=trenBuf??=trenLoop();s.loop=true;a.gain.value=.11;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(1,t+1.5);s.connect(a).connect(v).connect(fxOut);s.start();TSES={s,v,T:TREN,n:0}}
+  const k=Math.floor(TREN.t/9),an=k*9+2+seed((TREN.seed||0)%997+k)*5; // herkes ayni anda duyar
+  if(TSES.n!==k+1&&TREN.t>=an&&TREN.t<an+1){TSES.n=k+1;trenBuhar()}
+}
+setInterval(trenSes,150);document.addEventListener('visibilitychange',()=>trenSes());
 const trenOut=()=>{if(!TREN)return;const net=TREN.net;TREN=null;if(net)tqStop();size();$('hud').classList.remove('tren');$('tside').hidden=true};
 function trenBar(){
   const T=TREN;if(!T)return;const s=Math.max(0,Math.ceil(T.left)),dot=(L,extra)=>[...(extra?[!T.down]:[]),...L.map(f=>f.hp>0)].map(v=>`<s class="${v?'':'x'}"></s>`).join('');
@@ -4489,7 +4515,6 @@ function trenCar(C){
   for(const [p,q,y0,y1,door] of holes){if(door){for(const m of[[1.38,2.38],[-2.38,-1.38]])wall('#a5523c',x-.07,...m,f+.05,3.35),wall('#6b2a26',x-.075,m[0]+.12,m[1]-.12,f+.25,3.15),wall('#a5523c',x-.08,m[0]+.22,m[1]-.22,f+.37,3.03)}
     else{wall('#3a1a28',x-.01,p-.07,p,y0,y1);wall('#3a1a28',x-.01,q,q+.07,y0,y1);wall('#3a1a28',x-.01,p-.07,q+.07,y1,y1+.07);wall('#5a2c36',x-.08,p-.13,q+.13,y0-.09,y0)}}
   trenHoles(m=>m.C===C&&!m.back&&!m.safe);
-  if(C.gold){const p=cam(x-.02,1.55,-3.95);if(p[2]>2&&TV.sa>.45){const [X0,Y0]=scr(p),u=TV.F/p[2];g.save();g.translate(X0,Y0);g.scale(TV.sa,1);g.fillStyle='#ffe0ae';g.textAlign='center';g.textBaseline='middle';g.font=`${.36*u}px Bevan,Georgia,serif`;g.fillText('ALTIN TRENİ',0,0);g.restore()}}
 }
 // The strongbox stands in the open door. It is hit where it is seen.
 // ---- Curtains: the same cloth seen from both sides. Every bullet leaves a ragged hole with a slit under it;

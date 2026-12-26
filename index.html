@@ -37,6 +37,7 @@ button.alt{background:#4a2433;box-shadow:0 4px 0 #1d0c15}
 #top #who{display:flex;align-items:center;gap:10px;padding:0 0 5px;min-width:0}
 #top .pow,#top .coin{flex:none}@media(max-width:350px){#who span{display:none}}
 #who em{display:flex;align-items:center;gap:9px;min-width:0;font-style:normal}#who #adk{flex-direction:column;align-items:flex-start;gap:1px}#who #adk>em{max-width:100%}
+@media(max-width:385px){#top{padding-left:10px;padding-right:10px;gap:6px}#top #who{gap:7px}#who em{gap:5px}}
 #top #prm{padding:0 3px 1px 0;font:700 16px/1.1 'Oleo Script',Bevan,Georgia,serif;letter-spacing:.4px;color:#8d8388}#top .prem #prm{color:var(--gold);text-shadow:0 0 7px #ffc65c8c,0 0 16px #ffae3c59}
 #who span{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #who i{position:relative;flex:none;width:42px;height:42px;margin-left:3px}
@@ -1559,7 +1560,10 @@ function expRing(){
 }
 // Premium: one switch for the whole game. There is no shop for it yet, so Settings carries a trial switch.
 let PREM=true;try{PREM=localStorage.getItem('duel-prem')!=='off'}catch{}
-function bar(){$('who').classList.toggle('prem',PREM);$('tn').textContent=nameOf();expRing();$('who').setAttribute('aria-label',nameOf()+', seviye '+level(P.xp)+(PREM?', Premium':'')+', profil');face();$('gold').textContent=P.gold;powers()}
+// a wide name (all capitals) is set smaller so that it shows whole beside the energy and the gold
+function adSig(){const e=$('tn');e.style.fontSize='';const w=e.clientWidth,n=e.scrollWidth;if(w&&n>w)e.style.fontSize=Math.max(8,Math.floor(140*(w-1)/n)/10)+'px'}
+if(window.ResizeObserver){const o=new ResizeObserver(adSig);for(const k of['top','pw','gold'])o.observe($(k))}document.fonts?.ready.then(adSig);
+function bar(){$('who').classList.toggle('prem',PREM);$('tn').textContent=nameOf();expRing();$('who').setAttribute('aria-label',nameOf()+', seviye '+level(P.xp)+(PREM?', Premium':'')+', profil');face();$('gold').textContent=P.gold;powers();adSig()}
 let engOpen=false;
 // A town holds twenty. Everybody shares one lobby; t on the presence says which town a player stands in, and
 // the street and the saloon show only your own. Challenges, ranking and the town chat reach across.

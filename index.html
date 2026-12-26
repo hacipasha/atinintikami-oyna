@@ -5658,7 +5658,8 @@ function sonSimge(){ // a hat over two crossed six-shooters
 const RK={gold:250,daily:3,r:3.8,sure:12,ara:1.9},rulHak=()=>Math.max(0,RK.daily-(P.zg===bugun()?P.zn:0)),rulLook=L=>L.map((v,i)=>i===7?0:v);
 const newRul=()=>({n:1,w:Math.floor(rnd(0,8)),c:6,s:.4,hv:Array(8).fill(0),o:Array(8).fill(-1),y:Array(8).fill(-1),l:null});
 function readRul(x){if(!x||typeof x!=='object'||!Array.isArray(x.o))return null;const o=newRul(),I=(v,a)=>Number.isInteger(v)?clamp(v,a,7):a;o.n=num(x.n,0,1e5);o.w=I(x.w,0);o.c=Math.round(num(x.c,1,6));o.s=num(x.s,0,1e5);o.hv=o.hv.map((v,i)=>x.hv?.[i]?1:0);o.o=o.o.map((v,i)=>Number.isFinite(x.o[i])?clamp(x.o[i],-1,1e5):-1);o.y=o.y.map((v,i)=>I(x.y?.[i],-1));if(Array.isArray(x.l))o.l=[num(x.l[0],0,1e5),I(x.l[1],0),I(x.l[2],-1),x.l[3]?1:0];return o}
-const rulNext=(R,i)=>{for(let d=1;d<=8;d++){const j=(i+d)%8;if(R.o[j]<0)return j}return i};
+// the next one alive after seat i; no: he who has just pulled, the gun does not come straight back to him
+const rulNext=(R,i,no=-1)=>{for(let d=1;d<=8;d++){const j=(i+d)%8;if(R.o[j]<0&&j!==no)return j}return no<0?i:no};
 // who has the gun in his hand: it stays with the last one for a moment after his pull
 const rulEl=N=>{const R=N.R;if(!R||N.t<0)return -1;return R.l&&N.t<R.s-.7&&R.o[R.l[1]]<0?R.l[1]:R.o[R.w]<0?R.w:-1};
 // who is out follows from the host's word; the host in turn hears who has run away
@@ -5679,7 +5680,7 @@ function rulHost(q,now,by){
   if(!H.includes(tg))tg=any();
   const hit=Math.random()*R.c<1;R.l=[R.n,w,air?-1:tg,+hit];
   if(air){R.hv[w]=1;if(hit){R.c=6;R.w=rulNext(R,w)}else R.c--}
-  else if(hit){R.o[tg]=Math.round(t*100)/100;R.y[tg]=w;R.c=6;R.w=rulNext(R,tg)}else{R.c--;R.w=tg}
+  else if(hit){R.o[tg]=Math.round(t*100)/100;R.y[tg]=w;R.c=6;R.w=rulNext(R,tg,w)}else{R.c--;R.w=tg}
   R.n++;R.s=t+RK.ara+(hit?1.1:0);q.dirty=true;rulSay(q);
 }
 // ---- every frame

@@ -426,6 +426,24 @@ function top_(T,s){
     // yuvanin icinde kalan parca yalniz delikten gorunur, disaridaki butun
     ciz(()=>q.arc(x,y,35.5,0,7));ciz(()=>{const C=Math.cos(a),S=Math.sin(a);q.moveTo(x-S*300,y+C*300);q.lineTo(x-S*300+C*900,y+C*300+S*900);q.lineTo(x+S*300+C*900,y-C*300+S*900);q.lineTo(x+S*300,y-C*300)});ciz(()=>q.arc(rx,ry,r,0,7))}
 }
+// Ses: mermi kayar, pirinc celige oturur, top dis dis doner. Tarayici ilk dokunustan once ses vermeyebilir: o zaman susar, birikmez.
+let ac=null,cik=null,onF=-1,onA=0;try{if(localStorage.getItem('duel-fx')!=='off'){ac=new (window.AudioContext||window.webkitAudioContext)();cik=ac.createGain();cik.connect(ac.destination)}}catch{ac=null}
+const uyan=()=>{if(bitti||!ac)for(const e of UY)removeEventListener(e,uyan,true);else if(ac.state!=='running')ac.resume().catch(()=>{})},UY=['pointerdown','pointerup','touchend','keydown'];for(const e of UY)addEventListener(e,uyan,true);
+// hisirti: suzgecten gecen kisa gurultu. cinla: sonen madeni ses
+const hisirti=(sure,f0,f1,v,Q=1,yuk=.002)=>{const t=ac.currentTime,n=Math.ceil(ac.sampleRate*sure),b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),a=ac.createGain();s.buffer=b;f.type='bandpass';f.Q.value=Q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+sure);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(v,t+yuk);a.gain.exponentialRampToValueAtTime(.0001,t+sure);s.connect(f).connect(a).connect(cik);s.start(t)};
+const cinla=(f,sure,v,tip='sine')=>{const t=ac.currentTime,o=ac.createOscillator(),a=ac.createGain();o.type=tip;o.frequency.setValueAtTime(f,t);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.0001,t+sure);o.connect(a).connect(cik);o.start(t);o.stop(t+sure)};
+const SES={
+  kay(){hisirti(.2,1500,3200,.16,.8,.13)},
+  otur(n){const k=1+n*.018;hisirti(.03,3000,2000,.9,.9);hisirti(.07,700,320,.55,.8);cinla(2140*k,.13,.11);cinla(3470*k,.1,.07);cinla(5230*k,.07,.04);cinla(170,.07,.3,'triangle')},
+  dis(v=1){hisirti(.014,4200,2600,.42*v,1.4);cinla(2650+Math.random()*180,.022,.05*v,'triangle')},
+  kilit(){hisirti(.026,2100,1300,.8,1.1);cinla(1180,.045,.1,'triangle');cinla(240,.05,.2,'triangle')}
+};
+// resimdeki harekete gore: hangi an gecildiyse onun sesi
+function ses(s){
+  if(!ac)return;const f=Math.min(6,p*6),A=s>0&&!az?720*(1-(1-k01(s/1.5))**3):0,on=onF,onA_=onA;onF=f;onA=A;if(on<0||ac.state!=='running'||document.hidden)return;
+  for(let n=Math.floor(on);n<=f&&n<6;n++)for(const [t,ne] of[[.06,'kay'],[.49,'otur'],[.64,'dis'],[.76,'dis'],[.88,'kilit']])if(on<n+t&&f>=n+t)SES[ne](ne==='otur'?n:1);
+  if(A>onA_){cik.gain.value=1-.75*k01(s/1.6);if(A<718&&Math.floor(A/30)>Math.floor(onA_/30))SES.dis(1.25);if(onA_<718&&A>=718)SES.kilit()}
+}
 function kare(now){
   if(bitti)return;requestAnimationFrame(kare);const dt=Math.min(.05,(now-(once||now))/1e3),T=(now-bas)/1e3;once=now;
   if(!W||Math.abs(innerWidth*Math.min(devicePixelRatio||1,2)-W)>1||Math.abs(innerHeight*Math.min(devicePixelRatio||1,2)-H)>1)olcu();
@@ -434,6 +452,7 @@ function kare(now){
   if(p>=1&&!son){son=now;D.style.pointerEvents='none'}
   const s=son?(now-son)/1e3:0,kay=yum(k01((s-.35)/1.3)); // yavasca kaybolur, altindan kasaba cikar
   if(kay>=1){bitti=true;D.remove();return}if(kay)D.style.opacity=1-kay;
+  if(tam)ses(s);
   const {m,x,y,ax,ay,yy,yx}=yer_();q.drawImage(zemin,0,0);
   for(let i=0;i<14;i++){const a=(Math.sin(i*127.1)*43758.5)%1,b=(Math.sin(i*311.7)*43758.5)%1,t=(T*(.12+Math.abs(a)*.2)+Math.abs(b))%1;isi(W*(.5+b/2)+Math.sin(T*1.4+i)*22*m,H*(.95-t*.8),(7+Math.abs(a)*9)*m,'#ffb35a',Math.sin(t*3.14)*.9)}
   isi(x,y+10*m,640*m,'#ff9a45',.3+.35*k01(s/.5));if(tam){var_=Math.min(1,var_+dt*4);isi(x+20*m,y+70*m,520*m,'#0a0206',.75*var_);q.save();q.globalAlpha=var_;q.imageSmoothingQuality='high';q.translate(x,y+(az?0:Math.sin(T*1.6)*4*m));q.scale(2.2*m,2.2*m);q.translate(-150,-160);top_(T,s);q.restore()}
@@ -443,7 +462,7 @@ function kare(now){
   if(p>0){const G=q.createLinearGradient(0,by,0,by+bh);G.addColorStop(0,'#fff0a8');G.addColorStop(.5,'#ffc93c');G.addColorStop(1,'#e09a1c');q.save();kut(bx,by,bw,bh,12*m);q.clip();q.fillStyle=G;q.fillRect(bx,by,bw*p,bh);q.restore()} // bar da mermiler gibi p ile dolar
 }
 requestAnimationFrame(kare);
-window.PERDE={resim(L){for(const n of['d0','d10','d20','d30','d40','d50','s0','s40'])al(n,L[n][4])},hazir(){hazir=true},get p(){return p}};
+window.PERDE={resim(L){for(const n of['d0','d10','d20','d30','d40','d50','s0','s40'])al(n,L[n][4])},hazir(){hazir=true},get p(){return p},get ac(){return ac}};
 addEventListener('load',()=>setTimeout(()=>{hazir=true},8e3)); // oyun acilamazsa ekran takili kalmasin
 })();
 </script>
@@ -963,7 +982,7 @@ try{OPT.fx=localStorage.getItem('duel-fx')!=='off';OPT.vib=localStorage.getItem(
 const tuneVol=()=>OPT.vol/100*.84; // the middle is how loud the band always was
 function audio(){
   try{
-    if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();fxOut=ac.createGain();fxOut.gain.value=OPT.fx?1:0;fxOut.connect(ac.destination)}
+    if(!ac){ac=window.PERDE?.ac||new (window.AudioContext||window.webkitAudioContext)();fxOut=ac.createGain();fxOut.gain.value=OPT.fx?1:0;fxOut.connect(ac.destination)}
     ac.resume();
     if(crackBuf===null){crackBuf=undefined;const b=atob(CRACK),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);ac.decodeAudioData(u.buffer).then(x=>crackBuf=x,()=>{})}
   }catch{}

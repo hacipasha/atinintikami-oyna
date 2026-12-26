@@ -3365,7 +3365,7 @@ function hatArt({F,S,E,D,inside,fringe,fur,side},hat,hatC){
 function figure(f,ox,oy,kk){
   const u=kk*18/100,L=f.look,skin=it(L,'skin')[2],[, ,coat,cut=0]=it(L,'coat'),[, ,neck,tie=0]=giy(L,'scarf'),[, ,hatC,hat]=it(L,'hat'),[, ,cloth,leg]=giy(L,'pants'),[, ,shoe,sh]=it(L,'boots'),[, ,strap,buckle]=giy(L,'belt');
   const boot=[FOOT,FOOT,MID,MID,FOOT,TALL,MID,TALL,TALL,FOOT,TALL,TALL,TALL][sh],tuck=boot!==FOOT&&![3,4,6,12,13].includes(leg);
-  const hair=L[1],fem=L[9]===1,beard=fem?0:L[2],dark=HAIR[hair]||HAIR[0],step=Math.sin(f.walk||0)*7*(f.walk?1:0),a=f.up||0,wp=L[7]||0,G=it(L,'gun')[2],white=f.hurt>.5;
+  const hair=L[1],fem=L[9]===1,beard=fem?0:L[2],dark=HAIR[hair]||HAIR[0],step=Math.sin(f.walk||0)*7*(f.walk?1:0),wp=L[7]||0,a=(f.up||0)*(wp&&f.fall?Math.max(0,1-f.fall*4):1),G=it(L,'gun')[2],white=f.hurt>.5;
   const F=(c,d)=>{g.fillStyle=white?'#fff0d8':c;g.fill(pathOf(d))};
   const S=(c,w,d)=>{if(white)return;g.strokeStyle=c;g.lineWidth=w;g.stroke(pathOf(d))};
   const E=(c,x,y,p,q=p)=>{g.fillStyle=white?'#fff0d8':c;g.beginPath();g.ellipse(x,y,p,q,0,0,7);g.fill()};
@@ -3376,7 +3376,7 @@ function figure(f,ox,oy,kk){
   const fringe=(c,x0,y0,x1,y1,n,len)=>{let d='';for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;d+=`M${x} ${y}L${x+(i%2?.4:-.3)} ${y-len*(i%2?1:.86)}`}S(c,.75,d)};
   const fur=(c,hi,x0,y0,x1,y1,n,q)=>furRoll({F,S},white,c,hi,x0,y0,x1,y1,q),K0={F,S,E,D,inside,fringe,fur};
   g.save();g.lineCap='round';g.lineJoin='round';g.translate(ox,oy);
-  const ride=f.ride,two=(f.look[7]||0)&&(f.up||0)>=.6&&!(f.hurt>.5)&&!f.fall,arm=two?[-1.500,57.500]:ride; // the long gun takes both hands
+  const ride=f.ride,two=wp&&a>=.6,arm=two?[-1.500,57.500]:ride; // the long gun takes both hands
   if(!f.hung&&!ride){g.fillStyle='#4a182a55';const q=(f.fall||0)**2;g.beginPath();g.ellipse(-36*u*q,0,(24+18*q)*u,3.5*u,0,0,7);g.fill()} // under the feet; it follows a body that falls
   if(f.fall){g.translate(0,-4*u*f.fall);g.rotate(-Math.PI/2*f.fall**2)}
   g.scale(u,-u);
@@ -3494,7 +3494,7 @@ function figure(f,ox,oy,kk){
   // in the saddle the elbow bends and the hand goes out to the reins
   const EL=[14.8,60.5],bx=arm?arm[0]/(fem?.9:1)-EL[0]:0,by=arm?arm[1]-EL[1]:0,bl=clamp(Math.hypot(bx,by)/15,.62,1.15),bt=Math.atan2(bx,-by)-.08,bend=draw=>{g.save();g.translate(...EL);g.rotate(bt);g.scale(1,bl);g.translate(-EL[0],-EL[1]);draw();g.restore()};
   const half=(y,z,draw)=>{g.save();g.beginPath();g.rect(-40,y,100,z-y);g.clip();draw();g.restore()},whole=()=>{F(sleeve,ARM);trim();F(SHADE,ARM)};
-  if(arm){half(EL[1],100,whole);E(sleeve,EL[0]-.7,EL[1],3.05,3);E(SHADE,EL[0]-.7,EL[1],3.05,3);if(!two)bend(()=>half(20,EL[1]+.3,whole))}else whole();
+  if(two){g.save();g.translate(0,76);g.scale(1,1.38);g.translate(0,-76);half(EL[1],100,whole);g.restore()}else if(arm){half(EL[1],100,whole);E(sleeve,EL[0]-.7,EL[1],3.05,3);E(SHADE,EL[0]-.7,EL[1],3.05,3);bend(()=>half(20,EL[1]+.3,whole))}else whole();
   if(a<.6){g.save();g.translate(a*4,a*12);
     g.save();g.scale(-1,1);F(sleeve,ARM);trim();F(SHADE,'M9 76 L10.6 75.6 L13.6 47 L12.8 47 L11 62Z');g.restore();
     g.restore()}
@@ -3664,12 +3664,12 @@ function figure(f,ox,oy,kk){
   if(a>=.6){
     // aiming straight at the viewer: short forearm, fist, muzzle
     F(sleeve,'M-9.6 76 Q-15.6 75 -14.8 67 L-12.6 58.4 L-4 58.4 L-4.4 68Z');S('#00000045',.6,'M-12.6 60.4 L-4 60.4');
+    if(two){g.save();g.translate(0,3)}
     const hole=y=>{E(G[2],-8,y,3.5);E(G[0],-8,y,2.9);E('#120a10',-8,y,1.9)};
     const O='#1d0f16';
     const front=!white&&gunPic('z'+wp,L,wp?33:24);
     if(front&&elOf('f'+wp,skin)){ // the real grip, seen from the muzzle: X to his left, Y down, in gun millimetres
       const q=wp?.1:.115,H=wp?165:146.400,w=H*front.width/front.height;if(!wp)F(sleeve,'M-12.7 60 L-4 60 L-4.6 56.2 L-12 56.2Z');
-      if(two)bend(()=>{half(20,EL[1]+.3,whole);cuff(1)});
       g.save();g.translate(-8,wp?68.500:66.500);g.scale(q,-q);g.drawImage(front,-w/2,wp?-32.500:-35.200,w,H);gripPic('f'+wp,skin);g.restore();
     }else if(front){ // the fist closes round the grip behind the trigger: frame and barrels lie over it, the guard over the fingers
       const h=wp?33:24,w=h*front.width/front.height,top=wp?70.2:72.6;
@@ -3692,6 +3692,11 @@ function figure(f,ox,oy,kk){
       for(const x of[-10.900,-5.100]){E(O,x,64.200,3.500);E(G[1],x,64.200,3);E(G[0],x-.250,64.450,2.650);E('#120a10',x,64.200,1.950)}
       E(O,-8,67.300,1);E(GOLD,-8,67.300,.650);
     }
+    if(two){g.restore(); // both sleeves reach the wrists: the left from the elbow under the fore-end, the right from behind the lock
+      const fore='M11.2 59.400 Q6 58.800 1.100 62.300 L-2.900 58 Q4 52.200 11.400 51 Q17.500 50.600 17.500 55.800 Q14.800 59.600 11.200 59.400Z',wr='M-12.900 71.400 Q-17.500 72.300 -18 68 Q-17.900 63.200 -13.800 60 L-11.300 64.400 Q-13.200 68 -12.900 71.400Z';
+      F(sleeve,fore);inside(fore,()=>{g.save();g.translate(14.200,54.600);g.rotate(Math.atan2(-15.100,-5.600)-.08);g.scale(1,1.24);g.translate(-EL[0],-EL[1]);trim();g.restore()});F(SHADE,fore);S('#00000045',.5,'M2.500 61.300 Q.6 58.800 -1.500 57 M11 59.300 Q12.800 57.800 12.800 55.800');
+      g.translate(0,3);F(sleeve,wr);S('#00000045',.5,'M-14.300 71.700 Q-14.700 67.800 -12.700 63.300');
+    }
   }
   g.restore();
 
@@ -3699,7 +3704,7 @@ function figure(f,ox,oy,kk){
   // ---- hats
   hatArt({F,S,E,D,inside,fringe,fur},hat,hatC);
   g.restore();g.restore();
-  if(f.flash>.2)star(ox-8*u,oy-64*u,kk*2.6*f.flash);
+  if(f.flash>.2)star(ox-8*u,oy-(wp?71.5:64)*u,kk*2.6*f.flash);
 }
 function star(x,y,r){
   for(const [m,c] of[[1,'#ff8f3c'],[.55,'#fff0b8']]){g.fillStyle=c;g.beginPath();for(let i=0;i<14;i++){const a=i*Math.PI/7,q=r*m*(i%2?.42:1);g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.fill()}

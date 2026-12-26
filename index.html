@@ -739,6 +739,8 @@ FINISH.push(
 )}
 // ---- Hands: photographs of a solid model (araclar/silah/el.py), painted in the skin and the coat of whoever they belong to
 const ELI={},elPic=new Map();for(const n in ELPIC){const [x,y,w,h,a,b]=ELPIC[n],load=s=>{const i=new Image;i.src=s;return i};ELI[n]={x,y,w,h,im:load(a),mask:b&&load(b)}}
+// Eller ve silahlar hazir olmadan kimse gosterilmez: yoksa once basit eller cizilir, sonra degisir
+const RESIMLER=Promise.all([...Object.values(COLTI),...Object.values(ELI)].flatMap(p=>[p.im,p.mask]).filter(i=>i&&!i.complete).map(i=>new Promise(r=>{i.addEventListener('load',r);i.addEventListener('error',r)})));
 function elOf(n,skin,coat=''){
   const key=n+skin+coat,had=elPic.get(key);if(had)return had;const p=ELI[n],ok=i=>!i||i.complete&&i.naturalWidth;if(!p||!ok(p.im)||!ok(p.mask))return null;
   const c=document.createElement('canvas'),q=c.getContext('2d',{willReadFrequently:true}),w=c.width=p.im.naturalWidth,h=c.height=p.im.naturalHeight;q.drawImage(p.im,0,0);
@@ -7239,8 +7241,9 @@ $('ygor').onclick=()=>{audio();gorevAc()};$('ygaz').onclick=()=>{audio();gazeteA
 $('ymx').onclick=()=>{if(YM?.bitti)return;menu()};addEventListener('keydown',e=>{if(e.key==='Escape')ypKapat()});
 $('yfot').onclick=()=>{audio();fotoAc()};$('yafs').onclick=()=>{audio();posterAc()};
 gunYeni();solGun();setInterval(()=>{if(st==='menu')solGun()},3e4);
+const ellerTamam=RESIMLER.then(()=>{for(const cv of LIVE.keys())if(cv.isConnected&&cv.clientWidth)portrait(cv)}); // ekranda gorunmeyenler de
 // Acilis perdesi: oyun cizilince kalkar
-{const t0=performance.now(),bak=()=>{if(gate!=='wait'||performance.now()-t0>6e3)Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]).then(()=>PERDE.hazir());else setTimeout(bak,60)};setTimeout(bak,60)} // hesap baglaninca son mermi girer
+{const t0=performance.now(),bak=()=>{if(gate!=='wait'||performance.now()-t0>6e3)Promise.all([Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]),Promise.race([ellerTamam,new Promise(r=>setTimeout(r,8e3))])]).then(()=>PERDE.hazir());else setTimeout(bak,60)};setTimeout(bak,60)} // hesap baglaninca son mermi girer
 
 const yenile_=()=>{$('yafs').hidden=!YN.poster;solGun()};yenile_();
 

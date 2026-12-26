@@ -896,11 +896,11 @@ const FOES=[
   {name:'Dursun',tag:'Keskin',lv:13,prize:135,look:[2,0,2,23,2,18,0,0,8,0,7,8],react:752,gap:1400,acc:0.53,dmg:[20,28],speed:9.7},
   {name:'Şahin',tag:'Efsane',lv:15,prize:150,look:[3,0,1,27,6,1,1,0,0,0,12,12],react:677,gap:1400,acc:0.56,dmg:[22,31],speed:10.6},
   {name:'Bozkurt',tag:'Efsane',lv:17,prize:170,look:[2,0,2,13,16,12,3,0,14,0,9,13],react:603,gap:1400,acc:0.58,dmg:[24,33],speed:11.4}
-  // beyond Efsane
-  ,{name:'Karayel',tag:'Kâbus',lv:20,prize:200,look:[3,0,2,27,20,18,1,0,6,0,9,12],react:540,gap:1250,acc:.62,dmg:[27,36],speed:12.2}
-  ,{name:'Azize',tag:'Kâbus',lv:23,prize:240,look:[1,3,0,30,15,7,3,0,8,1,7,10],react:500,gap:1150,acc:.65,dmg:[29,38],speed:12.8}
-  ,{name:'Demirpençe',tag:'Kâbus',lv:26,prize:280,look:[4,8,3,13,16,12,1,0,14,0,12,12],react:460,gap:1050,acc:.68,dmg:[31,40],speed:13.4}
-  ,{name:'Ölümsüz',tag:'Yenilmez',lv:30,prize:350,look:[0,0,2,31,6,19,3,0,8,0,10,13],react:420,gap:950,acc:.72,dmg:[34,44],speed:14}
+  // beyond Efsane. art = how much surer each shot gets (.03 if not given), tavan = the best chance to hit (.85 if not given)
+  ,{name:'Karayel',tag:'Kâbus',lv:20,prize:200,look:[3,0,2,27,20,18,1,0,6,0,9,12],react:540,gap:1250,acc:.54,art:.015,tavan:.75,dmg:[27,36],speed:12.2}
+  ,{name:'Azize',tag:'Kâbus',lv:23,prize:240,look:[1,3,0,30,15,7,3,0,8,1,7,10],react:500,gap:1150,acc:.56,art:.015,tavan:.75,dmg:[29,38],speed:12.8}
+  ,{name:'Demirpençe',tag:'Kâbus',lv:26,prize:280,look:[4,8,3,13,16,12,1,0,14,0,12,12],react:460,gap:1050,acc:.58,art:.015,tavan:.75,dmg:[31,40],speed:13.4}
+  ,{name:'Ölümsüz',tag:'Yenilmez',lv:30,prize:350,look:[0,0,2,31,6,19,3,0,8,0,10,13],react:420,gap:950,acc:.61,art:.015,tavan:.75,dmg:[34,44],speed:14}
 ];
 const FRIEND={prize:100,xp:100,speed:7.5};
 // Beat a player and you are paid what is on their head: prize is that sum as it stood when the duel began, xp is what
@@ -1490,7 +1490,7 @@ function yaraBot(v,w){const [lo,hi]=foe.dmg,q=(v-lo)/(hi-lo||1),part=q>.8?'head'
 function yaraNet(o,was,v){const L=(o.yr||[]).filter(z=>z[0]>was.s).map(z=>[z[1],z[2],PARCA[z[3]]]);yaraAl(L.length?L:[yerSec(v>=(foe.w.pellets?35:40)?'head':v>=(foe.w.pellets?15:19)?'body':'leg')])}
 function foeFire(now){
   foe.n++;foe.flash=1;
-  if(Math.random()<Math.min(.85,foe.acc+foe.n*.03)*(hung(foe)?.25:1)*tozKor(meToz)/abPace(P.st)){
+  if(Math.random()<Math.min(foe.tavan??.85,foe.acc+foe.n*(foe.art??.03))*(hung(foe)?.25:1)*tozKor(meToz)/abPace(P.st)){
     snd.shot(true,foe.w);
     const v=Math.round(rnd(...foe.dmg));me.hp-=v;yaraBot(v,foe.w);hurt();hud();
     if(me.hp<=0)finish(false);
@@ -2554,7 +2554,7 @@ function duoBots(now){
     if(o.rl){if(now<a.end)return;o.rl=0;a.next=now+450;ch=true}
     if(now<a.next)return;
     o.s++;a.n++;ch=true;
-    if(Math.random()<Math.min(.7,(f.acc+a.n*.02)*.8)*(swing(D.hung[i])?.25:1)*tozKor(D.toz[o.tg])/abPace(seatAb(o.tg)))o.d[o.tg]+=Math.round(rnd(...f.dmg));
+    if(Math.random()<Math.min(.7,(f.acc+a.n*(f.art??.02))*.8)*(swing(D.hung[i])?.25:1)*tozKor(D.toz[o.tg])/abPace(seatAb(o.tg)))o.d[o.tg]+=Math.round(rnd(...f.dmg));
     a.next=now+Math.max(w.gap,f.gap*rnd(.75,1.25)*(w===WEAPON[1]?.5:1));
     if(o.s%w.mag===0){o.rl=1;a.end=now+T.empty+w.open+w.bullet*(w.mag+.5)}
   });
@@ -5538,7 +5538,7 @@ function turBot(q,s,o,m,key,c,now){
   if(!B.up&&c>a.next-450){B.up=1;B.dr=Math.round(c-m.at);ch=true}
   if(B.rl&&c>a.rl){B.rl=0;ch=true}
   if(c<a.next)return ch;
-  B.s++;a.n++;if(Math.random()<Math.min(.85,f.acc+a.n*.03)*(swing(a.hang||-1e9)?.25:1)*tozKor(a.toz)/abPace(turK(o,q).a)){B.d+=Math.round(rnd(...f.dmg));if(B.d>=turHp(o,q))B.kt=c}
+  B.s++;a.n++;if(Math.random()<Math.min(f.tavan??.85,f.acc+a.n*(f.art??.03))*(swing(a.hang||-1e9)?.25:1)*tozKor(a.toz)/abPace(turK(o,q).a)){B.d+=Math.round(rnd(...f.dmg));if(B.d>=turHp(o,q))B.kt=c}
   if(w===WEAPON[1])a.next=c+(a.n%2?Math.max(w.gap,f.gap*rnd(.4,.65)):f.gap*rnd(1.25,1.65)+660);else a.next=c+Math.max(w.gap,f.gap*rnd(.75,1.25))+(a.n%w.mag?0:w.bullet*w.mag);
   if(B.s%w.mag===0){B.rl=1;a.rl=c+T.empty+w.open+w.bullet*w.mag;a.next=Math.max(a.next,a.rl+250)}
   return true;

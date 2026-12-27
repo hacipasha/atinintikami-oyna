@@ -989,8 +989,8 @@ function birak(){if(!IS)return;const w=IS;IS=null;isGL=0;try{w.terminate()}catch
 // w: is3d.js; gl: esya resimleri de orada cizilsin
 export function isci(w,gl){w.onerror=w.onmessageerror=birak;w.onmessage=e=>{const q=e.data;if(q.hazir){IS=w;isGL=gl&&q.gl?1:0;return}const b=BEK.get(q.i);if(!b)return;BEK.delete(q.i);clearTimeout(b.z);q.y===undefined?b.no():b.ok(q.y)};w.postMessage({t:'basla',gl})}
 const sor=o=>new Promise((ok,no)=>{const i=++isNo;BEK.set(i,{ok,no,z:0});BEK.get(i).z=setTimeout(function bak(son){/* arka plandan donen telefona bir sans daha */if(document.hidden||son!==1)return void(BEK.has(i)&&(BEK.get(i).z=setTimeout(bak,8e3,1)));birak()},15e3);IS.postMessage({...o,i})});
-let isAc=0;
-function iste(n,o){if(isAc>1)return;isAc++;ISTE.set(n,1);sor(o).then(p=>{isAc--;if(ODA.has(n)||n.startsWith('at')&&AHIR.has(n.slice(2)))ISTE.delete(n);else{ISTE.set(n,p);if(ISTE.size>9)for(const[k,v]of ISTE)if(v!==1){ISTE.delete(k);break}}},()=>{isAc--;ISTE.delete(n)})}
+let isAc=0;const OLMAZ=new Set(); // iscinin yapamadigi burada yapilir
+function iste(n,o){if(isAc>1)return;isAc++;ISTE.set(n,1);sor(o).then(p=>{isAc--;if(ODA.has(n)||n.startsWith('at')&&AHIR.has(n.slice(2)))ISTE.delete(n);else{ISTE.set(n,p);if(ISTE.size>9)for(const[k,v]of ISTE)if(v!==1){ISTE.delete(k);break}}},()=>{isAc--;ISTE.delete(n);if(IS)OLMAZ.add(n)})}
 // gardirop: 1 bekleniyor, 0 burada yapilsin
 function parcaIste(k,q,D){const n=k+q,p=GELEN.get(n);if(p){if(p!==1)GELEN.delete(n);return p==='yok'?0:p}GELEN.set(n,1);sor({t:'parca',k,D}).then(p=>{GELEN.set(n,p);if(GELEN.size>12)for(const[a,v]of GELEN)if(v!==1){GELEN.delete(a);break}},()=>{if(IS)GELEN.set(n,'yok')});return 1}
 export const vitrinVar=()=>!!isGL;
@@ -1100,7 +1100,7 @@ const BEYAZ=new T.MeshBasicMaterial({color:'#fff0d8'});
 // hazir degilse her cagrida bir parca kurar; hepsi bitince true
 export function hazirla(k,D,hep){
   if(bozuk||!AR)return false;let e=ODA.get(k);
-  if(!e&&!hep&&IS){const q=ISTE.get(k);if(!q){iste(k,{t:'kisi',D});return false}if(q===1)return false}
+  if(!e&&!hep&&IS&&!OLMAZ.has(k)){const q=ISTE.get(k);if(!q){iste(k,{t:'kisi',D});return false}if(q===1)return false}
   if(!e){while(ODA.size>=COK+TUT.size){let en=null;for(const[q,v]of ODA)if(!TUT.has(q)&&(!en||v.t<en[1].t))en=[q,v];if(!en)break;if(performance.now()-en[1].t<1500){if(!hep)return false;if(ODA.size<18)break}en[1].a.adam.removeFromParent();en[1].a.yok?.();ODA.delete(en[0])}e={a:Adam({oyun:1}),ok:0,t:0};ODA.set(k,e)}
   e.t=performance.now();if(e.ok)return true;if(e.kur&&!hep)return false;if(e.kur){e.ok=1;return true}
   {const p=ISTE.get(k);if(p&&p!==1&&!e.bas){ISTE.delete(k);e.a.giyPaket(p,D);e.kur=1}}
@@ -1152,7 +1152,7 @@ const ATLAR={'#7a4630':{yele:'#2a1719',karaBacak:1,yildiz:1,ortu:['#a3302a','#ff
   '#33262e':{yele:'#17101a',yildiz:1,ortu:['#c8902f','#f6e3c0','#7a2024'],rulo:'#6d7a52'},'#d9c2a0':{yele:'#f0e2c8',pembe:1,yildiz:0,corap:['onR','onL'],ortu:['#27538c','#ffc65c','#c23a34'],rulo:'#a5643a'}};
 const AHIR=new Map(),atK=new T.Matrix4(),PK=new T.Camera(),BY=new Map();
 // her cagrida bir parca kurar; bitince true
-export function atHazir(c,hep){let a=AHIR.get(c),pk=0;if(!a){if(IS){const n='at'+c;pk=ISTE.get(n);if(!hep){if(!pk){iste(n,{t:'at',c});return false}if(pk===1)return false}if(pk)ISTE.delete(n);if(pk===1)pk=0}a=Adam({at:{c,...(ATLAR[c]||ATLAR['#7a4630'])}});AHIR.set(c,a);if(pk)a.giyPaket(pk)}if(a.ok)return true;if(a.kur){if(hep)a.ok=1;return !!a.ok}do{if(a.adim())a.kur=1}while(hep&&!a.kur);if(a.kur){if(hep)a.ok=1;else derle(a.adam).then(()=>{a.ok=1})}return !!a.ok}
+export function atHazir(c,hep){let a=AHIR.get(c),pk=0;if(!a){if(IS){const n='at'+c;pk=ISTE.get(n);if(!hep&&!OLMAZ.has(n)){if(!pk){iste(n,{t:'at',c});return false}if(pk===1)return false}if(pk)ISTE.delete(n);if(pk===1)pk=0}a=Adam({at:{c,...(ATLAR[c]||ATLAR['#7a4630'])}});AHIR.set(c,a);if(pk)a.giyPaket(pk)}if(a.ok)return true;if(a.kur){if(hep)a.ok=1;return !!a.ok}do{if(a.adim())a.kur=1}while(hep&&!a.kur);if(a.kur){if(hep)a.ok=1;else derle(a.adam).then(()=>{a.ok=1})}return !!a.ok}
 export const atVar=c=>!!AHIR.get(c)?.ok;
 // ph: adim, sakin: yerinde durur
 function atDur(A,ph,bob,sakin,el,guc=1){

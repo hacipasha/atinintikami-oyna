@@ -1709,6 +1709,8 @@ function menu(){const yarim=['wait','signal','fight'].includes(st)&&OPEN.get();O
   ymOut();KAC=null;RKB=null;canliOut();trenOut();turOut();sonOut();leave();leaveDuo();st='menu';yaw=pitch=0;show('menu');tabs();here()}
 let faceKey='';
 function face(){const q=P.look.join();if(q===faceKey||!$('face').clientWidth)return;faceKey=q;bust($('face'),P.look,54,59)}
+// your own face must never stay away: until it is really painted it is tried again, before anybody of the street
+function faceBak(){if(document.hidden||k3Yol>2||k3Yol<2&&!RESIM.has(uc3K(P.look)))return;const c=$('face'),q=P.look.join();if(c.tam===q||!c.clientWidth||!RESIM.has(uc3K(P.look))&&!uc3Bak(P.look))return;faceKey=q;bust(c,P.look,54,59)}
 // Level and the part of it already earned, as one number: 6.4 is level 6, 40% full. The ring runs up to it,
 // so passing a whole number empties the ring and turns the level over by itself.
 let ringAt=0,ringRun=0;
@@ -1928,7 +1930,7 @@ function sprite(cv,f,h){
 // Standing people breathe: their pictures are repainted in turn, one a frame, and only those in view.
 const LIVE=new Map();let turn=0;
 // The solid picture of everybody who has stood in the street is kept, also for the next visit: it stands in while his model is away.
-const RESIM=new Map(),RESV='4';let resDb=null;
+const RESIM=new Map(),RESV='5';let resDb=null;
 try{const q=indexedDB.open('duel-resim',1);q.onupgradeneeded=()=>q.result.createObjectStore('r');q.onsuccess=()=>{resDb=q.result;try{const t=resDb.transaction('r','readwrite').objectStore('r'),L=[];t.openCursor().onsuccess=e=>{const c=e.target.result;
   if(c){if(c.value.v===RESV&&L.length<120)L.push([c.key,c.value]);else c.delete();c.continue();return}
   for(const[k,v]of L)createImageBitmap(v.b).then(c=>{if(!RESIM.has(k)||RESIM.get(k).ev)RESIM.set(k,{...v,c,b:null});resBoya()}).catch(()=>{})}}catch{}}}catch{}
@@ -1938,14 +1940,16 @@ function resBoya(){if(st!=='menu'&&st!=='duo'||document.hidden||k3Yol>2||perform
 const RESO={k:3723261403,w:166,hh:250,kk:12.040816326530612,d:2,n:8},resOz=()=>{let h=7;for(const c of FOES.map(f=>uc3K(f.look)).join(';'))h=(h*31+c.charCodeAt(0))>>>0;return h};
 function resGetir(){if(!RESO.n||RESO.k!==resOz())return;const i=new Image;i.onload=()=>{const a=RESO.w*RESO.d,b=RESO.hh*RESO.d;FOES.forEach((f,j)=>{const k=uc3K(f.look);if(RESIM.has(k))return;const c=document.createElement('canvas');c.width=a;c.height=b;c.getContext('2d').drawImage(i,j%RESO.n*a,Math.floor(j/RESO.n)*b,a,b,0,0,a,b);RESIM.set(k,{c,w:RESO.w,hh:RESO.hh,kk:RESO.kk,ev:1})});resBoya()};i.src='kisiler3d.webp?v='+RESV}
 function resSakla(look,cv,w,hh,kk){
-  const k=uc3K(look),v=RESIM.get(k);if(v&&v.kk>=kk*.98)return;const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);
+  const k=uc3K(look),v=RESIM.get(k);if(v&&v.kk>=kk*.98||resBos(cv))return;const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);
   RESIM.delete(k);RESIM.set(k,{c,w,hh,kk});if(RESIM.size>160)RESIM.delete(RESIM.keys().next().value);
   if(resDb)c.toBlob(b=>{if(b)try{resDb.transaction('r','readwrite').objectStore('r').put({v:RESV,b,w,hh,kk},k)}catch{}},'image/webp',.92);
 }
 // the kept picture, set where the man himself would stand; false when there is none yet
 function resCiz(L,ox,oy,u){const v=RESIM.get(uc3K(L));if(!v)return false;const s=u/(.18*v.kk);g.drawImage(v.c,ox-v.w/2*s,oy-(v.hh-8)*s,v.w*s,v.hh*s);return true}
 // makes that picture from the model, once
-function resYap(L){if(RESIM.has(uc3K(L)))return true;if(k3Yol!==2||!uc3Bak(L,st!=='menu'))return false;const {w,hh,kk,d}=RESO,c=document.createElement('canvas'),o=g,f={look:L};c.width=w*d;c.height=hh*d;g=c.getContext('2d');g.scale(d,d);try{figure(f,w/2,hh-8,kk)}finally{g=o}if(f.uc)resSakla(L,c,w,hh,kk);return !!f.uc}
+function resYap(L){if(RESIM.has(uc3K(L)))return true;if(k3Yol!==2||!uc3Bak(L,st!=='menu'))return false;const {w,hh,kk,d}=RESO,c=document.createElement('canvas'),o=g,f={look:L};c.width=w*d;c.height=hh*d;g=c.getContext('2d');g.scale(d,d);try{figure(f,w/2,hh-8,kk)}finally{g=o}if(f.uc&&resBos(c))return false;if(f.uc)resSakla(L,c,w,hh,kk);return !!f.uc}
+// a picture that came out empty is not kept
+function resBos(c){const q=document.createElement('canvas');q.width=q.height=12;const z=q.getContext('2d');z.drawImage(c,0,0,12,12);const d=z.getImageData(0,0,12,12).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>40)n++;return n<8}
 function portrait(cv){
   const lv=LIVE.get(cv);if(lv.uc&&k3Yol===2&&!uc3Bak(lv.f.look))return;
   const {f,w,hh,d,h}=LIVE.get(cv),old=g;g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,hh);
@@ -2156,7 +2160,7 @@ function k3Bilgi(l){
   const v=q=>giy(l,q),c=it(l,'coat'),f=v('scarf'),i=q=>l[KEYS.indexOf(q)]||0,tk=TAKIM[c[3]],r=x=>[x[2],x[3]],pap=tk&&f[3]===4;
   return{ten:it(l,'skin')[2],sac:i('hair'),sacC:HAIR[i('hair')],kas:i('kas'),kasC:'#2b1420',sakal:i('beard'),puro:i('puro'),kadin:i('body'),wep:i('wep'),gun:i('gun'),
     palto:r(c),tk,pap:pap?[f[2],f[3],f[4]===2]:null,fular:pap?['',99]:r(f),puan:f[4]===2,sapka:r(it(l,'hat')),pan:r(v('pants')),ayak:r(it(l,'boots')),kemer:r(v('belt'))}}
-const K3V=9;
+const K3V=10;
 // a second core of the phone sews the clothes: people, horses and the pictures of the shop are made there, so no picture of the game waits for them
 let isSon=0,isDen=0;
 function k3Isci(m){isSon=performance.now();isDen++;try{if(uc3Dus<2&&typeof Worker==='function'&&typeof OffscreenCanvas==='function')m.isci(new Worker('./is3d.js?v='+K3V,{type:'module'}),!uc3Dus)}catch{}}
@@ -2341,7 +2345,7 @@ function bust(cv,look,span=49,low=65){ // the whole hat fits in, the head fills 
 
   const w=cv.clientWidth,h=cv.clientHeight,d=2,u=h/span,k=look+'';if(!w||!h)return;
   if(k3Yol<3&&!resYap(look)){uc3Sonra(look,()=>{if(cv.isConnected&&cv.uc3===k)bust(cv,look,span,low)});if(!cv.uc3){cv.width=w*d;cv.height=h*d}cv.uc3=k;return} // the old face stays until the new one is there
-  cv.uc3=k;cv.width=w*d;cv.height=h*d;const old=g;g=cv.getContext('2d');g.scale(d,d);if(k3Yol>2||!resCiz(look,w/2,h+low*u,u))figure({look},w/2,h+low*u,u*100/18);g=old;
+  cv.uc3=k;cv.width=w*d;cv.height=h*d;const old=g;g=cv.getContext('2d');g.scale(d,d);if(k3Yol>2||!resCiz(look,w/2,h+low*u,u))figure({look},w/2,h+low*u,u*100/18);g=old;cv.tam=k;
 }
 // A tap on anybody in the ranking opens them; one who is in this town right now can be challenged from there.
 function opens(e,c){
@@ -6991,7 +6995,7 @@ AFIS.hay=q=>{dol_(q,lg_(q,0,0,0,800,'#0c0f2c','#243a66',[.5,'#1e5a70'],[.72,'#3f
   mz(60,800,3.1,0);mz(590,806,3.2,1);
   for(let i=0;i<9;i++){const x=z()*640,y=600+z()*180,G=q.createRadialGradient(0,0,0,0,0,150);G.addColorStop(0,'#c8fff644');G.addColorStop(1,'#c8fff600');q.save();q.translate(x,y);q.scale(1.5,.3);q.fillStyle=G;q.fillRect(-150,-150,300,300);q.restore()}};
 
-menu();size();resGetir();setInterval(resBoya,200);
+menu();size();resGetir();setInterval(resBoya,200);setInterval(()=>{try{faceBak()}catch(e){uc3Hata(e)}},120);
 // ==== Dugmeler
 $('ygor').onclick=()=>{audio();gorevAc()};$('ygaz').onclick=()=>{audio();gazeteAc()};$('yckr').onclick=()=>{audio();carkAc()};$('ypx').onclick=ypKapat;
 $('ymx').onclick=()=>{if(YM?.bitti)return;menu()};addEventListener('keydown',e=>{if(e.key==='Escape')ypKapat()});

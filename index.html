@@ -6461,7 +6461,7 @@ addEventListener('pointerdown',press);addEventListener('pointermove',move);
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('resize',size);
 document.addEventListener('visibilitychange',()=>{if(TQ?.my){const q=TQ;q.my.hd=+document.hidden;q.dirty=true;if(document.hidden)tqSend(q,true);else if(q.G.seats.some(s=>s&&!isB(s)&&s!==q.id))q.noHost=performance.now()+6000}if(document.hidden&&(TUR?.q||SON?.q)?.host&&!(TUR?.q||SON?.q).solo){const q=(TUR||SON).q;q.host=false;q.my.hs=0;tqSend(q,true)}if(document.hidden&&TQ&&!TREN&&!TUR&&!SON){tqStop();toast('Oyundan çıkınca arama iptal oldu.')}if(document.hidden&&(st==='won'||st==='lost')&&!TUR&&!TREN&&!SON&&!YM&&!CAN){if(!duo)results();else if(duo.over)duoEnd()}here();music();if(document.hidden&&!['menu','end','lobby','duo','tur'].includes(st)&&!TUR?.iz&&st!=='kac'&&!(SON&&st==='watch'&&!CAN))menu()});
-function friend(t){if(t)$('fnote').textContent=t;hows();show('friend')}
+function friend(t){if(t)$('fnote').textContent=t;show('friend')}
 // Runs a duel start once the sensor is on, from the player's own tap.
 let waking=false;
 async function withMode(then){

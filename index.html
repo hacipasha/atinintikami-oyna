@@ -2134,7 +2134,7 @@ function wardrobe(){
   // a suit has its own tie and trousers: the small pictures show these without it, the man himself keeps his coat on
   const tk=TAKIM[it(look,'coat')[3]],ck=KEYS.indexOf('coat'),soy=l=>TAKIM[it(l,'coat')[3]]&&giy(l,part)!==it(l,part)?l.map((v,m)=>m===ck?0:v):l,gizli=tk&&soy(look)!==look;
   adSigdir();esyaIs=[];L.forEach(([x,i],j)=>thumb($('items').children[j].querySelector('canvas'),soy(now.map((v,m)=>m===n?i:v)),i));
-  {const t=performance.now(),b=$('items').getBoundingClientRect(),gor=esyaIs.filter(([c])=>{const r=c.getBoundingClientRect();return r.bottom>b.top&&r.top<Math.min(b.bottom||1e4,innerHeight)});esyaIs=[...gor,...esyaIs.filter(x=>!gor.includes(x))];while(gor.length&&performance.now()-t<220){const[cv,p,l]=gor.shift(),c=esyaYap(p,l);if(!c)break;esyaBas(cv,c);esyaIs.shift()}} // those in sight at once
+  {const t=performance.now(),b=$('items').getBoundingClientRect(),gor=esyaIs.filter(([c])=>{const r=c.getBoundingClientRect();return r.bottom>b.top&&r.top<Math.min(b.bottom||1e4,innerHeight)});esyaIs=[...gor,...esyaIs.filter(x=>!gor.includes(x))];while(gor.length&&performance.now()-t<220){const[cv,p,l]=gor.shift(),c=esyaYap(p,l,1);if(!c)break;esyaBas(cv,c);esyaIs.shift()}} // those in sight at once
   const buy=$('buy'),x=tryOn&&PART[part].i[tryOn[1]];
   const own=!tryOn||part!=='gear'&&has(part,tryOn[1]),lack=x?x[1]-P.gold:0,dirty=!!fit&&fit.join()!==P.look.join();
   buy.hidden=shop&&!tryOn&&!dirty;buy.classList.toggle('save',own);
@@ -2156,9 +2156,13 @@ function k3Bilgi(l){
   const v=q=>giy(l,q),c=it(l,'coat'),f=v('scarf'),i=q=>l[KEYS.indexOf(q)]||0,tk=TAKIM[c[3]],r=x=>[x[2],x[3]],pap=tk&&f[3]===4;
   return{ten:it(l,'skin')[2],sac:i('hair'),sacC:HAIR[i('hair')],kas:i('kas'),kasC:'#2b1420',sakal:i('beard'),puro:i('puro'),kadin:i('body'),wep:i('wep'),gun:i('gun'),
     palto:r(c),tk,pap:pap?[f[2],f[3],f[4]===2]:null,fular:pap?['',99]:r(f),puan:f[4]===2,sapka:r(it(l,'hat')),pan:r(v('pants')),ayak:r(it(l,'boots')),kemer:r(v('belt'))}}
+const K3V=9;
+// a second core of the phone sews the clothes: people, horses and the pictures of the shop are made there, so no picture of the game waits for them
+let isSon=0,isDen=0;
+function k3Isci(m){isSon=performance.now();isDen++;try{if(uc3Dus<2&&typeof Worker==='function'&&typeof OffscreenCanvas==='function')m.isci(new Worker('./is3d.js?v='+K3V,{type:'module'}),!uc3Dus)}catch{}}
 function k3Yukle(){
-  if(k3Yol)return;if(uc3Dus>4)return uc3Yok();k3Yol=1;const al=n=>import('./karakter3d.js?v=8'+(n?'&d='+n:'')).catch(e=>{if(n>3)throw e;return new Promise(r=>setTimeout(r,400*2**n)).then(()=>al(n+1))});
-  al(0).then(m=>{m.arac(K3KIT());m.kur($('big3'),()=>!$('wear').hidden&&!$('big3').hidden&&st==='menu',uc3Yok);K3=m;k3Yol=2;m.hafif(uc3Kad);uc3Iz(1);if(!$('wear').hidden&&k3Son)k3Goster(k3Son)}).catch(e=>{console.warn('uc3',e);uc3Yok()})
+  if(k3Yol)return;if(uc3Dus>4)return uc3Yok();k3Yol=1;const al=n=>import('./karakter3d.js?v='+K3V+(n?'&d='+n:'')).catch(e=>{if(n>3)throw e;return new Promise(r=>setTimeout(r,400*2**n)).then(()=>al(n+1))});
+  al(0).then(m=>{m.arac(K3KIT());m.kur($('big3'),()=>!$('wear').hidden&&!$('big3').hidden&&st==='menu',uc3Yok);K3=m;k3Yol=2;k3Isci(m);m.hafif(uc3Kad);uc3Iz(1);if(!$('wear').hidden&&k3Son)k3Goster(k3Son)}).catch(e=>{console.warn('uc3',e);uc3Yok()})
 }
 // ---- The solid people in every scene. Where a person is drawn, his solid model is set in the same pose, seen straight on in the
 // measures of the drawing, and laid on the canvas; hit zones, wounds, stars and shadows stay where they were. Until a model is
@@ -2182,7 +2186,8 @@ const uc3Is=[],UC3AT=['#5b3324','#7a4630','#8a8090','#a8703c','#33262e','#d9c2a0
 function uc3Sonra(look,ciz){if(k3Yol<3&&uc3Is.length<160)uc3Is.push([look,ciz])}
 function uc3Kur(){ // now and then, between two frames of the menu
   if(k3Yol!==2||st!=='menu'||document.hidden||K3.cevriliyor())return;
-  if(TQ){const l=uc3On();if(l&&performance.now()-uc3T>20){try{uc3Isit(l,true)}catch(e){uc3Hata(e)}uc3T=performance.now()}if(l)return} // in the lobby there is little time: those who play are made ready first
+  if(!K3.isVar()&&isDen<4&&performance.now()-isSon>3e4)k3Isci(K3); // the second core was lost: once more
+  if(TQ){const l=uc3On();if(l&&performance.now()-uc3T>20){try{uc3Isit(l,!K3.isVar())}catch(e){uc3Hata(e)}uc3T=performance.now()}if(l)return} // in the lobby there is little time: those who play are made ready first
   if(performance.now()-Math.max(uc3Dok,rowMoved)<700||performance.now()-uc3T<30)return;
   // first everybody in the street, those in view and those further along, before anyone comes to see them
   const sk=[...LIVE].filter(([c,l])=>!l.uc&&!l.f.rast&&c.isConnected&&c.parentNode?.parentNode?.id==='row'&&c.clientWidth);
@@ -2194,7 +2199,12 @@ function uc3Kur(){ // now and then, between two frames of the menu
 }
 // who will ride the train next is known beforehand, so that they stand ready when it starts: the people of the lobby, or the next six bots
 const HAVUZ=[...FOES].sort(()=>Math.random()-.5);
-function uc3On(){const L=[P.look,...(TQ?TQ.who.filter(Boolean).map(w=>w.k):[]),...HAVUZ.slice(0,6).map(f=>f.look)].slice(0,8);K3.beklet(L.map(uc3K));return L.find(l=>!K3.sicak(uc3K(l)))}
+let UCB=null; // the two of the three-way duel, drawn when its page is opened
+// during a round: those who come next are made on the second core before they step out
+function uc3Sirada(){
+  if(!YM||st==='menu'||k3Yol!==2||!K3.isVar())return;const L=YM.tur==='hay'?[HAYL]:YM.tur==='cek'?[0,1].map(i=>FOES[CEKR[YM.ri+i]?.[0]]?.look).filter(Boolean):YM.tur==='baskin'?['haydut',...(YM.dalga>1?['rehine']:[]),...(YM.dalga>2?['zirh']:[]),...(YM.dalga>4?['reis']:[])].map(t=>cikarL(YM,t)):[];
+  const l=L.find(l=>!K3.hazirmi(uc3K(l)));if(l&&performance.now()-uc3T>30){uc3T=performance.now();try{K3.hazirla(uc3K(l),k3Bilgi(l))}catch(e){uc3Hata(e)}}}
+function uc3On(){const L=[TQ?.rul?rulLook(P.look):P.look,...(TQ?TQ.who.filter(Boolean).map(w=>TQ.rul?rulLook(w.k):w.k):[]),...(UCB&&!$('evs').hidden?UCB.map(i=>FOES[i].look):[]),...HAVUZ.slice(0,6).map(f=>f.look)].slice(0,8);K3.beklet(L.map(uc3K));return L.find(l=>!K3.sicak(uc3K(l)))}
 function uc3Isit(l,hep){const k=uc3K(l);if(!K3.hazirmi(k)&&!K3.hazirla(k,k3Bilgi(l),hep))return false;if(!K3.hazirmi(k))K3.hazirla(k,k3Bilgi(l));if(K3.hazirmi(k))K3.isit(k,{K:onDur(),yan:false,dir:0,geri:false,a:0,flash:0,wp:l[7]||0,breath:0,lid:0,px:.5,kutu:[-50,-9,50,134]});return true}
 function havuzAl(L){for(const f of L){const i=HAVUZ.indexOf(f);if(i>=0)HAVUZ.push(...HAVUZ.splice(i,1))}}
 // a phone that cannot keep up: first without shadows, then coarser and coarser
@@ -2273,28 +2283,31 @@ const gearArt=i=>i?tozArt():ropeArt();
 // Those in sight are made at once, the rest one a frame; what was made is kept, and while nothing else goes on the other pages are made ready too.
 const ESYU={coat:[1.3,25],pants:[1.5,-3],boots:[2.3,-4.5],hat:[1.6,68],scarf:[1.75,56],belt:[2.9,32.6],kas:[4.4,78.5],puro:[3.9,71]},ESYB='skin body hair beard coat scarf hat kas puro',
   ESYN={coat:'skin body hair beard coat scarf pants belt gun wep',belt:'skin body coat scarf pants belt gun wep',pants:'skin body coat pants boots belt gun wep',boots:'skin body coat pants boots gun wep'},ESYR=new Map();
-let esyaIs=[],esyaT=0;
+let esyaIs=[],esyaT=0,esyaQ=[],esyaQK='';const ESYW=new Set();
 function esyaGor(p,l){const q=(a,v)=>l=l.map((x,i)=>i===KEYS.indexOf(a)?v:x);
   if(p==='hair'||p==='kas')q('hat',24); // without the hat, so the hair and brows show
   if(p==='boots')q('pants',0); // plain trousers, so the whole boot shows
   if(p==='belt')q('coat',PART.coat.i.findIndex(x=>x[3]===9)); // a short jacket, so the whole belt shows
   return l}
 const esyaKey=(p,l)=>p+'|'+(ESYN[p]||ESYB).split(' ').map(a=>l[KEYS.indexOf(a)]||0),esyaSoy=(p,l)=>TAKIM[it(l,'coat')[3]]&&giy(l,p)!==it(l,p)?l.map((v,m)=>m===KEYS.indexOf('coat')?0:v):l;
-function esyaYap(p,l0){ // makes and keeps one; null when it cannot be made yet
+function esyaYap(p,l0,hep){ // makes and keeps one; null when it cannot be made yet
   const l=esyaGor(p,l0),k=esyaKey(p,l);let c=ESYR.get(k);if(c){ESYR.delete(k);ESYR.set(k,c);return c}
   const z=76,d=2,b=l[KEYS.indexOf('boots')],[u,y]=p==='boots'&&b>14?[2,-4]:ESYU[p]||[2.2,72],a=z/2/u;c=document.createElement('canvas');c.width=c.height=z*d;
-  if(k3Yol===2){let r=null;try{r=K3.vitrin(k3Bilgi(l),{K:onDur(),yan:false,dir:0,geri:false,a:0,flash:0,wp:l[7]||0,breath:0,lid:0,px:u*d,kutu:[-a,y,a,y+2*a],golge:1})}catch(e){uc3Hata(e)}if(!r)return null;c.getContext('2d').drawImage(r.c,0,r.sy,r.w,r.h,0,0,z*d,z*d)}
+  if(k3Yol===2){let r=null;const pr={K:onDur(),yan:false,dir:0,geri:false,a:0,flash:0,wp:l[7]||0,breath:0,lid:0,px:u*d,kutu:[-a,y,a,y+2*a],golge:1};
+    if(!hep&&K3.vitrinVar()){if(ESYW.has(k)||ESYW.size>1)return null;ESYW.add(k);K3.vitrinIste(k3Bilgi(l),pr).then(b=>{ESYW.delete(k);esyaKoy(k,b);esyaIs=esyaIs.filter(([cv,p,l])=>{if(esyaKey(p,esyaGor(p,l))!==k)return true;esyaBas(cv,b)})},()=>{ESYW.delete(k);ESYH++});if(ESYH<4)return null}
+    try{r=K3.vitrin(k3Bilgi(l),pr)}catch(e){uc3Hata(e)}if(!r)return null;c.getContext('2d').drawImage(r.c,0,r.sy,r.w,r.h,0,0,z*d,z*d)}
   else if(ESKI2){const o=g;g=c.getContext('2d');g.scale(d,d);try{figure({look:l},z/2,z+y*u,u*100/18)}finally{g=o}}else return null;
-  ESYR.set(k,c);if(ESYR.size>420)ESYR.delete(ESYR.keys().next().value);return c;
+  esyaKoy(k,c);return c;
 }
+let ESYH=0;const esyaKoy=(k,c)=>{ESYR.set(k,c);if(ESYR.size>420)ESYR.delete(ESYR.keys().next().value)};
 const esyaBas=(cv,c)=>{const q=cv.getContext('2d');q.clearRect(0,0,cv.width,cv.height);q.drawImage(c,0,0)};
 function esyaKare(){ // a frame of the menu: the next picture of the open page, or one for a page that may be opened
   if(k3Yol<2||k3Yol>2&&!ESKI2)return;const n=performance.now();while(esyaIs.length&&!esyaIs[0][0].isConnected)esyaIs.shift();
-  if(esyaIs.length){const[cv,p,l]=esyaIs[0],c=esyaYap(p,l);if(c){esyaBas(cv,c);esyaIs.shift()}return}
-  if(st!=='menu'||document.hidden||tab!=='wear'&&tab!=='shop'&&tab!=='town'||TQ||BQ||n-esyaT<(tab==='town'?160:80)||n-Math.max(uc3Dok,rowMoved)<700||uc3Is.length)return;
-  const now=fit||P.look,fem=now[9]===1;for(const son of[9,99])for(const p of new Set([...SHOP,...SHOWN])){if(p==='gear'||p==='gun'||p==='wep'||fem&&p==='beard')continue;const m=KEYS.indexOf(p);
-    for(const dk of[1,0]){const L=esyaListe(p,dk,now,fem);for(const[,i]of L.slice(0,son)){const l=esyaSoy(p,now.map((v,x)=>x===m?i:v));if(!ESYR.has(esyaKey(p,esyaGor(p,l)))){esyaT=n;esyaYap(p,l);return}}}}
-  esyaT=n+4e3;
+  if(esyaIs.length){for(const x of esyaIs.slice(0,2)){const c=esyaYap(x[1],x[2]);if(c){esyaBas(x[0],c);esyaIs.splice(esyaIs.indexOf(x),1)}}return}
+  const is=k3Yol===2&&K3.vitrinVar();if(st!=='menu'||document.hidden||tab!=='wear'&&tab!=='shop'&&tab!=='town'||TQ||BQ||(is?ESYW.size>1:n-esyaT<(tab==='town'?160:80)||n-Math.max(uc3Dok,rowMoved)<700||uc3Is.length))return;
+  const now=fit||P.look,K=now+'|'+P.own.length;if(K!==esyaQK){esyaQK=K;esyaQ=[];const fem=now[9]===1;for(const son of[9,99])for(const p of new Set([...SHOP,...SHOWN])){if(p==='gear'||p==='gun'||p==='wep'||fem&&p==='beard')continue;const m=KEYS.indexOf(p);
+    for(const dk of[1,0])for(const[,i]of esyaListe(p,dk,now,fem).slice(son>9?9:0,son))esyaQ.push([p,m,i])}return}
+  for(let j=0;esyaQ.length&&j<6;j++){const[p,m,i]=esyaQ[0],l=esyaSoy(p,now.map((v,x)=>x===m?i:v)),k=esyaKey(p,esyaGor(p,l));if(ESYR.has(k)||ESYW.has(k)){esyaQ.shift();continue}esyaT=n;esyaYap(p,l);if(!is)esyaQ.shift();return}
 }
 function thumb(cv,look,gi=0){
   const d=2,z=76;cv.width=cv.height=z*d;cv.style.background=part==='gear'?'none':'';const p=part;
@@ -3873,11 +3886,21 @@ function dikBak(){
   if(y){if(!net&&!duo&&!TQ&&!BQ&&!CAN)saatDur=saat0()}else if(saatDur){saatKay+=saat0()-saatDur;saatDur=0}
 }
 screen.orientation?.addEventListener?.('change',dikBak);for(const e of['orientationchange','resize'])addEventListener(e,dikBak);setTimeout(dikBak,0);
+// Keeps the game at 60 pictures a second: below 54 for two spells in a row, or far below once, and the pictures get a little lighter.
+// A phone in its low power mode is held at 30 whatever is drawn: when three steps change nothing, all goes back to its best.
+let otuz=0,hizK=0,hizD=null,hizOt=false,hizIyi=0,hizBek=20;
+function hizBak(o,sabit){
+  if(hizOt){if(o>28&&o<37)return;hizOt=false}
+  if(o<18.6){hizK=0;hizD=null;if(++hizIyi>hizBek&&uc3Kad>Math.min(3,uc3Dus)&&k3Yol===2){hizIyi=0;hizBek=Math.min(400,hizBek*3);K3.hafif(--uc3Kad)}return}
+  hizIyi=0;if(++hizK<2&&o<25)return;hizK=0;
+  if(!sabit)hizD=null;else{hizD||={n:0,q:uc3Kad,s:sharp};if(++hizD.n>3){hizOt=true;uc3Kad=hizD.q;if(k3Yol===2)K3.hafif(uc3Kad);sharp=Math.max(sharp,hizD.s);hizD=null;size();return}}
+  if(!uc3Hafif()&&sharp>1){sharp=Math.max(1,Math.min(sharp,devicePixelRatio||1)-.35);size()}
+}
 function frame(now){
   const ms=now-last,dt=Math.min(.05,ms/1000);last=now;requestAnimationFrame(frame);fpsSay(now); // asked for first: an error in one picture must never stop the game
   if(saatDur)return;
-  if(ms<250&&!document.hidden){slow+=ms;if(++seen60===45){if(slow/45>25&&uc3Hafif());else if(slow/45>23&&sharp>1){sharp=Math.max(1,Math.min(sharp,devicePixelRatio||1)-.35);size()}slow=seen60=0}}
-  step(performance.now(),dt);canliYay(performance.now());uc3Sirala();uc3Son=uc3Kare;uc3Kare=0;draw(now);living();uc3Kur();if(st==='menu')esyaKare();yeniKare();if(st!==chatSt){if(chatSt==='menu')keskin=sharp;else if(st==='menu'){slow=seen60=0;if(keskin>sharp){sharp=keskin;size()}}chatSt=st;chatBtn()}
+  if(ms<250&&!document.hidden){slow+=ms;if(ms>30&&ms<37)otuz++;if(++seen60===45){hizBak(slow/45,otuz>40);slow=seen60=otuz=0}}
+  step(performance.now(),dt);canliYay(performance.now());uc3Sirala();uc3Son=uc3Kare;uc3Kare=0;draw(now);living();uc3Kur();uc3Sirada();if(st==='menu')esyaKare();yeniKare();if(st!==chatSt){if(chatSt==='menu')keskin=sharp;else if(st==='menu'){slow=seen60=0;if(keskin>sharp){sharp=keskin;size()}}chatSt=st;chatBtn()}
 }
 
 // ---- The same people from the side, drawn as carefully as from the front. Units as in figure(): soles at 0, belt at 45,
@@ -3931,6 +3954,7 @@ const TCARS=[ // from the rear to the engine; w = middles of the windows
   {z:[-29,-18.6],c:'#5d4a2c',w:[-26.6,-24,-21.4]},{z:[-17.6,-6.6],c:'#7a4a2c',w:[-15.9,-13.8,-10.4,-8.3]},
   {z:[-5.6,5.6],c:'#8f3a30',gold:1,w:[-4.7,-3.05,3.05,4.7]},{z:[6.6,17.6],c:'#7a4a2c',w:[8.3,10.4,13.8,15.9]},{z:[18.6,23.4],c:'#3a2a34',coal:1,w:[]},{z:[24,35],c:'#2f2a38',engine:1,w:[]}];
 function trenBegin(side,net){
+  if(k3Yol===2)try{K3.tuvalHazir(Math.ceil(cv.width*.78),Math.ceil(cv.height*.69))}catch(e){uc3Hata(e)} // room for the fly-in, before it starts
   leave();leaveDuo();const w=WEAPON[P.look[7]||0],mx=abHp(P.st),L=[...HAVUZ];
   me={hp:mx,max:mx,q:abQuick(P.st),w,ammo:w.mag,cocked:true,cockAt:0,last:-1e9};want=0;meHang=meToz=-1e9;
   foe={name:'Kasa',hp:1,max:1,x:0,flash:0,hurt:0,fall:0,look:FOES[0].look,w:WEAPON[0]};
@@ -5872,8 +5896,9 @@ function ymPeople(now){
 const SISE=[['#3f8f5a','#7fd09a','#1f5236'],['#a8602a','#e8a860','#5e3214'],['#4f86c0','#a6d0f0','#274a74'],['#8f2f3a','#dc7a7a','#4f141e']];
 const RAF=[];for(let i=0;i<7;i++)RAF.push([-13.5+i*4.5,-3.1,1]);for(let i=0;i<5;i++)RAF.push([-10+i*5,3.6,.8]);
 // ==== Uclu Duello: yuvarlak mezarlikta uc kisi, herkes tek basina. Once uc cift goz, hizlanan kalp, zil. Rakipler hem sana hem birbirine ates eder.
+const ucSec=()=>{const lv=level(P.xp);return FOES.map((f,i)=>i).sort((a,b)=>Math.abs(FOES[a].lv-lv)-Math.abs(FOES[b].lv-lv)).slice(0,8).sort(()=>Math.random()-.5).slice(0,2)};
 function ucKur(){
-  const N=YM,lv=level(P.xp),B=FOES.map((f,i)=>i).sort((a,b)=>Math.abs(FOES[a].lv-lv)-Math.abs(FOES[b].lv-lv)).slice(0,8).sort(()=>Math.random()-.5).slice(0,2);
+  const N=YM,B=UCB||ucSec();UCB=null;
   N.F=B.map((i,j)=>{const f=FOES[i],s=j?1:-1;return{...f,name:f.name,look:f.look,hp:100,max:100,x:s*9,to:s*9,lo:s<0?-15:4,hi:s<0?-4:15,up:0,flash:0,fall:0,hurt:0,walk:0,n:0,next:0,cuts:[],w:WEAPON[f.look[7]||0],hedef:null,son:null}});
   const r=Math.random();for(const f of N.F){const o=N.F.find(x=>x!==f);f.hedef=r<.3?o:r<.65?(f===N.F[0]?o:null):(f===N.F[1]?o:null)} // never both on the player with the first shot
   N.sira=3;N.nabiz=0;OLUM=null;
@@ -5996,9 +6021,10 @@ function dalgaAc(){
   const N=YM;N.dalga++;N.reis=null;const d=N.dalga;N.kalan=d>5?0:Math.round((4+d*2)*(N.E?1.6:1));N.cik=1;N.yaz_=1;buyuk(d>5?'Reis geldi!':'Dalga '+d,d>5?'Üç yerden çıkar, gözünü açık tut':d===2?'Rehineler araya karışıyor':d===3?'Zırhlılar iki kurşun ister':d===4?'Dinamitçilere dikkat':'');
   setTimeout(()=>{if(YM===N){N.yaz_=0;buyuk('')}},1500);snd.bell();if(d>5){const c=N.E?390:230;N.reis={hp:c,max:c,n:0}}
 }
+const cikarL=(N,tip)=>{const l=(tip==='rehine'?RHN:HYD)[N.n%(tip==='rehine'?4:5)].slice();l[7]=tip==='rehine'?0:N.sw||0;if(tip==='zirh'){l[3]=12;l[5]=7}if(tip==='reis'){l[3]=7;l[5]=4;l[2]=3;l[4]=21}return l};
 function cikar(reis){
   const N=YM,d=N.dalga,r=Math.random(),tip=reis?'reis':d>1&&r<.2&&N.sonT!=='rehine'?'rehine':d>3&&r<.36?'dina':d>2&&r<.6?'zirh':'haydut',B=YUVA.map((_,i)=>i).filter(i=>!N.yuva[i]&&i!==N.sonY&&(d>1||Math.abs(YUVA[i][0])<14)&&(tip!=='rehine'||YUVA[i][4]!=='kapi'));N.sonT=tip;if(!B.length)return;const y=B[Math.floor(Math.random()*B.length)];N.sonY=y;
-  const look=(tip==='rehine'?RHN:HYD)[N.n++%(tip==='rehine'?4:5)].slice();look[7]=tip==='rehine'?0:Math.random()<.2?1:0;if(tip==='zirh'){look[3]=12;look[5]=7}if(tip==='reis'){look[3]=7;look[5]=4;look[2]=3;look[4]=21}
+  const look=cikarL(N,tip);N.n++;N.sw=Math.random()<.2?1:0;
   const o={tip,y,look,dog:N.t,hp:tip==='zirh'?38:tip==='reis'?N.reis.hp:18,ates:(tip==='reis'?1.5:tip==='dina'?3:rnd(3,3.6)-d*.17),bek:tip==='rehine'?rnd(1.6,2.4):0,f:{look,up:0,flash:0,hurt:0,walk:0,fall:0,cuts:[],w:WEAPON[look[7]]}};
   o.id=N.idn=(N.idn||0)+1;N.L.push(o);N.yuva[y]=o;if(tip!=='rehine'&&!reis)N.kalan--;
 }
@@ -6653,7 +6679,7 @@ const AFC=new Map();
 function afis_(a,ad,alt){if(a==='kelle')return kat_(q=>AFIS.kelle(q));if(AFC.has(a))return AFC.get(a);const c=kat_(q=>{q.save();AFIS[a](q);q.restore();q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;q.fillStyle=lg_(q,0,0,0,190,'#1a0812dd','#1a081200');q.fillRect(0,0,640,190);kagit_(q);baslik_(q,ad,112,82);q.font='700 25px Bitter,Georgia,serif';q.textAlign='center';q.fillStyle='#ffe9c4';q.shadowColor='#000';q.shadowBlur=8;q.fillText(alt,320,154)});AFC.set(a,c);return c}
 // what the window says of the newer events: name, words, two facts, what one wins, buttons
 function evYeni(i){
-  const a=['sise','baskin','cek','hay','kelle','uclu'][i-5],B=$('evp5'),f=FOES[kelleI()],h=a==='kelle'?0:ymHak(a),r=a==='uclu'?YD.ur:a==='hay'?YD.hr:a==='cek'?YD.cr:a==='sise'?YD.sr:YD.br,
+  const a=['sise','baskin','cek','hay','kelle','uclu'][i-5];if(a==='uclu')UCB||=ucSec();const B=$('evp5'),f=FOES[kelleI()],h=a==='kelle'?0:ymHak(a),r=a==='uclu'?YD.ur:a==='hay'?YD.hr:a==='cek'?YD.cr:a==='sise'?YD.sr:YD.br,
     [ad,ne,bil,alt,dug]={
       sise:['Şişe Atışı','Raftakileri kır, havadakileri yakala. Seri yaptıkça puan katlanır. Dinamiti vurursan 5 saniye gider.',[['Süre','1:00'],['Rekorun',r||'Yok']],120,[['Oyna',()=>ymGo('sise')]]],
       baskin:['Banka Baskını','Pencereden, damdan, fıçı arkasından çıkarlar. Halka dolmadan vur, rehineye dokunma. İki kişi girersen haydut çoğalır, altın yarı yarıya artar.',[['Dalga','5'],['Rekorun',r||'Yok']],250,[['Tek başına',()=>ymGo('baskin')],['İki kişi',()=>bkGo()]]],

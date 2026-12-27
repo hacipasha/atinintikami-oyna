@@ -894,7 +894,7 @@ function hareket(dt,t){
   if(purolu&&A.puro&&!calm&&(sig-=dt)<0){sig=.16;const d=DUM[dn++%DUM.length];d.t=0;d.v=V((Math.random()-.5)*.12,.75,(Math.random()-.5)*.12);d.s.position.copy(A.puro).sub(KEM.bas.userData.w).applyMatrix4(KEM.bas.matrixWorld);d.s.visible=true}
   for(const d of DUM){if(!d.s.visible)continue;d.t+=dt;const q=d.t/2.4;if(q>=1){d.s.visible=false;continue}d.s.position.addScaledVector(d.v,dt);d.s.scale.setScalar(.24*(1+q*4.5));d.s.material.opacity=.5*(1-q)**1.3}
   if(!el.size){az+=hiz;hiz*=.93}oda+=(odaH-oda)*(1-Math.exp(-dt*6));
-  const h2=lerp(5.75,8.75,oda),D=lerp(29.5,12.5,oda);kam.position.set(Math.sin(az)*Math.cos(yk)*D,h2+Math.sin(yk)*D,Math.cos(az)*Math.cos(yk)*D);kam.lookAt(0,h2,0);
+  const h2=lerp(5.65,8.75,oda),D=lerp(29.6,12.5,oda);kam.position.set(Math.sin(az)*Math.cos(yk)*D,h2+Math.sin(yk)*D,Math.cos(az)*Math.cos(yk)*D);kam.lookAt(0,h2,0);
   gun.position.set(Math.sin(az-.75)*10,14.5,Math.cos(az-.75)*10);dolgu.position.set(kam.position.x,8,kam.position.z);
 }
 const boy=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return 0;const d=Math.min(Math.max(devicePixelRatio||1,2),KAT[kat]);if(w*d!==G_||h*d!==H_){G_=w*d;H_=h*d;cz.setPixelRatio(d);cz.setSize(w,h,false);kam.aspect=w/h;kam.updateProjectionMatrix()}return 1};

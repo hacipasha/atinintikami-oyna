@@ -2158,7 +2158,7 @@ function k3Bilgi(l){
   return{ten:it(l,'skin')[2],sac:i('hair'),sacC:HAIR[i('hair')],kas:i('kas'),kasC:'#2b1420',sakal:i('beard'),puro:i('puro'),kadin:i('body'),wep:i('wep'),gun:i('gun'),
     palto:r(c),tk,pap:pap?[f[2],f[3],f[4]===2]:null,fular:pap?['',99]:r(f),puan:f[4]===2,sapka:r(it(l,'hat')),pan:r(v('pants')),ayak:r(it(l,'boots')),kemer:r(v('belt'))}}
 function k3Yukle(){
-  if(k3Yol||!UC3)return;k3Yol=1;const b=$('big3');import('./karakter3d.js?v=1').then(m=>{m.arac(K3KIT());m.kur(b,()=>!$('wear').hidden&&!b.hidden&&st==='menu',()=>{k3Yol=3;b.hidden=true;$('big').style.visibility=''});K3=m;k3Yol=2;if(!$('wear').hidden&&k3Son)k3Goster(k3Son)}).catch(()=>{k3Yol=3})
+  if(k3Yol||!UC3)return;k3Yol=1;const b=$('big3');import('./karakter3d.js?v=2').then(m=>{m.arac(K3KIT());m.kur(b,()=>!$('wear').hidden&&!b.hidden&&st==='menu',()=>{k3Yol=3;b.hidden=true;$('big').style.visibility=''});K3=m;k3Yol=2;if(!$('wear').hidden&&k3Son)k3Goster(k3Son)}).catch(()=>{k3Yol=3})
 }
 // ---- The solid people in every scene. Where a person is drawn, his solid model is set in the same pose, seen straight on in the
 // measures of the drawing, and laid on the canvas; hit zones, wounds, stars and shadows stay where they were. Until a model is
@@ -2205,7 +2205,7 @@ function uc3At(o,f){
 function k3Goster(look){
   k3Son=look;const b=$('big3'),d=$('big'),ciz=()=>{b.hidden=true;d.style.visibility=''};
   if(!UC3)return ciz();k3Yukle();if(k3Yol!==2)return ciz();
-  let ok=false;try{ok=K3.giydir(k3Bilgi(look),{yakin:{hat:.62,hair:.8,kas:1,beard:1,puro:1,skin:.7,scarf:.7}[part]||0,kaldir:part==='gun'||part==='wep'?1:0})}catch(e){k3Yol=3}
+  let ok=false;try{ok=K3.giydir(k3Bilgi(look),{kaldir:part==='gun'||part==='wep'?1:0})}catch(e){k3Yol=3}
   if(!ok)return ciz();if(k3Sek!==tab){k3Sek=tab;K3.cevir(.35)}b.hidden=false;d.style.visibility='hidden';
 }
 // A cowboy's lasso: the open loop, its knot and the tail, on a 48 by 48 square.

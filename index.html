@@ -795,6 +795,15 @@ FINISH.push(
   {m:v=>{const q=.8*v**1.250;return[q*.95,q*.8,q*.82]},w:v=>[v*1.350,v*.3,v*.28],d:(x,y)=>{const a=7,r=Math.floor(y/(a*.5)),u=((x+(r%2?a/2:0))%a+a)%a-a/2,w=y-r*a*.5,q=Math.hypot(u,w-1)/a,e=q>.44&&q<.54?1:0,k_=.62+.75*Math.max(0,.55-q)*1.500;return e?de(1.500,1.050,.5,1.500,2.600,1):de(1,1,1,k_,k_,k_)}},
   {m:v=>{const q=Math.min(1,1.250*v**.8);return[q*.97,q*.99,q*1.03]},w:v=>{const q=.55+.5*Math.min(1,v*2)**.6;return[q,q,q]},d:(x,y)=>{const a=x*.09+1.500*s(y*.05)+s(x*.05+y*.08);return de(1,1,1,.94+.075*s(a*2),.92+.06*s(a*2+2.100),.95+.07*s(a*2+4.200))}},
   {m:v=>{const q=Math.min(1,1.120*v**.86);return[q,q*.98,q*.98]},w:v=>{const q=.42+.62*Math.min(1,v*2)**.7;return[q,q,q]},d:(x,y)=>{const u=((x*.75+y)%22+22)%22;return u<9?de(1,1,1,.95,.16,.16):u<11?de(1,1,1,.28,.62,.4):de(1,1,1,1.020,.98,.94)}}
+);
+// Altin kakma, Kurukafa, Yilan derisi. X, Y: ayni yer butun silahin resminde, desen oynayan parcalarda kaymasin; yan = yandan resim (kabza yukarida durur)
+const A=Math.abs,f=Math.floor,md=(x,a)=>((x%a)+a)%a,st=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v)},duz=(a,b)=>v=>{const q=a+b*Math.min(1,v*2)**.6;return[q,q,q]};
+const dal=(x,y,a)=>{const X=md(x,a)-a/2,Y=md(y,a)-a/2,t=(f(x/a)+f(y/a))%2?1:-1,r=Math.hypot(X,Y),q=A(md(r/a*2.600-Math.atan2(Y,X*t)/6.283,1)-.5);return r<=a*.05?1:r<a*.5?st(.17,.07,q):st(.12,.03,A(md((x+y)/a,1)-.5))*.6};
+FINISH.push(
+  {m:v=>{const q=Math.min(1,.55*v**1.100);return[q,q,q*1.080]},w:duz(.45,.6),d:(x,y,X,Y)=>{const k=dal(X,Y,22),o=1-k,u=1-k*.9;return de(o+2.500*k,o+1.750*k,o+.62*k,u+.774*k,.93*u+.558*k,.8*u+.252*k)}},
+  {m:v=>{const q=.62*v**1.150;return[q,q,q*1.050]},w:duz(.5,.55),d:(x,y,X,Y,yan)=>{const a=25,r=f(Y/a),u=A(md(X+(r%2?a/2:0),a)-a/2),U=md(X+(r%2?a/2:0),a)-a/2,v=(md(Y,a)-a/2)*(yan?-1:1),
+    e=(Math.hypot(u/8.200,(v+2)/7.400)<1||u<4.600&&v>2&&v<9.200)&&Math.hypot((u-3.400)/2.300,(v+1)/2.500)>=1&&!(u<(v-1.600)*.55&&v<4.600&&v>1.800)&&!(v>6.300&&A(md(u+1,2.200)-1.100)<.32),t=.96+.05*s(U*1.300)*s(v*.9);return e?de(1,1,1,t,.94*t,.82*t):de(1,1,1,.13,.11,.13)}},
+  {m:v=>{const q=.95*v**.95;return[q,q*.86,q*.62]},w:duz(.42,.66),d:(x,y,X,Y)=>{const a=7,g=st(.36,.48,Math.max(A(md((X+Y)/a,1)-.5),A(md((X-Y)/a,1)-.5))),m=A(md(X,30)-15)+A(md(Y,30)-15),t=1.080-.5*g,z=(1-.28*g)*(m>8&&m<12.500?.55:1);return m<8?de(z,z,z,.72*t,.56*t,.32*t):m<12.500?de(z,z,z,.22*t,.14*t,.09*t):m<15.500?de(z,z,z,.95*t,.86*t,.62*t):de(z,z,z,.56*t,.42*t,.24*t)}}
 )}
 // ---- Hands: photographs of a solid model (araclar/silah/el.py), painted in the skin and the coat of whoever they belong to
 let elAlan=0;const ELI={},elPic=new Map();for(const n in ELPIC){const [x,y,w,h,a,b]=ELPIC[n],load=s=>{const i=new Image;i.src=s;return i};ELI[n]={x,y,w,h,im:load(a),mask:b&&load(b)}}
@@ -826,7 +835,8 @@ function paintGun(n,fin){
     const d=q.getImageData(0,0,w,h),a=d.data,B=f=>Array.from({length:256},(_,i)=>f(i/255).map(v=>Math.min(255,v*255))),mt=B(F.m),wd=B(F.w);let k=null;
     const mask=p.mask||base&&COLTI[base].mask; // white = wood, green = brass that stays as it is
     if(mask){if(!ok(mask))return null;const e=document.createElement('canvas'),z=e.getContext('2d'),o=p.mask?p:COLTI[base],sx=w/p.w,sy=h/p.h;e.width=w;e.height=h;z.drawImage(mask,(o.x-p.x)*sx,(o.y-p.y)*sy,o.w*sx,o.h*sy);k=z.getImageData(0,0,w,h).data}
-    for(let i=0;i<a.length;i+=4)if(a[i+3]){const v=Math.min(255,a[i]*.3+a[i+1]*.55+a[i+2]*.15|0),t=k?k[i]/255:0,keep=k?Math.max(0,k[i+1]-k[i])/255:0,x=mt[v],y=wd[v],D=F.d&&F.d((i/4%w)/w*p.w,(i/4/w|0)/h*p.h);for(let j=0;j<3;j++)a[i+j]=a[i+j]*keep+(x[j]*(D?D[j]:1)*(1-t)+y[j]*(D?D[3+j]:1)*t)*(1-keep)}
+    const Z='cp'.includes(n[0])?.6:1; // the double gun is nearer: a bigger pattern
+    for(let i=0;i<a.length;i+=4)if(a[i+3]){const v=Math.min(255,a[i]*.3+a[i+1]*.55+a[i+2]*.15|0),t=k?k[i]/255:0,keep=k?Math.max(0,k[i+1]-k[i])/255:0,x=mt[v],y=wd[v],X_=(i/4%w)/w*p.w,Y_=(i/4/w|0)/h*p.h,D=F.d&&F.d(X_,Y_,(X_+p.x)*Z,(Y_+p.y)*Z,n[0]==='y');for(let j=0;j<3;j++)a[i+j]=a[i+j]*keep+(x[j]*(D?D[j]:1)*(1-t)+y[j]*(D?D[3+j]:1)*t)*(1-keep)}
     q.putImageData(d,0,0);
   }
   return c;
@@ -895,7 +905,8 @@ const PART={
 }}
 {let ac=1;try{ac=JSON.parse(localStorage.getItem('duel-yeni-ac')||'{}').kap??1}catch{}if(ac)PART.gun.i.push(
   ['Gece mavisi',350,['#5a7fd0','#2f4a94','#161f4a','#2b1a18','#43302a']],['Bakır',300,['#e0925e','#b0643c','#5e2c1c','#2b1a14','#4a2a1e']],['Şam çeliği',700,['#b4b6c4','#7a7c8e','#3a3c4a','#4a2416','#6e3a22']],
-  ['Kızıl pul',950,['#5a4a4e','#33262a','#170f14','#6e1218','#b3261e']],['Sedef',1100,['#d6dae4','#a3a8b8','#5e6272','#d8d4dc','#f2eef4']],['Şeker çubuğu',600,['#d6d4dc','#a3a0ae','#5e5a6a','#b3261e','#f4ece4']])}
+  ['Kızıl pul',950,['#5a4a4e','#33262a','#170f14','#6e1218','#b3261e']],['Sedef',1100,['#d6dae4','#a3a8b8','#5e6272','#d8d4dc','#f2eef4']],['Şeker çubuğu',600,['#d6d4dc','#a3a0ae','#5e5a6a','#b3261e','#f4ece4']],
+  ['Altın kakma',1200,['#4a4858','#2c2a36','#15131b','#d9b06a','#f4ead0']],['Kurukafa',900,['#565462','#32303b','#17151c','#17131a','#efe4cc']],['Yılan derisi',700,['#8a7452','#5a4830','#2c2116','#6b4d2a','#c9a870']])}
 // ---- Suits: a cut of 30 or more. Each brings its own shirt, tie and trousers, so what is worn in their place is hidden:
 // kra tie, pap bow tie, yaka lapel (c notched, s peaked, sal shawl), ipek silk, yelek waistcoat, pa trousers (pc striped).
 const TAKIM={30:{ad:'Siyah Takım',c:'#23222b',kra:'#17161d',yaka:'c',mendil:'#fbf4e6',pa:'#23222b'},

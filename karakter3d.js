@@ -1030,7 +1030,7 @@ const silahKoyS=(A,W)=>{A.SM=SMd;silahKoy(A,W);A.adam.updateMatrixWorld(true)};
 const cizici=()=>{const oz=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});oz.setClearColor(0,0);oz.debug.checkShaderErrors=false;oz.shadowMap.enabled=true;oz.shadowMap.type=T.PCFShadowMap;oz.setPixelRatio(1);oz.setSize(256,256,false);oz.setScissorTest(true);oz.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(benim(oz))yeniden()});return oz};
 const benim=c=>c===oz;
 let kayip=0,kayT=0;
-function yeniden(){const n=performance.now();if(n-kayT>6e4)kayip=0;kayT=n;oz=null;if(++kayip>6){bozuk=2;return}bozuk=1;for(const v of ODA.values())v.a.adam.removeFromParent();ODA.clear();for(const v of AHIR.values())v.adam.removeFromParent();AHIR.clear();/* aglarin verisi yuklenince birakilmisti: yeniden kurulurlar */setTimeout(()=>{if(bozuk===1)bozuk=0},250)}
+function yeniden(){const n=performance.now();if(n-kayT>6e4)kayip=0;kayT=n;oz=null;if(++kayip>6){bozuk=2;return}bozuk=1;for(const v of ODA.values())v.a.adam.removeFromParent();ODA.clear();VA?.adam.removeFromParent();VA=null;for(const v of AHIR.values())v.adam.removeFromParent();AHIR.clear();/* aglarin verisi yuklenince birakilmisti: yeniden kurulurlar */setTimeout(()=>{if(bozuk===1)bozuk=0},250)}
 export const bitti=()=>bozuk===2;
 function kurO(){
   if(os){oz=cizici();return}
@@ -1044,7 +1044,7 @@ const BEYAZ=new T.MeshBasicMaterial({color:'#fff0d8'});
 // hazir degilse her cagrida bir parca kurar; hepsi bitince true
 export function hazirla(k,D,hep){
   if(bozuk||!AR)return false;let e=ODA.get(k);
-  if(!e){while(ODA.size>=COK){let en=null;for(const[q,v]of ODA)if(!en||v.t<en[1].t)en=[q,v];if(performance.now()-en[1].t<1500){if(!hep)return false;if(ODA.size<18)break}en[1].a.adam.removeFromParent();en[1].a.yok?.();ODA.delete(en[0])}e={a:Adam({oyun:1}),ok:0,t:0};ODA.set(k,e)}
+  if(!e){while(ODA.size>=COK+TUT.size){let en=null;for(const[q,v]of ODA)if(!TUT.has(q)&&(!en||v.t<en[1].t))en=[q,v];if(!en)break;if(performance.now()-en[1].t<1500){if(!hep)return false;if(ODA.size<18)break}en[1].a.adam.removeFromParent();en[1].a.yok?.();ODA.delete(en[0])}e={a:Adam({oyun:1}),ok:0,t:0};ODA.set(k,e)}
   e.t=performance.now();if(e.ok)return true;if(e.kur&&!hep)return false;if(e.kur){e.ok=1;return true}
   do{if(e.a.giydir(D,true))e.kur=1}while(hep&&!e.kur);if(!e.kur)return false;if(hep){e.ok=1;return true}
   derle(e.a.adam).then(()=>{e.ok=1});return false;
@@ -1059,12 +1059,23 @@ function tuvalBoy(w,h){const c=oz.domElement,n=performance.now(),yuv=v=>Math.cei
 const olc_=(o,a,b)=>Math.min(o*[1,.8,.62,.54][Math.min(kad,3)],1400/Math.max(a,b));
 let kad=0;export const hafif=n=>{kad=n};
 export const hazirmi=k=>!!ODA.get(k)?.ok;
+// birazdan binecek olanlar bellekten atilmaz ve bir kez kucucuk cizilir: ekran karti hepsini onceden tanir, ilk karede takilma olmaz
+let TUT=new Set();export const beklet=L=>{TUT=new Set(L)};
+export const sicak=k=>{const e=ODA.get(k);return !!e?.ok&&!!e.isi};
+export function isit(k,p){const e=ODA.get(k);if(!e?.ok||bozuk)return;e.t=performance.now();e.isi=1;cekO(e.a,p)}
+export const atSicak=c=>!!AHIR.get(c)?.isi;
+export function isitAt(c){const A=AHIR.get(c);if(!A||bozuk)return;if(!oz)kurO();A.isi=1;if(A.adam.parent!==os)os.add(A.adam);for(const v of ODA.values())v.a.adam.visible=false;for(const v of AHIR.values())v.adam.visible=v===A;kup.visible=false;OG.castShadow=false;os.overrideMaterial=null;oz.setViewport(0,0,16,16);oz.setScissor(0,0,16,16);oz.render(os,ok);A.adam.visible=false}
 // p: K durus, yan, dir, geri, a silah kalkisi, flash, wp, breath, lid, el, px bir birimin pikseli, kutu [x0,y0,x1,y1] birim
 export function resim(k,D,p){
-  if(!hazirla(k,D,p.hep))return null;if(!oz)kurO();if(bozuk)return null;const e=ODA.get(k),A=e.a;
+  if(!hazirla(k,D,p.hep))return null;if(!oz)kurO();if(bozuk)return null;return cekO(ODA.get(k).a,p);
+}
+// esya resimleri: hep ayni kisi, yalniz degisen parcasi yeniden dikilir; cok hizli
+let VA=null;
+export function vitrin(D,p){if(bozuk||!AR)return null;if(!oz)kurO();VA||=Adam();VA.giydir(D);VA.adam.visible=true;try{return cekO(VA,p)}finally{VA.adam.visible=false}}
+function cekO(A,p){
   const [x0,y0,x1,y1]=p.kutu,s=olc_(p.px,x1-x0,y1-y0),w=Math.max(2,Math.ceil((x1-x0)*s)),h=Math.max(2,Math.ceil((y1-y0)*s));
   const c=oz.domElement;tuvalBoy(w,h);for(const v of AHIR.values())v.adam.visible=false;
-  if(A.adam.parent!==os)os.add(A.adam);for(const v of ODA.values())v.a.adam.visible=v===e;dur(A,p);
+  if(A.adam.parent!==os)os.add(A.adam);for(const v of ODA.values())v.a.adam.visible=v.a===A;dur(A,p);
   kup.visible=p.K.kadeh>.3;if(kup.visible){const q=V(1.5,4.1,.12).sub(A.KEM.bilekL.userData.w).applyMatrix4(A.KEM.bilekL.matrixWorld);kup.position.copy(q).add(V(-.05,-.35,.1));kup.rotation.set(0,0,Math.max(0,p.K.kadeh-1)*1.1)}
   const az=p.geri?Math.PI:p.yan?-(p.dir||1)*Math.PI/2:0,cx=Math.sin(az),cz_=Math.cos(az);ok.left=x0/10;ok.right=x1/10;ok.top=y1/10-6;ok.bottom=y0/10-6;ok.updateProjectionMatrix();ok.position.set(cx*30,6,cz_*30);ok.up.set(0,1,0);ok.lookAt(0,6,0);
   OG.position.set(Math.sin(az-.75)*15,15.5,Math.cos(az-.75)*15);OG.target.position.set(p.K.dus?-cz_*2:0,5,0);OD.position.set(cx*20,8,cz_*20);OG.castShadow=!kad&&!!p.golge;

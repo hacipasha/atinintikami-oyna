@@ -2122,17 +2122,19 @@ function adSigdir(){
   const R=document.createRange(),tas=a=>{R.selectNodeContents(a);const r=R.getBoundingClientRect(),k=a.getBoundingClientRect();return r.height>k.height+.5||r.width>k.width+.5};let L=[...document.querySelectorAll('#items .iad')];
   for(let p=13;p>=8&&(L=L.filter(tas)).length;p--)for(const a of L)a.style.fontSize=p+'px';
 }
+function esyaListe(p,shop,now,fem){const n=KEYS.indexOf(p);return PART[p].i.map((x,i)=>[x,i]).filter(([x,i])=>!KALKTI[p+i]&&(shop?x[1]||p==='wep':has(p,i))).filter(([x,i])=>p!=='hair'||sacKim(i)<0||sacKim(i)===+fem||now[n]===i||P.own.includes('hair'+i)).sort(shop?(a,b)=>a[0][1]-b[0][1]:(a,b)=>(b[0][0]==='Yok')-(a[0][0]==='Yok'))} // cheapest first; at home, nothing at all
 function wardrobe(){
   const shop=tab==='shop',now=fit||P.look;$('wear').classList.toggle('shop',shop);const fem=now[KEYS.indexOf('body')]===1,ks=(shop?SHOP:SHOWN).filter(q=>(!shop||q==='wep'||PART[q].i.some(x=>x[1]))&&!(fem&&q==='beard'));
   if(!ks.includes(part)){part='hat';tryOn=null}
   $('parts').innerHTML=ks.map(q=>`<button data-q="${q}" aria-pressed="${q===part}">${PART[q].t}</button>`).join('');
   {const a=$('parts').querySelector('[aria-pressed=true]'),q=$('parts');if(a)q.scrollLeft=a.offsetLeft-(q.clientWidth-a.offsetWidth)/2}
   const n=KEYS.indexOf(part),look=tryOn?now.map((v,i)=>i===n?tryOn[1]:v):now;
-  const L=PART[part].i.map((x,i)=>[x,i]).filter(([x,i])=>!KALKTI[part+i]&&(shop?x[1]||part==='wep':has(part,i)));{const h=L.filter(([x,i])=>part!=='hair'||sacKim(i)<0||sacKim(i)===+fem||now[n]===i||P.own.includes('hair'+i));L.length=0;L.push(...h)}L.sort(shop?(a,b)=>a[0][1]-b[0][1]:(a,b)=>(b[0][0]==='Yok')-(a[0][0]==='Yok')); // cheapest first; at home, nothing at all
+  const L=esyaListe(part,shop,now,fem);
   $('items').innerHTML=L.map(([x,i])=>`<button data-i="${i}" aria-pressed="${part==='gear'?tryOn?.[1]===i:look[n]===i}">${part==='gear'?adet(P[GEARS[i]]):'<canvas></canvas>'}<span class="iad">${x[0]}</span>${shop?`<small>${part==='gear'?x[1]+' altın':has(part,i)?(now[n]===i?(P.look[n]!==i?'Seçili':part==='wep'?'Elinde':'Üstünde'):x[1]?'Sende':'Ücretsiz'):x[1]+' altın'}</small>`:''}</button>`).join('');
   // a suit has its own tie and trousers: the small pictures show these without it, the man himself keeps his coat on
   const tk=TAKIM[it(look,'coat')[3]],ck=KEYS.indexOf('coat'),soy=l=>TAKIM[it(l,'coat')[3]]&&giy(l,part)!==it(l,part)?l.map((v,m)=>m===ck?0:v):l,gizli=tk&&soy(look)!==look;
-  adSigdir();L.forEach(([x,i],j)=>thumb($('items').children[j].querySelector('canvas'),soy(now.map((v,m)=>m===n?i:v)),i));
+  adSigdir();esyaIs=[];L.forEach(([x,i],j)=>thumb($('items').children[j].querySelector('canvas'),soy(now.map((v,m)=>m===n?i:v)),i));
+  {const t=performance.now(),b=$('items').getBoundingClientRect(),gor=esyaIs.filter(([c])=>{const r=c.getBoundingClientRect();return r.bottom>b.top&&r.top<Math.min(b.bottom||1e4,innerHeight)});esyaIs=[...gor,...esyaIs.filter(x=>!gor.includes(x))];while(gor.length&&performance.now()-t<220){const[cv,p,l]=gor.shift(),c=esyaYap(p,l);if(!c)break;esyaBas(cv,c);esyaIs.shift()}} // those in sight at once
   const buy=$('buy'),x=tryOn&&PART[part].i[tryOn[1]];
   const own=!tryOn||part!=='gear'&&has(part,tryOn[1]),lack=x?x[1]-P.gold:0,dirty=!!fit&&fit.join()!==P.look.join();
   buy.hidden=shop&&!tryOn&&!dirty;buy.classList.toggle('save',own);
@@ -2155,7 +2157,7 @@ function k3Bilgi(l){
   return{ten:it(l,'skin')[2],sac:i('hair'),sacC:HAIR[i('hair')],kas:i('kas'),kasC:'#2b1420',sakal:i('beard'),puro:i('puro'),kadin:i('body'),wep:i('wep'),gun:i('gun'),
     palto:r(c),tk,pap:pap?[f[2],f[3],f[4]===2]:null,fular:pap?['',99]:r(f),puan:f[4]===2,sapka:r(it(l,'hat')),pan:r(v('pants')),ayak:r(it(l,'boots')),kemer:r(v('belt'))}}
 function k3Yukle(){
-  if(k3Yol)return;if(uc3Dus>4)return uc3Yok();k3Yol=1;const al=n=>import('./karakter3d.js?v=6'+(n?'&d='+n:'')).catch(e=>{if(n>3)throw e;return new Promise(r=>setTimeout(r,400*2**n)).then(()=>al(n+1))});
+  if(k3Yol)return;if(uc3Dus>4)return uc3Yok();k3Yol=1;const al=n=>import('./karakter3d.js?v=8'+(n?'&d='+n:'')).catch(e=>{if(n>3)throw e;return new Promise(r=>setTimeout(r,400*2**n)).then(()=>al(n+1))});
   al(0).then(m=>{m.arac(K3KIT());m.kur($('big3'),()=>!$('wear').hidden&&!$('big3').hidden&&st==='menu',uc3Yok);K3=m;k3Yol=2;m.hafif(uc3Kad);uc3Iz(1);if(!$('wear').hidden&&k3Son)k3Goster(k3Son)}).catch(e=>{console.warn('uc3',e);uc3Yok()})
 }
 // ---- The solid people in every scene. Where a person is drawn, his solid model is set in the same pose, seen straight on in the
@@ -2180,19 +2182,20 @@ const uc3Is=[],UC3AT=['#5b3324','#7a4630','#8a8090','#a8703c','#33262e','#d9c2a0
 function uc3Sonra(look,ciz){if(k3Yol<3&&uc3Is.length<160)uc3Is.push([look,ciz])}
 function uc3Kur(){ // now and then, between two frames of the menu
   if(k3Yol!==2||st!=='menu'||document.hidden||K3.cevriliyor())return;
-  if(TQ&&!uc3Kad){const l=uc3On();if(l&&performance.now()-uc3T>20){try{K3.hazirla(uc3K(l),k3Bilgi(l),true)}catch(e){uc3Hata(e)}uc3T=performance.now()}if(l)return} // in the lobby there is little time: those who play are made ready first
+  if(TQ){const l=uc3On();if(l&&performance.now()-uc3T>20){try{uc3Isit(l,true)}catch(e){uc3Hata(e)}uc3T=performance.now()}if(l)return} // in the lobby there is little time: those who play are made ready first
   if(performance.now()-Math.max(uc3Dok,rowMoved)<700||performance.now()-uc3T<30)return;
   // first everybody in the street, those in view and those further along, before anyone comes to see them
   const sk=[...LIVE].filter(([c,l])=>!l.uc&&!l.f.rast&&c.isConnected&&c.parentNode?.parentNode?.id==='row'&&c.clientWidth);
   if(sk.length){const x=$('row').scrollLeft+W/2,uz=c=>Math.abs(c.parentNode.offsetLeft+c.clientWidth/2-x);sk.sort((a,b)=>uz(a[0])-uz(b[0]));const[c,l]=sk[0],k=uc3K(l.f.look),n=performance.now();
     if(RESIM.has(k)&&!K3.hazirmi(k)||K3.hazirmi(k)){portrait(c);uc3T=n;return}
     uc3T=n;try{for(let i=0;i<9&&performance.now()-n<8;i++)if(K3.hazirla(k,k3Bilgi(l.f.look)))break}catch(e){uc3Hata(e)}return}
-  if(!uc3Is.length){const n=performance.now(),at=L=>L.find(c=>!K3.atVar(c));uc3T=n;try{for(let i=0;i<9&&performance.now()-n<6;i++){const c=at(UC3AT.slice(0,4)),l=!c&&uc3On(),d=c||!l&&at(UC3AT);if(l){if(K3.hazirla(uc3K(l),k3Bilgi(l)))break}else if(d){if(K3.atHazir(d))break}else break}}catch(e){uc3Hata(e)}return}const [l,ciz]=uc3Is[0];
+  if(!uc3Is.length){const n=performance.now(),at=L=>L.find(c=>!K3.atSicak(c));uc3T=n;try{for(let i=0;i<9&&performance.now()-n<6;i++){const c=at(UC3AT.slice(0,4)),l=!c&&uc3On(),d=c||!l&&at(UC3AT);if(l){if(uc3Isit(l))break}else if(d){if(K3.atVar(d)||K3.atHazir(d)){K3.isitAt(d);break}}else break}}catch(e){uc3Hata(e)}return}const [l,ciz]=uc3Is[0];
   if(RESIM.has(uc3K(l))||uc3Bak(l)){uc3Is.shift();const y=uc3Is.filter(x=>uc3K(x[0])===uc3K(l));for(const x of y)uc3Is.splice(uc3Is.indexOf(x),1);for(const c of[ciz,...y.map(x=>x[1])])try{c()}catch{}}
 }
-// who will ride the train next is known beforehand, so that they stand ready when it starts: the people of the lobby, or the next five bots
+// who will ride the train next is known beforehand, so that they stand ready when it starts: the people of the lobby, or the next six bots
 const HAVUZ=[...FOES].sort(()=>Math.random()-.5);
-function uc3On(){if(uc3Kad)return null;const L=[P.look,...(TQ?TQ.who.filter(Boolean).map(w=>w.k):[]),...HAVUZ.slice(0,5).map(f=>f.look)];return L.slice(0,8).find(l=>!K3.hazirmi(uc3K(l)))}
+function uc3On(){const L=[P.look,...(TQ?TQ.who.filter(Boolean).map(w=>w.k):[]),...HAVUZ.slice(0,6).map(f=>f.look)].slice(0,8);K3.beklet(L.map(uc3K));return L.find(l=>!K3.sicak(uc3K(l)))}
+function uc3Isit(l,hep){const k=uc3K(l);if(!K3.hazirmi(k)&&!K3.hazirla(k,k3Bilgi(l),hep))return false;if(!K3.hazirmi(k))K3.hazirla(k,k3Bilgi(l));if(K3.hazirmi(k))K3.isit(k,{K:onDur(),yan:false,dir:0,geri:false,a:0,flash:0,wp:l[7]||0,breath:0,lid:0,px:.5,kutu:[-50,-9,50,134]});return true}
 function havuzAl(L){for(const f of L){const i=HAVUZ.indexOf(f);if(i>=0)HAVUZ.push(...HAVUZ.splice(i,1))}}
 // a phone that cannot keep up: first without shadows, then coarser and coarser
 function uc3Hafif(){const n=performance.now();if(n-uc3N>400||k3Yol!==2||uc3Kad>2)return false;if(n-uc3T<1600)return true;K3.hafif(++uc3Kad);return true}
@@ -2202,7 +2205,8 @@ function uc3(f,ox,oy,u,dir=0){
   const [breath,lid]=f.live&&!f.fall&&!calm?life(f):[0,0],dus=!!K.dus||K.ky<30,ters=geri||dir<0,B=dus?[-138,-12,62,134]:[-50,-9,50,134],kutu=f.kutu||(ters?[-B[2],B[1],-B[0],B[3]]:B);let r;
   // in town nobody hurries: each person is modelled anew some 20 times a second, not all in the same frame
   const simdi=performance.now(),px=Math.hypot(T.a,T.b)*u,ck=f.uc3c,yatti=K.dus&&K.t>2.2,cok=st!=='menu'&&(uc3Son>2||TREN||SON)&&!(f.flash>0)&&!(f.hurt>0)&&(!dus||yatti),yavas=st==='menu'&&f.live&&!f.fall||cok;
-  if(yavas&&ck&&ck.L===uc3K(L)&&(cok?Math.abs(ck.px/px-1)<.15:ck.px===px)&&ck.geri===geri&&ck.dir===dir&&ck.kn===uc3Kad&&(cok&&(TREN||SON)?!(SON&&!yatti&&simdi-ck.t>45&&uc3Kare<(uc3Dt<20?3:uc3Dt<30?2:0)||uc3Hak(f,simdi-ck.t,yatti?600:px<1.6?110:60)):simdi-ck.t<(cok&&yatti?600:cok&&px<1.6?110:uc3Kad?90:60)||simdi-ck.t<120&&uc3Kare>=(st==='menu'||TREN?1:2)||cok&&simdi-ck.t<(uc3Kare>=2?700:330)&&uc3Kare>=1))r=ck.r;
+  if(yavas&&ck&&ck.L===uc3K(L)&&(cok?Math.abs(ck.px/px-1)<uc3Pay():ck.px===px)&&ck.geri===geri&&ck.dir===dir&&ck.kn===uc3Kad&&(cok&&(TREN||SON)?!(SON&&!yatti&&simdi-ck.t>45&&uc3Kare<(uc3Dt<20?3:uc3Dt<30?2:0)||uc3Hak(f,simdi-ck.t,yatti?600:px<1.6?110:60)):simdi-ck.t<(cok&&yatti?600:cok&&px<1.6?110:uc3Kad?90:60)||simdi-ck.t<120&&uc3Kare>=(st==='menu'||TREN?1:2)||cok&&simdi-ck.t<(uc3Kare>=2?700:330)&&uc3Kare>=1))r=ck.r;
+  else if(!ck&&TREN?.goz&&(TREN.t<.1||uc3Bol()))return true; // the riders in front come first
   else try{uc3Kare++;r=K3.resim(uc3K(L),null,{K,yan,dir,geri,a,run:f.run!=null,flash:f.flash||0,beyaz:f.hurt>.5,wp,breath,lid,el:elKipir(f),px:Math.hypot(T.a,T.b)*u,kutu,gozsuz:f.gozsuz,golge:st==='menu'||uc3Son<2,sapkaKal:f.dusS<0||[99,9,15].includes(it(L,'hat')[3])});if(r&&yavas){const cv=ck?.r.c||document.createElement('canvas');if(cv.width!==r.w||cv.height!==r.h){cv.width=r.w;cv.height=r.h}else cv.getContext('2d').clearRect(0,0,r.w,r.h);cv.getContext('2d').drawImage(r.c,0,r.sy,r.w,r.h,0,0,r.w,r.h);r={...r,c:cv,sy:0};f.uc3c={r,L:uc3K(L),px,geri,dir,kn:uc3Kad,t:simdi}}}catch(e){uc3Hata(e)}
   if(!r)return false;f.uc=1;uc3N=simdi;
   if(!yan&&!f.hung&&!f.yalin){const c=Math.cos(K.yat),n=Math.sin(K.yat);g.fillStyle='#4a182a55';g.beginPath();g.ellipse(ox+(geri?-1:1)*(K.px*(1-c)+K.kx*c-(K.ky+8)*n)*u,oy,(24+22*n)*u,3.500*u,0,0,7);g.fill()}
@@ -2219,15 +2223,19 @@ function uc3(f,ox,oy,u,dir=0){
 let uc3Sec=null,uc3En=null,uc3EnY=0,uc3Dt=16,uc3Dn=0;
 function uc3Sirala(){const n=performance.now();uc3Dt+=(Math.min(200,n-uc3Dn)-uc3Dt)*.15;uc3Dn=n;uc3Sec=uc3En;uc3En=null;uc3EnY=0}
 function uc3Hak(o,y,lim){if(y<Math.max(lim,Math.min(170,uc3Dt*2.2)))return false;if(y>uc3EnY){uc3EnY=y;uc3En=o}return uc3Sec===o||!uc3Sec&&uc3Kare<1}
+// as the ride begins nobody has a picture yet: two new ones a frame, the rest follow within a blink
+const uc3Pay=()=>TREN?.goz&&uc3Kare>=1?.4:.15; // while the camera flies in, an old picture may be stretched a little further
+const uc3Bol=()=>TREN?.goz&&TREN.t<.4&&uc3Kare>=2;
 function uc3At(o,f){
   if(k3Yol!==2)return null;const say=performance.now();if(!K3.atVar(o.c)){const hep=st!=='menu';if(!hep&&say-uc3T<34)return null;uc3T=say;try{K3.atHazir(o.c,hep)}catch(e){uc3Hata(e);return null}if(!hep)return null}
   let kisi=null;if(f){if(!uc3Bak(f.look,f.hep||st!=='menu'))return null;const wp=f.look[7]||0,K=poz({...f,fall:0,walk:0,git:null})||onDur(),[breath,lid]=calm?[0,0]:life(f);kisi={k:uc3K(f.look),yon:o.kisiYon,p:{K,yan:false,dir:0,a:f.up||0,flash:f.flash||0,beyaz:f.hurt>.5,wp,breath,lid,sapkaKal:true}}}
   // riders are modelled in turn; in between, the last picture follows its horse
   const T=g.getTransform(),bg=f||o.ana,ck=bg&&bg.uc3a,A=bg&&at3(o.x,1.3,o.z),im=f?(f.flash>0)+','+(f.hurt>.5)+uc3K(f.look):'';let r;
-  if(ck&&A&&ck.im===im&&!(f&&f.flash>0)&&ck.kn===uc3Kad){const y=say-ck.t,k=A[2]/ck.A[2];const e=ck.r.kes,sx=v=>A[0]+(v-ck.A[0])*k,sy=v=>A[1]+(v-ck.A[1])*k;if(Math.abs(k-1)<.15&&!(e[0]&&sx(ck.r.x0)>0||e[1]&&sy(ck.r.y0)>0||e[2]&&sx(ck.r.x1)<W||e[3]&&sy(ck.r.y1)<H)&&!uc3Hak(bg,y,uc3Kad?80:50)){
+  if(ck&&A&&ck.im===im&&!(f&&f.flash>0)&&ck.kn===uc3Kad){const y=say-ck.t,k=A[2]/ck.A[2];const e=ck.r.kes,sx=v=>A[0]+(v-ck.A[0])*k,sy=v=>A[1]+(v-ck.A[1])*k;if(Math.abs(k-1)<uc3Pay()&&!(e[0]&&sx(ck.r.x0)>0||e[1]&&sy(ck.r.y0)>0||e[2]&&sx(ck.r.x1)<W||e[3]&&sy(ck.r.y1)<H)&&!uc3Hak(bg,y,uc3Kad?80:50)){
     const q=ck.r,X=v=>A[0]+(v-ck.A[0])*k,Y=v=>A[1]+(v-ck.A[1])*k,x0=X(q.x0),y0=Y(q.y0);uc3N=say;g.drawImage(q.c,0,0,q.w,q.h,x0,y0,(q.x1-q.x0)*k,(q.y1-q.y0)*k);return{...q,x0,y0,namlu:q.namlu&&[X(q.namlu[0]),Y(q.namlu[1])],puro:q.puro&&[X(q.puro[0]),Y(q.puro[1])]}}}
-  try{uc3Kare++;r=K3.atli({E:TV,W,H,oran:Math.min(Math.hypot(T.a,T.b),TREN?.goz?1.35:9),kisi,...o})}catch(e){uc3Hata(e)}
-  if(!r)return null;uc3N=say;if(bg&&A&&!r.bos){const cv=ck?.r.c||document.createElement('canvas');if(cv.width!==r.w||cv.height!==r.h){cv.width=r.w;cv.height=r.h}else cv.getContext('2d').clearRect(0,0,r.w,r.h);cv.getContext('2d').drawImage(r.c,0,r.sy,r.w,r.h,0,0,r.w,r.h);bg.uc3a={r:{...r,c:cv,sy:0},A,im,t:say,kn:uc3Kad}}if(!r.bos)g.drawImage(r.c,0,r.sy,r.w,r.h,r.x0,r.y0,r.x1-r.x0,r.y1-r.y0);return r;
+  if(bg&&!ck&&uc3Bol())return null;
+  try{uc3Kare++;r=K3.atli({E:TV,W,H,oran:Math.min(Math.hypot(T.a,T.b),!TREN?9:TREN.goz?1.2:(TREN.agir||=uc3Dt>19.5&&TREN.t>4)?1.25:9),kisi,...o})}catch(e){uc3Hata(e)}
+  if(!r)return null;uc3N=say;if(bg&&A&&!r.bos){const cv=ck?.r.c||document.createElement('canvas');if(cv.width!==r.w||cv.height!==r.h){cv.width=r.w;cv.height=r.h}else cv.getContext('2d').clearRect(0,0,r.w,r.h);cv.getContext('2d').drawImage(r.c,0,r.sy,r.w,r.h,0,0,r.w,r.h);bg.uc3a={r:{...r,c:cv,sy:0},A,im,t:say,kn:uc3Kad};r={...r,c:cv,sy:0}}if(!r.bos)g.drawImage(r.c,0,r.sy,r.w,r.h,r.x0,r.y0,r.x1-r.x0,r.y1-r.y0);return r;
 }
 // behind the pages the street stands still: it is painted now and then on a sheet of its own, and snow, rain and tumbleweed move over it in every picture
 let ARKAS=null,sokT=0,sokK='',otsuz=false;
@@ -2261,23 +2269,36 @@ function tozArt(){
   g.restore();
 }
 const gearArt=i=>i?tozArt():ropeArt();
-// The small pictures of the clothes: photographs of the solid pieces on a dummy, a sheet for each part (made by araclar/esyalar.js), men first,
-// then women. ESYAK.k tells whether the sheets still fit the list; a piece that is not on them is made on the spot.
-const ESYAK={k:2571861987,n:10,v:2531853308},ESY=new Map(),esyaOz=()=>{let h=7;for(const c of JSON.stringify([KEYS.map(q=>PART[q]?.i.map(x=>x.slice(2)))]))h=(h*31+c.charCodeAt(0))>>>0;return h};
-const MANKEN=[[1,13,0,0,4,0,0,0,0,0,0,0,0,0],[0,17,0,0,4,0,0,0,0,1,0,0,0,0]],ESYU={coat:[1.3,25],pants:[1.5,-3],boots:[2.3,-4.5],hat:[1.6,68],scarf:[1.75,56],belt:[2.9,32.6],kas:[4.4,78.5],puro:[3.9,71]};
-function esyaGor(p,i,k){const l=[...MANKEN[k]],q=(a,v)=>l[KEYS.indexOf(a)]=v,yok=a=>PART[a].i.findIndex(x=>x[0]==='Yok');if(p==='hair'||p==='kas')q('hat',yok('hat'));if(p==='pants')q('coat',yok('coat'));if(p==='belt')q('coat',PART.coat.i.findIndex(x=>x[3]===9));q(p,i);if(p==='scarf'&&k)q('hair',14);if(p==='body')return[...MANKEN[i]];return l}
-function esyaCiz(p,i,k,cv=document.createElement('canvas')){
-  const z=76,d=2,[u,y]=p==='boots'&&i>14?[2,-4]:ESYU[p]||[2.2,72],a=z/2/u;cv.width=cv.height=z*d;const o=g;g=cv.getContext('2d');g.scale(d,d);
-  try{figure({look:esyaGor(p,i,k),hep:1,yalin:1,kutu:[-a,y,a,y+2*a]},z/2,z+y*u,u*100/18)}finally{g=o}return cv;
+// The small pictures of the clothes: you yourself, in what you wear now, with that one piece on. One solid man (K3.vitrin) changes just that piece.
+// Those in sight are made at once, the rest one a frame; what was made is kept, and while nothing else goes on the other pages are made ready too.
+const ESYU={coat:[1.3,25],pants:[1.5,-3],boots:[2.3,-4.5],hat:[1.6,68],scarf:[1.75,56],belt:[2.9,32.6],kas:[4.4,78.5],puro:[3.9,71]},ESYB='skin body hair beard coat scarf hat kas puro',
+  ESYN={coat:'skin body hair beard coat scarf pants belt gun wep',belt:'skin body coat scarf pants belt gun wep',pants:'skin body coat pants boots belt gun wep',boots:'skin body coat pants boots gun wep'},ESYR=new Map();
+let esyaIs=[],esyaT=0;
+function esyaGor(p,l){const q=(a,v)=>l=l.map((x,i)=>i===KEYS.indexOf(a)?v:x);
+  if(p==='hair'||p==='kas')q('hat',24); // without the hat, so the hair and brows show
+  if(p==='boots')q('pants',0); // plain trousers, so the whole boot shows
+  if(p==='belt')q('coat',PART.coat.i.findIndex(x=>x[3]===9)); // a short jacket, so the whole belt shows
+  return l}
+const esyaKey=(p,l)=>p+'|'+(ESYN[p]||ESYB).split(' ').map(a=>l[KEYS.indexOf(a)]||0),esyaSoy=(p,l)=>TAKIM[it(l,'coat')[3]]&&giy(l,p)!==it(l,p)?l.map((v,m)=>m===KEYS.indexOf('coat')?0:v):l;
+function esyaYap(p,l0){ // makes and keeps one; null when it cannot be made yet
+  const l=esyaGor(p,l0),k=esyaKey(p,l);let c=ESYR.get(k);if(c){ESYR.delete(k);ESYR.set(k,c);return c}
+  const z=76,d=2,b=l[KEYS.indexOf('boots')],[u,y]=p==='boots'&&b>14?[2,-4]:ESYU[p]||[2.2,72],a=z/2/u;c=document.createElement('canvas');c.width=c.height=z*d;
+  if(k3Yol===2){let r=null;try{r=K3.vitrin(k3Bilgi(l),{K:onDur(),yan:false,dir:0,geri:false,a:0,flash:0,wp:l[7]||0,breath:0,lid:0,px:u*d,kutu:[-a,y,a,y+2*a],golge:1})}catch(e){uc3Hata(e)}if(!r)return null;c.getContext('2d').drawImage(r.c,0,r.sy,r.w,r.h,0,0,z*d,z*d)}
+  else if(ESKI2){const o=g;g=c.getContext('2d');g.scale(d,d);try{figure({look:l},z/2,z+y*u,u*100/18)}finally{g=o}}else return null;
+  ESYR.set(k,c);if(ESYR.size>420)ESYR.delete(ESYR.keys().next().value);return c;
 }
-function esyaSay(p){let v=ESY.get(p);if(!v){v={im:new Image,bek:[]};ESY.set(p,v);v.im.onload=()=>{v.ok=1;for(const f of v.bek.splice(0))f()};v.im.onerror=()=>{v.ok=2;for(const f of v.bek.splice(0))f()};if(ESYAK.k===esyaOz())v.im.src='esya3d/'+p+'.webp?v='+ESYAK.v;else v.ok=2}return v}
+const esyaBas=(cv,c)=>{const q=cv.getContext('2d');q.clearRect(0,0,cv.width,cv.height);q.drawImage(c,0,0)};
+function esyaKare(){ // a frame of the menu: the next picture of the open page, or one for a page that may be opened
+  if(k3Yol<2||k3Yol>2&&!ESKI2)return;const n=performance.now();while(esyaIs.length&&!esyaIs[0][0].isConnected)esyaIs.shift();
+  if(esyaIs.length){const[cv,p,l]=esyaIs[0],c=esyaYap(p,l);if(c){esyaBas(cv,c);esyaIs.shift()}return}
+  if(st!=='menu'||document.hidden||tab!=='wear'&&tab!=='shop'&&tab!=='town'||TQ||BQ||n-esyaT<(tab==='town'?160:80)||n-Math.max(uc3Dok,rowMoved)<700||uc3Is.length)return;
+  const now=fit||P.look,fem=now[9]===1;for(const son of[9,99])for(const p of new Set([...SHOP,...SHOWN])){if(p==='gear'||p==='gun'||p==='wep'||fem&&p==='beard')continue;const m=KEYS.indexOf(p);
+    for(const dk of[1,0]){const L=esyaListe(p,dk,now,fem);for(const[,i]of L.slice(0,son)){const l=esyaSoy(p,now.map((v,x)=>x===m?i:v));if(!ESYR.has(esyaKey(p,esyaGor(p,l)))){esyaT=n;esyaYap(p,l);return}}}}
+  esyaT=n+4e3;
+}
 function thumb(cv,look,gi=0){
   const d=2,z=76;cv.width=cv.height=z*d;cv.style.background=part==='gear'?'none':'';const p=part;
-  if(p!=='gear'&&p!=='gun'&&p!=='wep'){
-    const k=look[KEYS.indexOf('body')]===1?1:0,v=esyaSay(p),ciz=()=>{if(p!==part||!cv.isConnected)return;
-      if(v.ok===1){const n=PART[p].i.length,j=gi+(p==='body'?0:k*n),q=cv.getContext('2d');q.drawImage(v.im,j%ESYAK.n*z*d,Math.floor(j/ESYAK.n)*z*d,z*d,z*d,0,0,z*d,z*d)}
-      else if(k3Yol>2)esyaCiz(p,gi,k,cv);else uc3Sonra(esyaGor(p,gi,k),()=>{if(p===part&&cv.isConnected)esyaCiz(p,gi,k,cv)})};
-    return v.ok?ciz():void v.bek.push(ciz)}
+  if(p!=='gear'&&p!=='gun'&&p!=='wep'){const c=ESYR.get(esyaKey(p,esyaGor(p,look)));if(c)esyaBas(cv,c);else esyaIs.push([cv,p,look]);return}
   const old=g;g=cv.getContext('2d');g.scale(d,d);
   if(p==='gear'){g.scale(z/48,z/48);gearArt(gi)}
   else{const q=look[7]||0,a=[.27,.21][q],f=gunPic('y'+q,look,z*[.88,1.08][q]);if(f){const h=z*[.88,1.08][q],w=h*f.width/f.height;g.translate(z/2,z/2);g.rotate(q?.72:.6);if(!q)g.scale(-1,-1);g.drawImage(f,-w/2,-h/2,w,h)}else{g.translate(z*.42,z*.98);g.rotate(.5);g.scale(a,a);ARTS[q](it(look,'gun')[2],0,1)}}
@@ -3856,7 +3877,7 @@ function frame(now){
   const ms=now-last,dt=Math.min(.05,ms/1000);last=now;requestAnimationFrame(frame);fpsSay(now); // asked for first: an error in one picture must never stop the game
   if(saatDur)return;
   if(ms<250&&!document.hidden){slow+=ms;if(++seen60===45){if(slow/45>25&&uc3Hafif());else if(slow/45>23&&sharp>1){sharp=Math.max(1,Math.min(sharp,devicePixelRatio||1)-.35);size()}slow=seen60=0}}
-  step(performance.now(),dt);canliYay(performance.now());uc3Sirala();uc3Son=uc3Kare;uc3Kare=0;draw(now);living();uc3Kur();yeniKare();if(st!==chatSt){if(chatSt==='menu')keskin=sharp;else if(st==='menu'){slow=seen60=0;if(keskin>sharp){sharp=keskin;size()}}chatSt=st;chatBtn()}
+  step(performance.now(),dt);canliYay(performance.now());uc3Sirala();uc3Son=uc3Kare;uc3Kare=0;draw(now);living();uc3Kur();if(st==='menu')esyaKare();yeniKare();if(st!==chatSt){if(chatSt==='menu')keskin=sharp;else if(st==='menu'){slow=seen60=0;if(keskin>sharp){sharp=keskin;size()}}chatSt=st;chatBtn()}
 }
 
 // ---- The same people from the side, drawn as carefully as from the front. Units as in figure(): soles at 0, belt at 45,
@@ -6954,7 +6975,7 @@ const ellerTamam=RESIMLER.then(()=>{for(const cv of LIVE.keys())if(cv.isConnecte
 // Acilis perdesi: oyun cizilince kalkar
 // the solid people come with the loading screen: the module, you yourself and the horses of the street stand ready before the town is seen
 const ucHazir=new Promise(ok=>{k3Yukle();const at=UC3AT.filter((c,i)=>i%2||i>3),adim=()=>{if(k3Yol>2)return ok();if(k3Yol<2)return setTimeout(adim,40);
-  try{const c=at.find(c=>!K3.atVar(c));if(c)K3.atHazir(c,1);else if(!K3.hazirmi(uc3K(P.look)))uc3Bak(P.look,true);else{for(const c of LIVE.keys())if(c.isConnected&&c.clientWidth)portrait(c);return ok()}}catch(e){uc3Hata(e)}setTimeout(adim,0)};adim()});
+  try{const c=at.find(c=>!K3.atVar(c));if(c)K3.atHazir(c,1);else if(!K3.hazirmi(uc3K(P.look)))uc3Bak(P.look,true);else{esyaYap('hat',P.look);for(const c of LIVE.keys())if(c.isConnected&&c.clientWidth)portrait(c);return ok()}}catch(e){uc3Hata(e)}setTimeout(adim,0)};adim()});
 {const t0=performance.now(),bak=()=>{if(gate!=='wait'||performance.now()-t0>6e3)Promise.all([Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]),Promise.race([ellerTamam,new Promise(r=>setTimeout(r,8e3))]),Promise.race([ucHazir,new Promise(r=>setTimeout(r,14e3))])]).then(()=>PERDE.hazir());else setTimeout(bak,60)};setTimeout(bak,60)} // hesap baglaninca son mermi girer
 
 const yenile_=()=>{$('yafs').hidden=!YN.poster;solGun()};yenile_();

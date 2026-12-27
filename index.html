@@ -930,6 +930,7 @@ const KEYS=Object.keys(PART); // saved looks depend on this order: add new parts
 // Gear is owned, not worn, so it stays out of KEYS and of the saved look. Item = [name, price, what it does].
 PART.gear={t:'Ekipman',i:[['Urgan',500,'Rakibi 3 saniye ayaklarından asar.'],['Toz bulutu',400,'Yerden toz kaldırırsın, rakip seni 2 saniye göremez.']]};
 const GEARS=['rope','toz']; // where the save counts each of them
+PART.boots.i.push(['Beyaz bağcıklı',320,'#f6f1e8',13],['Beyaz mokasen',420,'#f6f1e8',14],['Kurukafalı çizme',800,'#1c151b',15],['Kurukafalı ayakkabı',550,'#1c151b',16]);
 const SHOP=['hat','wep','gear','gun','scarf','coat','belt','pants','boots','hair','beard','puro']
 const SHOWN=['body','hat','scarf','coat','belt','pants','boots','hair','kas','beard','puro','skin','gun','wep'];
 const it=(look,key)=>PART[key].i[look[KEYS.indexOf(key)]]||PART[key].i[0];
@@ -2133,7 +2134,7 @@ function thumb(cv,look,gi=0){
   const d=2,z=76;cv.width=cv.height=z*d;const old=g;g=cv.getContext('2d');g.scale(d,d);
   cv.style.background=part==='gear'?'none':'';if(part==='gear'){g.scale(z/48,z/48);gearArt(gi)}
   else if(part==='gun'||part==='wep'){const q=look[7]||0,a=[.27,.21][q],p=gunPic('y'+q,look,z*[.88,1.08][q]);if(p){const h=z*[.88,1.08][q],w=h*p.width/p.height;g.translate(z/2,z/2);g.rotate(q?.72:.6);if(!q)g.scale(-1,-1);g.drawImage(p,-w/2,-h/2,w,h)}else{g.translate(z*.42,z*.98);g.rotate(.5);g.scale(a,a);ARTS[q](it(look,'gun')[2],0,1)}}
-  else{const [u,y]={coat:[1.3,25],pants:[1.5,-3],boots:[2.3,-4.5],hat:[1.6,68],scarf:[1.75,56],belt:[2.9,32.6],kas:[4.4,78.5],puro:[3.9,71]}[part]||[2.2,72];figure({look},z/2,z+y*u,u*100/18)}
+  else{const [u,y]={coat:[1.3,25],pants:[1.5,-3],boots:look[KEYS.indexOf('boots')]>14?[2,-4]:[2.3,-4.5],hat:[1.6,68],scarf:[1.75,56],belt:[2.9,32.6],kas:[4.4,78.5],puro:[3.9,71]}[part]||[2.2,72];figure({look},z/2,z+y*u,u*100/18)}
   g=old;
 }
 // ---- Leaderboard. Each player keeps one card of their own numbers on the relay (baglanti.js), so
@@ -3360,7 +3361,20 @@ function rose({F,S,E},x,y,q,c='#d0352b'){
   E(d,x,y,q*.5);E(c,x-q*.05,y+q*.06,q*.4);S(h,q*.17,`M${x-q*.85} ${y+q*.3}Q${x-q*.4} ${y+q*1.02} ${x+q*.3} ${y+q*.88}M${x-q*.24} ${y+q*.08}Q${x} ${y+q*.36} ${x+q*.24} ${y+q*.06}`);
 }
 const FLAME='M-14 0 L-1 0 L-1 9 Q-1.8 12.500 -1.6 16 Q-3.6 12.600 -3.4 9.6 Q-4.800 13.500 -4.4 19.5 Q-7.200 15 -6.6 10.400 Q-8.200 13 -8 16.800 Q-10.200 13 -9.4 9.200 Q-10.900 11 -11.2 13.400 Q-12 9.600 -11 6.400 Q-14.500 5.800 -16.8 2 L-17 0Z';
+// A silver skull, modelled in the round; he looks to the left, where the toe points when seen from the front.
+const KAFA=new Image();KAFA.src='data:image/webp;base64,UklGRtIPAABXRUJQVlA4WAoAAAAQAAAAZQAAgwAAQUxQSLEFAAAB8EbbtjFJ27bNdURFGmW7UifLthOnbdu2bdu2XbZt265EIbTmj4w8MmIf+2jX9TMiJgBmiogg8SIisKCIAEAgq3l+x2Gl7oee2L5RZgAARMRjIgDSmnc/4843f5k8Z/3WLW63rpsz7uvXbj/l+AZ1AIh4RwRAet5pT/y0YHtVjImNVW2e9uk9Ze3TAIg3RIBgu1OfHrU5xOqaWFY/tOGfx4ubOYB4QIC0Lnf+uSlEUlWViVZVkjy65tvLOqQAYpgAaZ3vn1pBUlWZbFUlueOfO44LQMQkQeC4+6ZWkKpKM1VJlo+6vBUgxgjQ9JL/KkhVmqxK7viqJBumClIGfLSVVKXpqowuf7TQgRiB+pfPjFCVXlSy4tfidIgJ7Z7aRCq9qowtvDoXkjTp9tlBKj2s5PoHW0CSJL3+DFPpbeXeF1pCkiK9/oxQ6XXl/hdaIJnS688wbajc/0LLJDi9/ozQjsp9LzSHJEZw4m8R2lK5555sJFTQ8p0jVFtQufr8oCRAkHHXXirtqZzcG5KAQNliKm2qoQ+aQ2ojKPg9prQLd1yXCqkF0u85SMtQOb13bQT95lJpnaMv5EDcCBq+FaJ9lYsG1qZsDdU+5NEXciA1CXJei1hJubC/u97zqLTSoQdS4TJ4T5WdqByVD4knaPMblZbafoGgppL1tiKjL2dCqgmC9x22lnJUXk2Nv6HSWuuKa+o8x2blNzqId/o2e5HRlzLiIHBblcWU3zauJsh8KUp7KyfkxWv0DdVmczvGa/aL3dYPi1c4wW5bS+N1XegPxWt9odMPR2nxeIKCr4/SeoLMhyqoPlAwnkofGLTKH0Zs+L/KxuH+MK+zP0zMh2D4euv90ASCbvMsx+grGRDUfyeqajFl5S0OAAyaSqrNNpZBAARLx4Zos3GFcVCn+0f77MXo69nxgFavVVLtpNx7uSC+oMt0e03tCKlBMp8P0dKh5zJrgqB0LdVGymXDIXDR4nvaOfZefTdA4Lr9VPso154ucCvoOM1GDL/ZAOIu+6Uw1TbKJUMhcC04Z4d1lOUPZ7sTQcq1u+0T+7UAApcC1L90gdKyyuUnO4KaBcgY+PoG2la5844suE7p9OD8EG2rrHilCcRN/csmVZJqG4a/zIOgRkHdezeRSutG/u4B186ZaxlTWjf0dx/HXZMvY0rrKqcPFLjvvohWmnAcxF3xZjvtulBqUbrVTkcfqAPxgfBjKf/DFG/2h+6L/KHxl6pqocrbHLh3TllMqqpt1hZD3CHjwllHSVJVraEa+7xZrZDW95mJG8qjJNUOqtQZwwUJzCoqueHFX5dW0IKqJCt+L05BAgWAk9Gy/52TjniPjO6Z9nCRg4SKCAAEu39R5bk9o16+vGMGkigiwDHfhj2lrHg+L1MASQIAEQxeQPXUol4ARJBkQeaD5VQvTSoQBwYKjhvjrYn5EBOA4C0HqPYTHDvaU5MLDQFS7qqkemdxb1MEPed4aeNIc7KePEz1TrEpEPSZ7w+t/vSH46f7Q6+l/nDqFn+4YI+HlvX1hylF/jAx3x9Gt/eHLxr4AaMvZ/iAsvIWB6YKztnlnS2nQMwZtNI7szqZlDfWK+SnDUzKejFMTyorbgvAXMEpG6jeWNAbYlKrH5WeiLxV1yQgcPUeqnnKFSUiMFhQ8Keapyx/LBdGAYHLd1LN0epk+Os8CIwWtP4mao6yemTbx10FposzbC7VFB5aNn7Ul8+e1wJeTL1qA9UEZWz1MwPy2jZMg0dzb95AA5WhMWfkIq54A7k3ryE1Oaos/6KHA6kOz+acPzlEauJUyU1PdwAEHg/2eneLkqqJUFWyatyl9WHFpud/t1VJau1Jls994sQ6EBsInFbnfzh3b4S1P7Lp99t7ZAMCKwogDbpf8fKfc9Zv3eJyxeSvHjylbRAQWFMASGbLjsNK3fYraBQEIAKbiiChIgKjAQBWUDgg+gkAADAuAJ0BKmYAhAA+PRqLRCIhoRRZboQgA8S0gzgGp4gPy8/qPDPys+kfbHmh9T/73yR/en87+YvLvwAvWX+R8Qv2gbwX7efYv+L4VOtn3081z/U/mRzllAP+Wf33/j+zF/Zf+n/Q+h784/zv/f/x/wGfy3+xf8bseejx+xyI8506P4cKG6XLZmyyvNLNShFMWQzYX0G+3NPTpX0dKIO4YqFEoarpHEhXNIr+0/tAtFzPnEX58cglUe/ZA3SN4IYiaksP9iG/lebPBLRQ2co+B9yom2Q0y1EUeiffO0huyOQ8ylUjf/Zd7XvQyQ0Gp3zYlRGEzLKUKHjiyHJ9PS/ZnPiNvayMB+TYgLfCzsgqx6ryZXTNB0Ei8/0DrFBBFBEDFYvifPhvJfy8db643e/US2ofjk4+1BrbjLt1GJ8OoaXyrRDhxWxWf4KwdWpUcg1sdEZ52/AFHEQe30IVToSevVoDPdnhR+vYtG7q3buWTsYd9VROsYRiuVp4AAD+/qVDM/LOTTroAj035gX6/Hpj5vKwDvt+SFFgjwwIil+DA82paMMqKZdFL7/4s8I4VPWG5OuRNtcLHoAl6YSBN5oneY30k/W66vJrS53At9Rs0v2v/598BtnioZj/6wO3lvfaPgDMdKMOLvKCqBgJzLNmF63vo8EqxAE3s61YhXAPnmi4CJ7WrDLPk5iiF/aptD0+ggOXD/zuK2zUB8bTUno2kbgegUjXTv27T/7JFZgdOceO9mpR9i+0S1D1R7d9W8pTd8orNxq7pedyngIV2uGz6TbT4dLvQMiWP1X+x1FGhqdhB6idurVk+zVU4LSgRTuL3dJfZnbUW5tlRmxg3pZOIUrVyLM7vf2sf0bcXLk/1gn5iXfUcn5yphgLu94GK+PjCUjOJr9v9aYZbM/uw+IzYln5JwMvKJ6Zp0IZjss1mphAaDXWkqPKIS6EQKqYMo59Hb8GbdZIgFUifzJszl95L/edPY+7SNfULUs8H8H+utxKNVwGM46fE7YYm8efBtSbROUIRDpUtwIi4CsTZF0r7kCbnrlXZ+BsiCPJEEWxlgSD5ELztS0Y97s7+SpCggmL5+cn1zW8kEa4A/bogMI/Xczv7Ot5R/6ujgQwx2WLZesPakCcbVS25f4Gll4dRZqutOGM88puFUQlvFS1KmXUqY2JA9Efo7dTyO445TbzY/FwHymOnv4/06yZ5dJTlHPU1aSSr4J7dmrgDK1MAP/VNe4JVQwyJaPSxhwO02hJJXLWLYz0aCue0Zj6LA/XXMLCZwg9QWK5z4R2CApRJuh7i9wIHwVZ5X8gSRYqKK8TTltgh1gPIsP/e4TM3YpTtzGJjXEAxf53LY5vLm2XqrTAoI7vy692FwKPuSx2DJBBA3lr7eCYdu8JWCoIsWWY4hjwY0nT33gUE2ahbeDwUHBAflz/Z5msAULwwKlNzAAWY4YzCIqkXoUnStbUpmpIFZ7y3fGLwzQBjV3biWMbi6YCE49Xtzd/+tvoZiN2BpijNpF2XQLOOMyswAHTvzRYsPJ9vcbEwyRHlrMx/le4h3NU5m80JPWqdp/OF+SCbnkJYPwntyl9muO7GN3pXmIsWUCf9Ub7WvRpddoJ03PufzV4fzBVrLCMejh7oMLxIFQ78Yl57cU1n10pvZOR0BQG1eYZzliNuhTD3Rs/U6e7pVrC5UdPb+566+jLt5EKF40PQsKNrVgqs1vn3MwiyajF/9Uh92u/szQTvAucVir3gNnkZQ8z80k5wXzAAderikLyQPzaLIyJYWxkH/mkyCc4KTJn4+xIIsJiQvh7ztgDUCiYk4BaPVZj8mYKzlzaxq5OyiAwb8cWjiRbOosK4kb1YHQhyIxi86gLIzEv86r/UzkOWZz4AYPVfsNFmNJbcHb+m5Lhea+52KtCmSvtMOf0onRsdzVTLFEL9ljnPApy0PyheeUk6YfAIGKfHxqS/M2VcNFzTzKfxDfBd0iAeSymI9FVFQQe3LiuRvQr+eXllnm2fTVtZfsLYyo6WpTwGDfftCgBVUyn5xGX/FklF/orMEG2GlKfmu1iOx3S20e/lUh/w9j6oqOXP1pMT2sqgpYBqJwYTE7QuCrL8Wn2q1b3/96PFkj6SY14vVy5ZsUtTjH11w8MwJmbGfOaDo78NGXPFSo8h4JNyNSQr4+YXNzfTtMn5t7vQw3PQITod6JhxUt9plqXsPiUxaFjr7PkUYV9PvEyXZuF5VzYZjmhg/cscMkbsfFCO68wc6GmbEkferv1fbLMq6ZJUe+UX1fJ1ohDrfUN6KjqyUsW8RljiK4Ue3UPQzejd9uqrZFGt4jGaNKbwvtVydhVAQev3e69rfLvuKP8En0oXWA2Z4Gb4zBxykeaCK7W6C063jJ66WFKGFusAA2qn+C/WgFxch2GhYkAUgmJ+hdZ7eiXzLrCpGCSSt+4OkHr+HvMJVRSvqiLwXVGq+iGXdd7h4gvqcicHMQvRuabPZXG6N08Eg8Bbu2QNB0gHYAazkdAzbJeRXxq55FzV2t54fKmql1OaBPihfuL4oO+lulmqV6RpLOWTrK1PitASJaF5VTqzgCqPGcDbE4kFn9+5v7XLteMW4gDyDjwdsoAxHKSutMt5mknFr2Z4ZyQ2lpQvJxiPMs8erjR9+vnygw96BFHt+h38Lul0LIZ2OjUfgxL1un4WeAKvuchaa+Zmo0Cgd864/w7mhyEyq/3AGVJuvrstzHywroWeZMFKcasjyBfXlk//BZIsMRf2MyQoBuh1tgpsUMcOZiZ3i91131qveBMSKy1okI+xRaKC6JVi8FVikV29O1KWsCZAs0t3Y9MDLVxRofo0x/7X8PeREn74yubvoVCXgU3zeED9gq1hF229NF59aF5Wz9u2+GfNK+ua28Cun3l/pE+VJsRuJtKA2HUsnU6LQMoBZXsObFdrkOV8tPrrRY874qcyt2/T8Q1nWGFwfBcyblU8XHiX6TuRgPr4kyRkHfrF+4aTGsrby9qO4xwDpKKxE0C6wgnAMJzUmX+vDEwel1tCXUt8qTXLmDpQMbq5onr1KK0GI4x2MNeonCSHVfWBP5xNEwqs1sMnC6mob2o9RQK8ETve5J8JzU1cOEt4H/ObaSvnu1rqI83Qj9+gdm3RjDaagZw3C5WxdZfdQ/16LNoW5JjJQDTTJ9XyBm5HVM8O0d0dd6afDN6JENRQyR0WefAztO53RvRGc57954CMxMJ1hxume6XSJWoEjzMHn0xHyv+jQaO4m2n4XGtaocoq4bCIp45mvW/9R9pmYI6JbuUY3CnEoJactN3O/hJNfoNUpmkGoZpeTkcG+uzkGSOf+vjFj8kyLaHDkq0/1kx7XDLFBY+emE9R+99w74BXkSsWjpPOGYUIa1nLH8H+1KWZVvhP/GYgEDKnOOnTgAAAAA=';
+function burunKafa(K,x,y,h){if(K.white||!KAFA.naturalWidth)return;const w=h*KAFA.width/KAFA.height;g.save();g.translate(x,y);g.rotate(-.1);g.scale(-1,-1);g.imageSmoothingQuality='high';g.drawImage(KAFA,-w/2,-h/2,w,h);g.restore()}
+// Shoes and boots drawn once, from the side with the toe to the right (heel -4.8, toe 13); from the front they are turned round.
+const ALCAK=(()=>{const K_='#1c151b',W='#f6f1e8',G='#cdc4be',LO='M-6 5.6 L-4.2 6.6 Q-1.6 7.4 .6 6.9 L3.4 7.6 L5 6 L15 6 L15 -2 L-6 -2Z',
+  gol=(F,S)=>{F('#b9aeb03c','M-7 -1 L15 -1 L15 2.6 Q6 2 -7 3.4Z');S('#ffffff',.8,'M8.4 5 Q10.6 4.3 11.8 2.9')},corap=(F,c)=>F(c,'M-8 5 L8 5 L8 20 L-8 20Z'),tab=(F,c,y)=>F(c,`M-6 -1 L15 -1 L15 ${y} L-6 ${y}Z`);
+return[
+  ({F,S})=>{corap(F,'#2a2430');F(W,LO);gol(F,S);S(G,.45,'M1.4 7.4 Q1.6 4 4.6 3.2 Q6.8 3 7.6 4.8 M-1.6 7 Q-2 4 -1.4 1.6');S(G,.5,'M8.8 5.6 Q8.2 3.4 9 1.5');S('#8f858a',.55,'M2.2 7.4 L4.6 6.3 M3.4 6.7 L6 5.6 M4.7 6 L7.2 4.9');tab(F,'#6b4a34',1.2);F('#3a2620','M-6 -1 L-1.4 -1 L-1.6 2.5 L-6 2.5Z')}, // laced
+  ({F,S})=>{corap(F,'#241a22');F(W,LO);gol(F,S);S(G,.5,'M3.4 6.8 Q7 7 10.6 4.6 Q11.6 3.4 10.4 2.6 Q7 3.6 3 3.4');F('#e8e0d6','M2.6 7.6 L5.8 6.4 L4.8 2.6 L1.4 3Z');S('#d9a02e',.7,'M2.4 6 L5.8 5.2 M2 4 L5.2 3.6 M2.2 6 L2 4 M5.7 5.2 L5.2 3.6');tab(F,'#3a2620',1.1)}, // loafer with a buckle
+  ({F,S})=>{F(K_,'M-8 30 L15 30 L15 -2 L-8 -2Z');F('#00000050','M-8 30 L-1.8 30 L-1.6 2 L-8 2Z');S('#ffffff2c',.7,'M2.8 22 L2.6 10');S('#6b6370',.45,'M.6 23 Q-2.6 19.6 .6 15.4 Q3.8 19.6 .6 23 M-3 24 L-2.8 10 M3.6 7 Q5.4 5.6 8 4.8');S('#a9a3b2',.8,'M-4.8 25 Q0 27.6 4.8 25');F('#0e080c','M-6 -1 L-1.4 -1 L-1.6 2.5 L-6 2.5Z')}, // black boot under the skull
+  ({F,S})=>{corap(F,'#3a3038');F(K_,LO);S('#6b6370',.42,'M1.4 7.4 Q1.6 4 4.6 3.2 Q6.8 3 7.6 4.8 M-1.6 7 Q-2 4 -1.4 1.6');S('#c9c3d2',.42,'M2.2 7.4 L4.6 6.3 M3.4 6.7 L6 5.6 M4.7 6 L7.2 4.9');S('#ffffff30',.5,'M-3.4 5 L-3.2 2.6')}, // and the shoe
+]})();
 function newBoot(K,sh,boot){const {F,S,D,inside}=K;
+  if(sh>12){inside(boot,()=>{g.save();g.translate(-5.9,0);g.scale(-.815,1);ALCAK[sh-13](K);if(sh>14)K.E('#0000008c',9.2,2.7,1.8,2.1);g.restore()});if(sh>14){g.save();g.translate(-4.5,0);g.scale(-.86,1);burunKafa(K,11.1,3.1,4.1);g.restore()}return}
   if(sh===11){inside(boot,()=>{S('#4f8a4c',.7,'M-9.8 7 Q-4 11 -7.4 15.400 Q-9.600 18.600 -6.4 22.500');rose(K,-7,19.4,2.1);rose(K,-6.2,11.8,1.75,'#e8806a');S('#ffffff30',.7,'M-13.4 2.8 Q-12 3.4 -10.8 4.6')});S('#d8412f',1,'M-11.8 24.6 Q-9 27.2 -6.6 24 Q-4 27.2 -1.4 24.6');S('#d8412f',.6,'M-6.6 24 L-6.6 22.6 M-11 7.4 Q-7 5.900 -2.4 7.2')}
   if(sh===12){inside(boot,()=>{F('#b3261e',FLAME);g.save();g.translate(-1.700,0);g.scale(.8,.78);F('#ee7a2a',FLAME);g.restore();g.save();g.translate(-3,0);g.scale(.56,.55);F('#ffc65c',FLAME);g.restore();S('#ffffff2c',.8,'M-10.200 24 L-9.900 17')});S('#ffc65c',.9,'M-11.8 24.6 Q-9 27.2 -6.6 24 Q-4 27.2 -1.4 24.6');D('#ffc65c',.8,-6.6,21.4)}
 }
@@ -3425,7 +3439,7 @@ function newHat({F,S,E,D,inside},hat,hatC){if(hat>17)return kisSapka({F,S,E,D,in
 }
 
 // the same clothes from the side: he looks to the right
-function newBootSide(K,sh,B){const {F,S,inside}=K;
+function newBootSide(K,sh,B){const {F,S,inside}=K;if(sh>12){inside(B,()=>{ALCAK[sh-13](K);if(sh>14)K.E('#0000008c',10.3,2.7,1.8,2.1)});if(sh>14)burunKafa(K,11,3.1,4.1);return}
   if(sh===11)inside(B,()=>{S('#4f8a4c',.7,'M-1.500 7 Q2.500 11 -.500 15.400 Q-2 18.600 .800 22.500');rose(K,.2,19.200,1.900);rose(K,.6,11.800,1.600,'#e8806a')});
   if(sh===12)inside(B,()=>{const f=(c,x,k,l)=>{g.save();g.translate(x,0);g.scale(-k,l);F(c,FLAME);g.restore()};f('#b3261e',-5.200,1.050,1);f('#ee7a2a',-4.200,.9,.78);f('#ffc65c',-2.600,.68,.55)});
 }
@@ -3824,7 +3838,7 @@ function onDus(t,S=t){
 }
 function figure(f,ox,oy,kk){
   const u=kk*18/100,L=f.look,skin=it(L,'skin')[2],[, ,coat,cut=0]=it(L,'coat'),[, ,neck,tie=0]=giy(L,'scarf'),[, ,hatC,hat]=it(L,'hat'),[, ,cloth,leg]=giy(L,'pants'),[, ,shoe,sh]=it(L,'boots'),[, ,strap,buckle]=giy(L,'belt');
-  const boot=[FOOT,FOOT,MID,MID,FOOT,TALL,MID,TALL,TALL,FOOT,TALL,TALL,TALL][sh]||SOCK,tuck=sh>=0&&boot!==FOOT&&![3,4,6,12,13].includes(leg);
+  const boot=[FOOT,FOOT,MID,MID,FOOT,TALL,MID,TALL,TALL,FOOT,TALL,TALL,TALL,FOOT,FOOT,TALL,FOOT][sh]||SOCK,tuck=sh>=0&&boot!==FOOT&&![3,4,6,12,13].includes(leg);
   const hair=L[1],fem=L[9]===1,beard=fem?0:L[2],dark=HAIR[hair]||HAIR[0],step0=Math.sin(f.walk||0)*7*(f.walk?1:0),wp=L[7]||0,a=(f.up||0)*(f.fall||f.dus>=0?wp||!f.hung?Math.max(0,1-(f.fall||0)*4):1:1),G=it(L,'gun')[2],white=f.hurt>.5;
   const F=(c,d)=>{g.fillStyle=white?'#fff0d8':c;g.fill(pathOf(d))};
   const S=(c,w,d)=>{if(white)return;g.strokeStyle=c;g.lineWidth=w;g.stroke(pathOf(d))};
@@ -3834,7 +3848,7 @@ function figure(f,ox,oy,kk){
   const FRG=coat==='#b07a44'?'#7d5228':mix(coat,'#2b1420',.38),YOKE=coat==='#b07a44'?'#8f5f30':mix(coat,'#2b1420',.2);
   // Strands hanging from a line, for fringes; tufts along a line, for fur.
   const fringe=(c,x0,y0,x1,y1,n,len)=>{let d='';for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;d+=`M${x} ${y}L${x+(i%2?.4:-.3)} ${y-len*(i%2?1:.86)}`}S(c,.75,d)};
-  const fur=(c,hi,x0,y0,x1,y1,n,q)=>furRoll({F,S},white,c,hi,x0,y0,x1,y1,q),K0={F,S,E,D,inside,fringe,fur,tie,leg,cloth};
+  const fur=(c,hi,x0,y0,x1,y1,n,q)=>furRoll({F,S},white,c,hi,x0,y0,x1,y1,q),K0={white,F,S,E,D,inside,fringe,fur,tie,leg,cloth};
   const K=f.ride||f.hung||u<.26?null:f.onk||poz(f),step=K?0:step0;
   g.save();g.lineCap='round';g.lineJoin='round';g.translate(ox,oy);
   const ride=f.ride,two=wp&&a>=.6,arm=two?[-1.500,57.500]:ride; // the long gun takes both hands
@@ -4657,11 +4671,11 @@ function sideFigure(f,ox,oy,u,dir,ride,gunNear=dir>0){
   const F=(c,d)=>{g.fillStyle=white?'#fff0d8':c;g.fill(pathOf(d))},S=(c,w,d)=>{if(white)return;g.strokeStyle=c;g.lineWidth=w;g.stroke(pathOf(d))},E=(c,x,y,p,q=p)=>{g.fillStyle=white?'#fff0d8':c;g.beginPath();g.ellipse(x,y,p,q,0,0,7);g.fill()},D=(c,q,...p)=>{for(let i=0;i<p.length;i+=2)E(c,p[i],p[i+1],q)};
   const inside=(d,draw)=>{if(white)return;g.save();g.clip(pathOf(d));draw();g.restore()},turn=(x,y,t,draw)=>{g.save();g.translate(x,y);g.rotate(t);g.translate(-x,-y);draw();g.restore()};
   const fringe=(c,x0,y0,x1,y1,n,len)=>{let d='';for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;d+=`M${x} ${y}L${x+(i%2?.4:-.3)} ${y-len*(i%2?1:.86)}`}S(c,.75,d)};
-  const fur=(c,hi,x0,y0,x1,y1,n,q)=>furRoll({F,S},white,c,hi,x0,y0,x1,y1,q),kit={F,S,E,D,inside,fringe,fur,tie,leg,cloth},{boneHand}=handKit(skin,white,kit);
+  const fur=(c,hi,x0,y0,x1,y1,n,q)=>furRoll({F,S},white,c,hi,x0,y0,x1,y1,q),kit={white,F,S,E,D,inside,fringe,fur,tie,leg,cloth},{boneHand}=handKit(skin,white,kit);
   g.save();g.lineCap=g.lineJoin='round';g.translate(ox,oy);g.scale(u*dir,-u);const M0=K?.sapka&&g.getTransform();if(K&&K.ky<30){g.beginPath();g.rect(-150,-1.500,300,220);g.clip()} // cloth folds on the ground
   const shadeBack=(d,x=-3)=>inside(d,()=>{F(SHADE,`M-30 110 L${x} 110 Q${x-3.4} 60 ${x-1.500} -2 L-30 -2Z`);F(LIGHT,'M6 80 L12 80 L12 20 L7.2 20 Q6.4 50 6 80Z')});
   // ---- legs: the far one first and darker, both swing from the hip
-  const long=[0,4,5,6,11,15,16,21,36].includes(cut),swing=f.walk?Math.sin(f.walk)*.36*(f.dir*dir<0?-1:1):0,tall=[5,7,8,10,11,12].includes(sh),mid=[2,3,6].includes(sh),over=[3,4,6,12,13].includes(leg);
+  const long=[0,4,5,6,11,15,16,21,36].includes(cut),swing=f.walk?Math.sin(f.walk)*.36*(f.dir*dir<0?-1:1):0,tall=[5,7,8,10,11,12,15].includes(sh),mid=[2,3,6].includes(sh),over=[3,4,6,12,13].includes(leg);
   const boot=()=>{
     if(sh<0){const B='M-4 12.5 L4 12.5 L4 8 Q5.4 5.6 9 4.8 Q12.6 3.8 12.2 1.4 Q12 0 10.6 0 L-3 0 Q-5 .4 -4.8 3 Q-4.4 6 -4 8Z';F(shoe,B);return inside(B,()=>{F('#b3261e','M8.6 8 L14 8 L14 -1 L9.4 -1 Q8.2 2 8.6 8Z');S('#b3261e',.9,'M-6 9.6 L6 9.6');F(SHADE,'M-9 14 L-2 14 L-1.6 -1 L-9 -1Z')})}
     const top=tall?25.500:mid?17.6:12.500,w=tall?4.7:mid?4.4:4.2,B=SHOE(top,w);
@@ -4671,7 +4685,7 @@ function sideFigure(f,ox,oy,u,dir,ride,gunNear=dir>0){
     if(sh===2){F(shoe,'M-4.8 1.6 L12.8 1.6 Q14.6 3.6 13.4 6.6 Q11.6 4.6 8 5.6 Q3 7.4 -4.8 6Z');S('#6e4526',.8,'M-4.2 16 L4.2 13 M-4.2 13 L4.2 16 M-4.2 11 L4.2 8 M-4.2 8.2 L4.2 11');S('#4e3018',.6,'M-3.6 5.2 Q4 6.6 11 4.4')}
     if(sh===3){S('#f0dcb4',.5,[15.6,13.2,10.8,8.8].map(y=>`M1.4 ${y}L4.2 ${y-1.2}M1.6 ${y-1.4}L4.2 ${y}`).join(''));F('#4a2018','M-4.6 17.8 L4.6 17.8 L4.6 16.6 L-4.6 16.6Z')}
     if(sh===4){F('#2b1a14','M-4.6 6.8 L5.6 6.2 L6.2 4.6 L-4.8 5Z');D('#e8e2ee',1.1,.4,5.8);D('#8a8090',.5,.4,5.8);S('#e8e2ee',.7,'M-4.6 5.4 L-6.8 5.2');let d='';for(let i=0;i<16;i++){const t=i*Math.PI/8,q=i%2?.7:1.8;d+=(i?'L':'M')+(-7.6+Math.cos(t)*q).toFixed(2)+' '+(5.1+Math.sin(t)*q).toFixed(2)}F('#e8e2ee',d+'Z');D('#6b6272',.4,-7.6,5.1)}
-    if(tall){const c=sh===10?'#8f1f2e':sh===8?'#b3261e':sh===11?'#d8412f':GOLD;if(sh>10)newBootSide(kit,sh,B);S(c,1,`M-4.8 25 Q0 27.6 4.8 25`);if(sh===5||sh===7){S(GOLD,.6,'M0 24 Q-3 20 0 16 Q3 20 0 24 M0 14 Q-2 11.6 -.6 9');D(GOLD,.7,0,20)}
+    if(sh>12)newBootSide(kit,sh,B);if(tall&&sh<13){const c=sh===10?'#8f1f2e':sh===8?'#b3261e':sh===11?'#d8412f':GOLD;if(sh>10)newBootSide(kit,sh,B);S(c,1,`M-4.8 25 Q0 27.6 4.8 25`);if(sh===5||sh===7){S(GOLD,.6,'M0 24 Q-3 20 0 16 Q3 20 0 24 M0 14 Q-2 11.6 -.6 9');D(GOLD,.7,0,20)}
       if(sh===8)for(const y of[20.6,17.8,15,12.2,9.6]){F('#4a2c24',`M-4.7 ${y}Q0 ${y-2} 4.7 ${y}L4.7 ${y-1}Q0 ${y-3} -4.7 ${y-1}Z`);E(shoe,-4.5,y-1.6,.6,1.1);E(shoe,4.5,y-1.6,.6,1.1)}
       if(sh===10){S('#8f5f16',.6,'M-2.6 23 Q1.4 17 -2.4 11 M2.6 23 Q-1.4 17 2.4 11 M-2.8 18 Q0 20 2.8 18')}}
     if(sh===6){fur('#c9a888','#ead4bc',-4.6,17.4,4.6,17.4,4,2);S('#e0b98a',.6,'M0 13.6 L.2 7 M-1.6 11.6 L1.8 10')}
@@ -5371,7 +5385,7 @@ function legArt(n,c){
 }
 // a man from the hips up at x, y, z, looking along fx, fz, in the clothes he wears; up = how far the gun is raised
 function dressLeg(f,J,toe,out,d,seat){
-  const l=f.look,wh=f.hurt>.5,k=q=>wh?'#fff0d8':q,p=giy(l,'pants'),n=p[3]||0,c=k(p[2]),B=it(l,'boots'),sh=B[3]||0,b=k(B[2]),L=[],A=(q,o,...T)=>{const v={c:q,T,d:d-o};L.push(v);return v},cutA=(q,o,e,...T)=>{const v=A(q,o,...T);v.flat=e;return v},ink=v=>{if(!wh){v.art=()=>legArt(n,c);v.at=[J[0][0],J[0][1]-.78,J[0][2]]}},mid=(a,b,v)=>a.map((m,i)=>m+(b[i]-m)*v),[H,K,S,F]=J,wide=n===8||n===12?1.35:1,skirt=n===10||n===11||n===15,low=[5,7,8,10,11,12].includes(sh)?0:[2,3,6].includes(sh)?.45:.8,T0=mid(K,F,low?low:.12);
+  const l=f.look,wh=f.hurt>.5,k=q=>wh?'#fff0d8':q,p=giy(l,'pants'),n=p[3]||0,c=k(p[2]),B=it(l,'boots'),sh=B[3]||0,b=k(B[2]),L=[],A=(q,o,...T)=>{const v={c:q,T,d:d-o};L.push(v);return v},cutA=(q,o,e,...T)=>{const v=A(q,o,...T);v.flat=e;return v},ink=v=>{if(!wh){v.art=()=>legArt(n,c);v.at=[J[0][0],J[0][1]-.78,J[0][2]]}},mid=(a,b,v)=>a.map((m,i)=>m+(b[i]-m)*v),[H,K,S,F]=J,wide=n===8||n===12?1.35:1,skirt=n===10||n===11||n===15,low=[5,7,8,10,11,12,15].includes(sh)?0:[2,3,6].includes(sh)?.45:.8,T0=mid(K,F,low?low:.12);
   const line=[[...H,.12*wide],[...mid(H,K,.5),.112*wide],[...K,.09*wide],[...mid(K,F,.45),(n===3||n===4||n===6||n===13?.1:.076)*(n===12?1.25:1)],[...mid(K,F,.82),n===13?.115:n===6||n===3||n===4?.1:.062]];
   if(n===8&&!low)for(const [i,q] of[[2,.07],[3,.058],[4,.05]])line[i][3]=q; // nothing white beside a tall boot
   const boot=[[...T0,.074],[...mid(K,F,Math.max(.75,low)),.064],[...F,.056],[F[0]+toe[0]*.07,F[1]-.04,F[2]+toe[2]*.07,.052],[F[0]+toe[0]*.2,F[1]-.05,F[2]+toe[2]*.2,.035]];
@@ -5387,7 +5401,8 @@ function dressLeg(f,J,toe,out,d,seat){
   if(sh===12){const hid=skirt||over,fz=hid?-.01:.03;cutA(k('#b3261e'),fz,3,[[...mid(T0,F,hid?.84:.55),hid?.062:.07],[...F,.06]]);cutA(k('#ee7a2a'),fz+.004,3,[[...mid(T0,F,hid?.92:.72),hid?.062:.069],[...F,.061]]);A(k('#ffc65c'),hid?0:.05,[[...F,.05],[F[0]+toe[0]*.1,F[1]-.045,F[2]+toe[2]*.1,.046],[F[0]+toe[0]*.2,F[1]-.05,F[2]+toe[2]*.2,.036]]);if(!wh&&!hid)for(let i=0;i<9;i++){const a=i*.7,q=mid(T0,F,.6);A('#b3261e',.05,[[q[0]+Math.cos(a)*.05,q[1],q[2]+Math.sin(a)*.05,.022],[q[0]+Math.cos(a)*.052,q[1]+.09+.03*(i%2),q[2]+Math.sin(a)*.052,.004]])}}
   if(sh===11&&!wh&&!skirt&&!over)for(const [v,q,w] of[[.3,'#d0352b',.036],[.68,'#e8806a',.03]]){const a=o(mid(T0,F,v),.055);A('#4f8a4c',.05,[[a[0],a[1]+.04,a[2],.01],[a[0],a[1]-.05,a[2],.01]]);for(const [m,j,c2] of[[1,.07,q],[.64,.08,mix(q,'#2b1420',.42)],[.42,.09,q]])A(c2,j,[[...a,w*m],[a[0],a[1]-.004,a[2],w*m]])}
   if(n===3&&!wh)for(let i=0;i<12;i++){const q=i<6?o(mid(H,K,i/6),.1):o(mid(K,F,(i-6)/7),.085);A('#6f3f1e',.05,[[...q,.013],[q[0]+out*.05,q[1]-.09,q[2]-.02,.006]])}
-  const trim=sh===6?['#c9a888',.09]:sh===5||sh===7||sh>9?[sh===10?'#8f1f2e':sh===11?'#d8412f':'#ffc65c',.078]:sh===8?['#b3261e',.078]:sh===2?['#efe2c8',.074]:null;if(trim&&!skirt&&!over)cutA(k(trim[0]),.05,3,[[...T0,trim[1]],[...mid(T0,F,sh===2?.6:sh===8?.16:.1),trim[1]*(sh===2?.85:1)]]);
+  const trim=sh===6?['#c9a888',.09]:sh===15?['#a9a3b2',.078]:sh===5||sh===7||sh>9&&sh<13?[sh===10?'#8f1f2e':sh===11?'#d8412f':'#ffc65c',.078]:sh===8?['#b3261e',.078]:sh===2?['#efe2c8',.074]:null;if(trim&&!skirt&&!over)cutA(k(trim[0]),.05,3,[[...T0,trim[1]],[...mid(T0,F,sh===2?.6:sh===8?.16:.1),trim[1]*(sh===2?.85:1)]]);
+  if(sh>14){const q=[F[0]+toe[0]*.21,F[1]-.035,F[2]+toe[2]*.21];A(k('#dcd7e2'),.05,[[...q,.034],[q[0],q[1]-.022,q[2],.022]])}
   if(sh===4)A(k('#e8e2ee'),.05,[[F[0]-toe[0]*.05,F[1],F[2]-toe[2]*.05,.012],[F[0]-toe[0]*.12,F[1]+.01,F[2]-toe[2]*.12,.022]]);
   return L;
 }
@@ -6677,13 +6692,13 @@ const ALT={set:'swx',dost:'dsx'},alt_=()=>Object.keys(ALT).map($).find(b=>!b.hid
 addEventListener('click',e=>{const b=alt_();if(b&&e.isTrusted&&!b.contains(e.target)&&!e.target.closest('[role=dialog]')){e.stopPropagation();e.preventDefault();$(ALT[b.id]).click()}},true);
 addEventListener('keydown',e=>{const b=e.key==='Escape'&&alt_();if(b)$(ALT[b.id]).click()});
 const ends=(el,box)=>{for(;el&&el!==box;el=el.parentElement)if(el.scrollTop>0)return false;return box.scrollTop<=0};
-addEventListener('touchstart',e=>{const t=e.touches[0],box=alt_()||e.target.closest?.('#card')||(e.target===cv?st==='menu'&&($('card').hidden?[...document.querySelectorAll('.tab')].find(b=>!b.hidden):$('card')):e.target.closest?.('.tab'));s=e.touches.length===1&&box&&box.id!=='town'&&!e.target.closest('input')&&ends(e.target,box)?{box,x:t.clientX,y:t.clientY,t:performance.now(),on:false,d:0}:null},{passive:true});
+addEventListener('touchstart',e=>{const t=e.touches[0],box=alt_()||ypTur==='gorev'&&e.target.closest?.('#yp')||e.target.closest?.('#card')||(e.target===cv?st==='menu'&&($('card').hidden?[...document.querySelectorAll('.tab')].find(b=>!b.hidden):$('card')):e.target.closest?.('.tab'));s=e.touches.length===1&&box&&box.id!=='town'&&!e.target.closest('input')&&ends(e.target,box)?{box,x:t.clientX,y:t.clientY,t:performance.now(),on:false,d:0}:null},{passive:true});
 addEventListener('touchmove',e=>{if(!s)return;const t=e.touches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;
   if(!s.on){if(Math.hypot(dx,dy)<6)return;if(dy<=Math.abs(dx)*1.2){s=null;return}s.on=true;for(const b of tasi(s.box))b.style.transition='none'}
   if(e.cancelable)e.preventDefault();s.d=Math.max(0,dy);for(const b of tasi(s.box))b.style.transform=`translateY(${s.d}px)`},{passive:false});
 const drop=e=>{const q=s;s=null;if(!q?.on)return;const b=q.box,shut=e.type==='touchend'&&(q.d>120||q.d>40&&q.d/(performance.now()-q.t)>.5);
   for(const x of tasi(b)){x.style.transition=calm?'none':'transform .2s ease-out';x.style.transform=shut?`translateY(${b.id==='card'?innerHeight+'px':'100%'})`:''}
-  setTimeout(()=>{if(shut&&!b.hidden)b.id==='card'?$('cx').click():ALT[b.id]?$(ALT[b.id]).click():go2('town');for(const x of tasi(b))x.style.transition=x.style.transform=''},calm?0:200)};
+  setTimeout(()=>{if(shut&&!b.hidden)b.id==='card'?$('cx').click():b.id==='yp'?ypKapat():ALT[b.id]?$(ALT[b.id]).click():go2('town');for(const x of tasi(b))x.style.transition=x.style.transform=''},calm?0:200)};
 addEventListener('touchend',drop);addEventListener('touchcancel',drop)}
 $('parts').onclick=e=>{const b=e.target.closest('button');if(!b)return;part=b.dataset.q;tryOn=null;wardrobe();$('items').scrollTop=0};
 $('items').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(tab==='shop')tryOn=[part,i];if(part!=='gear'&&has(part,i))wear(i);wardrobe();$('items').querySelector(`[data-i="${i}"]`)?.focus({preventScroll:true})};

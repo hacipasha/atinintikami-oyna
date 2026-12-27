@@ -927,16 +927,17 @@ function hareket(dt,t){
   const h2=lerp(5.65,8.75,oda),D=lerp(29.6,12.5,oda);kam.position.set(Math.sin(az)*Math.cos(yk)*D,h2+Math.sin(yk)*D,Math.cos(az)*Math.cos(yk)*D);kam.lookAt(0,h2,0);
   gun.position.set(Math.sin(az-.75)*10,14.5,Math.cos(az-.75)*10);dolgu.position.set(kam.position.x,8,kam.position.z);
 }
-const boy=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return 0;const d=Math.min(Math.max(devicePixelRatio||1,2),KAT[kat]);if(w*d!==G_||h*d!==H_){G_=w*d;H_=h*d;cz.setPixelRatio(d);cz.setSize(w,h,false);kam.aspect=w/h;kam.updateProjectionMatrix()}return 1};
+const boy=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return 0;const d=Math.min(Math.max(devicePixelRatio||1,2),KAT[surT?kat:Math.max(0,kat-1)]);if(w*d!==G_||h*d!==H_){G_=w*d;H_=h*d;cz.setPixelRatio(d);cz.setSize(w,h,false);kam.aspect=w/h;kam.updateProjectionMatrix()}return 1};
 // tam ekran cozunurlugu; telefon yetisemezse bir kademe duser
-const KAT=[2,1.6,1.25];let kat=0,agir=0,katT=0,surT=0;
+const KAT=[2,1.6,1.25];let dur_=0,sayi=0,kat=0,agir=0,katT=0,surT=0;
 let gor=()=>true;
-function kare(ms){islem=requestAnimationFrame(kare);const t=ms/1000;if(document.hidden||!gor()||!boy()){if(!document.hidden){cancelAnimationFrame(islem);islem=0}return}const sur=el.size>0||Math.abs(hiz)>.0015;if(!sur&&t-son<.03)return;const ge=t-son,dt=Math.min(.05,ge);son=simdi=t;if(sur&&ge<.4){if(!surT){surT=t;agir=.016}else if(t-surT>.15)agir=agir*.93+ge*.07;if(!dene.sabit&&agir>.022&&kat<2&&t-katT>.8){kat++;katT=t;agir=.016;if(kat===2)gun.castShadow=false}}else if(!sur)surT=0;hareket(dt,t);cz.render(sah,kam)}
+function kare(ms){islem=requestAnimationFrame(kare);const t=ms/1000;if(document.hidden||!gor()||!cv.clientWidth){if(!document.hidden){cancelAnimationFrame(islem);islem=0}return}const sur=el.size>0||Math.abs(hiz)>.0015;if(!sur&&t-son<(kat?.06:.03))return;const ge=t-son,dt=Math.min(.05,ge);son=simdi=t;if(sur&&ge<.4){if(!surT){surT=t;agir=.016}else if(t-surT>.15)agir=agir*.93+ge*.07;if(!dene.sabit&&agir>.022&&kat<2&&t-katT>.8){kat++;katT=t;agir=.016;}}else if(!sur&&surT&&t-dur_>.5)surT=0;if(sur)dur_=t;/* dururken bir kademe daha net ve golgeli; donerken golge iki karede bir */const L=gun.shadow;gun.castShadow=!surT||kat<2;L.autoUpdate=!surT;if(surT&&(sayi++&1)===0)L.needsUpdate=true;boy();hareket(dt,t);cz.render(sah,kam)}
 const uyan=()=>{if(!islem)islem=requestAnimationFrame(kare)};
 // tuval, gorunurluk sorusu ve cizim duserse cagrilacak islev
+let kayS=0,kayY=0;
 export function kur(c,g,dus){
   A||=Adam();sah.add(A.adam);
-  cv=c;gor=g;cz=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true});cz.setClearColor(0,0);cz.debug.checkShaderErrors=false;cz.shadowMap.enabled=true;cz.shadowMap.type=T.PCFShadowMap;c.addEventListener('webglcontextlost',e=>{e.preventDefault();dus()});
+  cv=c;gor=g;cz=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true});cz.setClearColor(0,0);cz.debug.checkShaderErrors=false;cz.shadowMap.enabled=true;cz.shadowMap.type=T.PCFShadowMap;c.addEventListener('webglcontextlost',e=>{e.preventDefault();if(cv!==c)return;const n=performance.now();if(n-kayY>6e4)kayS=0;kayY=n;if(++kayS>6)return dus();const yap=()=>{if(cv!==c)return;if(document.hidden)return setTimeout(yap,300);const y=c.cloneNode();c.replaceWith(y);G_=0;kur(y,g,dus);uyan()};setTimeout(yap,250)});
   c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);el.set(e.pointerId,e.clientX);tut=[e.clientX,e.clientY,performance.now()];hiz=0};
   c.onpointermove=e=>{if(!el.has(e.pointerId)||el.size>1)return;const f=-(e.clientX-el.get(e.pointerId))*.011;hiz=hiz*.5+f*.5;az+=f;el.set(e.pointerId,e.clientX)};
   c.onpointerup=c.onpointercancel=e=>{el.delete(e.pointerId);if(e.type==='pointerup'&&tut&&Math.hypot(e.clientX-tut[0],e.clientY-tut[1])<8&&performance.now()-tut[2]<350&&simdi-selam>2.3&&!kal)selam=simdi};
@@ -1025,8 +1026,15 @@ function dur(A,p){
   goz(A,(p.lid||0)>.5||!!(K.dus&&K.t>1.35));A.adam.updateMatrixWorld(true);
 }
 const silahKoyS=(A,W)=>{A.SM=SMd;silahKoy(A,W);A.adam.updateMatrixWorld(true)};
+// telefon arka planda ekran kartini geri alabilir: cizici ve modeller yeniden kurulur. Ust uste cok olursa birakilir
+const cizici=()=>{const oz=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});oz.setClearColor(0,0);oz.debug.checkShaderErrors=false;oz.shadowMap.enabled=true;oz.shadowMap.type=T.PCFShadowMap;oz.setPixelRatio(1);oz.setSize(256,256,false);oz.setScissorTest(true);oz.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(benim(oz))yeniden()});return oz};
+const benim=c=>c===oz;
+let kayip=0,kayT=0;
+function yeniden(){const n=performance.now();if(n-kayT>6e4)kayip=0;kayT=n;oz=null;if(++kayip>6){bozuk=2;return}bozuk=1;for(const v of ODA.values())v.a.adam.removeFromParent();ODA.clear();for(const v of AHIR.values())v.adam.removeFromParent();AHIR.clear();/* aglarin verisi yuklenince birakilmisti: yeniden kurulurlar */setTimeout(()=>{if(bozuk===1)bozuk=0},250)}
+export const bitti=()=>bozuk===2;
 function kurO(){
-  oz=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});oz.setClearColor(0,0);oz.debug.checkShaderErrors=false;oz.shadowMap.enabled=true;oz.shadowMap.type=T.PCFShadowMap;oz.setPixelRatio(1);oz.setSize(256,256,false);oz.setScissorTest(true);oz.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();bozuk=1});
+  if(os){oz=cizici();return}
+  oz=cizici();
   os=new T.Scene();ok=new T.OrthographicCamera(-1,1,1,-1,1,80);[OG,OD]=isiklar(os);OG.castShadow=true;OG.shadow.mapSize.set(768,768);Object.assign(OG.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:4,far:40});OG.shadow.camera.updateProjectionMatrix();OG.shadow.bias=-.002;OG.shadow.normalBias=.04;
   kup=new T.Group();const kh=new T.MeshToonMaterial({color:'#c98a2e'}),kc=new T.MeshToonMaterial({color:'#2b1420',side:T.BackSide}),kk=new T.MeshToonMaterial({color:'#fff6e6'}),ek=(g,m,f)=>{const q=new T.Mesh(g,m);f?.(q);kup.add(q)};
   for(const[m,e]of[[kh,0],[kc,.025]]){ek(new T.CylinderGeometry(.34+e,.31+e,.9+e*2,24),m,q=>q.position.y=.45);ek(new T.TorusGeometry(.24,.06+e,8,18),m,q=>{q.position.set(.42,.45,0);q.scale.y=1.15})}
@@ -1036,19 +1044,19 @@ const BEYAZ=new T.MeshBasicMaterial({color:'#fff0d8'});
 // hazir degilse her cagrida bir parca kurar; hepsi bitince true
 export function hazirla(k,D,hep){
   if(bozuk||!AR)return false;let e=ODA.get(k);
-  if(!e){while(ODA.size>=COK){let en=null;for(const[q,v]of ODA)if(!en||v.t<en[1].t)en=[q,v];if(!hep&&performance.now()-en[1].t<1500)return false;en[1].a.adam.removeFromParent();en[1].a.yok?.();ODA.delete(en[0])}e={a:Adam({oyun:1}),ok:0,t:0};ODA.set(k,e)}
+  if(!e){while(ODA.size>=COK){let en=null;for(const[q,v]of ODA)if(!en||v.t<en[1].t)en=[q,v];if(performance.now()-en[1].t<1500){if(!hep)return false;if(ODA.size<18)break}en[1].a.adam.removeFromParent();en[1].a.yok?.();ODA.delete(en[0])}e={a:Adam({oyun:1}),ok:0,t:0};ODA.set(k,e)}
   e.t=performance.now();if(e.ok)return true;if(e.kur&&!hep)return false;if(e.kur){e.ok=1;return true}
   do{if(e.a.giydir(D,true))e.kur=1}while(hep&&!e.kur);if(!e.kur)return false;if(hep){e.ok=1;return true}
   derle(e.a.adam).then(()=>{e.ok=1});return false;
 }
 // ekran karti programlari oyun beklemeden, arka planda hazirlanir; ilk cizim takilmaz
 let sira=Promise.resolve();
-function derle(o){return sira=sira.then(async()=>{try{if(!oz)kurO();if(!oz.compileAsync)return;os.add(o);for(const g of[true,false]){OG.castShadow=g;const s=oz.compileAsync(o,ok,os);await Promise.race([s,new Promise(r=>setTimeout(r,3000))])}
-  if(o.parent===os){for(const v of ODA.values())v.a.adam.visible=v.a.adam===o;for(const v of AHIR.values())v.adam.visible=v.adam===o;OG.castShadow=true;oz.setViewport(0,0,8,8);oz.setScissor(0,0,8,8);oz.render(os,ok)}}catch{}})}
+function derle(o){return sira=sira.then(async()=>{try{if(bozuk||![...ODA.values()].some(v=>v.a.adam===o)&&![...AHIR.values()].some(v=>v.adam===o))return;if(!oz)kurO();if(!oz.compileAsync)return;os.add(o);for(const g of[true,false]){OG.castShadow=g;const s=oz.compileAsync(o,ok,os);await Promise.race([s,new Promise(r=>setTimeout(r,3000))])}
+  if(o.parent===os&&!bozuk){for(const v of ODA.values())v.a.adam.visible=v.a.adam===o;for(const v of AHIR.values())v.adam.visible=v.adam===o;OG.castShadow=true;oz.setViewport(0,0,8,8);oz.setScissor(0,0,8,8);oz.render(os,ok)}}catch{}})}
 // tuval en son lazim olan kadar buyuk: buyuk kalirsa her kopya pahaliya gelir
 let tx=2,ty=2,tT=0;
 function tuvalBoy(w,h){const c=oz.domElement,n=performance.now(),yuv=v=>Math.ceil(v/128)*128;tx=Math.max(tx,w);ty=Math.max(ty,h);let W=c.width,H=c.height;if(n-tT>1500){if(tT&&yuv(tx)*yuv(ty)<W*H*.6){W=yuv(tx);H=yuv(ty)}tT=n;tx=w;ty=h}W=Math.max(W,yuv(w));H=Math.max(H,yuv(h));if(W!==c.width||H!==c.height)oz.setSize(W,H,false)}
-const olc_=(o,a,b)=>Math.min(o*[1,.8,.6][Math.min(kad,2)],1400/Math.max(a,b));
+const olc_=(o,a,b)=>Math.min(o*[1,.8,.62,.54][Math.min(kad,3)],1400/Math.max(a,b));
 let kad=0;export const hafif=n=>{kad=n};
 export const hazirmi=k=>!!ODA.get(k)?.ok;
 // p: K durus, yan, dir, geri, a silah kalkisi, flash, wp, breath, lid, el, px bir birimin pikseli, kutu [x0,y0,x1,y1] birim
@@ -1060,11 +1068,11 @@ export function resim(k,D,p){
   kup.visible=p.K.kadeh>.3;if(kup.visible){const q=V(1.5,4.1,.12).sub(A.KEM.bilekL.userData.w).applyMatrix4(A.KEM.bilekL.matrixWorld);kup.position.copy(q).add(V(-.05,-.35,.1));kup.rotation.set(0,0,Math.max(0,p.K.kadeh-1)*1.1)}
   const az=p.geri?Math.PI:p.yan?-(p.dir||1)*Math.PI/2:0,cx=Math.sin(az),cz_=Math.cos(az);ok.left=x0/10;ok.right=x1/10;ok.top=y1/10-6;ok.bottom=y0/10-6;ok.updateProjectionMatrix();ok.position.set(cx*30,6,cz_*30);ok.up.set(0,1,0);ok.lookAt(0,6,0);
   OG.position.set(Math.sin(az-.75)*15,15.5,Math.cos(az-.75)*15);OG.target.position.set(p.K.dus?-cz_*2:0,5,0);OD.position.set(cx*20,8,cz_*20);OG.castShadow=!kad&&!!p.golge;
-  os.overrideMaterial=p.beyaz?BEYAZ:null;oz.setViewport(0,0,w,h);oz.setScissor(0,0,w,h);oz.render(os,ok);
+  if(p.gozsuz)for(const q of[...A.goz,...A.kapak])q.visible=false;os.overrideMaterial=p.beyaz?BEYAZ:null;oz.setViewport(0,0,w,h);oz.setScissor(0,0,w+3,h+3);oz.render(os,ok);
   const nokta=v=>{v.project(ok);return[x0+(v.x+1)/2*(x1-x0),y0+(v.y+1)/2*(y1-y0)]};
   return{c,sy:c.height-h,w,h,namlu:nokta(A.namlu.clone().applyMatrix4(mA.copy(A.KEM.silah.matrixWorld).multiply(mB.makeTranslation(1.42,-3.86,-.3)).multiply(SMd))),puro:A.puro?nokta(A.puro.clone().sub(A.KEM.bas.userData.w).applyMatrix4(A.KEM.bas.matrixWorld)):null};
 }
-Object.assign(dene,{odalar:()=>ODA});
+Object.assign(dene,{odalar:()=>ODA,oz:()=>oz});
 dene.olc=(k,K)=>{const A=ODA.get(k).a;let t=performance.now();for(let i=0;i<50;i++)dur(A,{K,yan:0,a:.5});const d=(performance.now()-t)/50;return{dur:+d.toFixed(2),...oz.info.render,...oz.info.memory,prog:oz.info.programs.length}};
 dene.bilgi=()=>({...oz.info.render,...oz.info.memory});
 
@@ -1115,7 +1123,7 @@ export function atli(o){
   atDur(AT,o.ph,o.bob,o.sakin,el,o.guc);
   const az=Math.atan2(P.x,P.z),sc=OG.shadow.camera;OG.position.set(Math.sin(az-.75)*20,23,Math.cos(az-.75)*20);OG.target.position.set(0,7,0);OD.position.set(P.x*.8,9,P.z*.8);OG.castShadow=false;sc.left=sc.bottom=-12;sc.right=sc.top=12;sc.updateProjectionMatrix();
   if(k?.p.beyaz)A.adam.traverse(m=>{if(m.material){BY.set(m,m.material);m.material=BEYAZ}});
-  os.overrideMaterial=null;oz.setViewport(0,0,w,h);oz.setScissor(0,0,w,h);oz.render(os,PK);
+  os.overrideMaterial=null;oz.setViewport(0,0,w,h);oz.setScissor(0,0,w+3,h+3);oz.render(os,PK);
   for(const[m,t]of BY)m.material=t;BY.clear();sc.left=sc.bottom=-7;sc.right=sc.top=7;sc.updateProjectionMatrix();AT.adam.visible=false;
   const nokta=v=>{v.project(PK);return[x0+(v.x+1)/2*(x1-x0),y0+(1-v.y)/2*(y1-y0)]};let namlu=null,puro=null;
   if(A){A.adam.updateMatrixWorld(true);namlu=nokta(A.namlu.clone().applyMatrix4(mA.copy(A.KEM.silah.matrixWorld).multiply(mB.makeTranslation(1.42,-3.86,-.3)).multiply(SMd)));if(A.puro)puro=nokta(A.puro.clone().sub(A.KEM.bas.userData.w).applyMatrix4(A.KEM.bas.matrixWorld));A.adam.position.set(0,0,0);A.adam.rotation.y=0;A.adam.updateMatrixWorld(true)}

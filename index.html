@@ -125,7 +125,7 @@ ol{margin:8px 0 0;padding-left:22px;font-size:15px}summary{cursor:pointer;min-he
 #msg h2{font-size:46px}
 #msg p{max-width:320px;font-size:18px}
 #mg{position:absolute;left:50%;bottom:max(64px,9vh);width:220px;height:230px;margin-left:-110px;min-height:0;padding:0;touch-action:none;background:none;box-shadow:none;border-radius:50% 50% 50% 50%/56% 56% 44% 44%}#mg canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#mg canvas+canvas,#mg.now canvas{opacity:0}#mg.now canvas+canvas{opacity:1;animation:cekpop .22s ease-out}@keyframes cekpop{from{transform:scale(.9) translateY(10px)}}@media(prefers-reduced-motion:reduce){#mg.now canvas+canvas{animation:none}}@media(max-height:620px){#mg{transform:scale(.8);transform-origin:50% 100%;bottom:24px}}
-#hud{padding:14px 14px 0}
+#hud{padding:14px 14px 0}#hud.giris{visibility:hidden}
 .bars{width:min(100%,460px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;font-size:14px;font-weight:700;color:var(--ink)}
 .bars i{display:block;height:12px;margin-top:3px;background:#2b142066;border-radius:3px;overflow:hidden}
 .bars b{display:block;height:100%;width:100%;background:var(--red);transition:width .2s}
@@ -1403,7 +1403,7 @@ function hurt(){hurtT=performance.now();hurtA=rnd(0,7);$('red').animate([{opacit
 function kacBtn(){const b=$('kac'),on=kacOlur();if(b.hidden===on)b.hidden=!on;if(on)b.style.top=$('ammo').offsetTop-4+'px'}
 function fire(){if(YM?.tur==='cek')return cekDokun();
   if(st==='fight'&&SON?.rul)return rulFire();
-  if(st!=='fight'||reloading||YM&&(YM.t<0||YM.bitti||YM.E&&(YM.E.yer||YM.E.tut))||TREN&&(TREN.down||TREN.over)||SON&&(SON.t<=0||SON.over))return;
+  if(st!=='fight'||reloading||YM&&(YM.t<0||YM.bitti||YM.E&&(YM.E.yer||YM.E.tut))||TREN&&(TREN.down||TREN.over||girer())||SON&&(SON.t<=0||SON.over))return;
   if(!me.ammo){snd.dry();return}
   if(!me.cocked){want=performance.now();return} // a touch just too soon goes off as soon as the gun is ready
   const w=me.w;
@@ -4514,6 +4514,7 @@ function veil(t,w,h,ended){
   }
 }
 function draw(now){
+  $('hud').classList.toggle('giris',st==='fight'&&girer());
   if(st==='kac')return KAC&&kacCiz(now);
   if(st==='tur')return turCiz(now);
   if(TREN?.dy&&st==='fight'){sx=sy=0;return trenDeath(now)}
@@ -4546,8 +4547,8 @@ function draw(now){
   }
   if(over){g.restore();W=w0;H=h0}
   if(!TREN)hvYagis(now);
-  if((st==='fight'||st==='won'||st==='lost'||st==='watch')&&!TUR?.iz?.bekle&&!CAN?.bekle&&!(SON?.rul&&rulEl(SON)!==SON.view)&&!YM?.E?.yer)gun();
-  if((st==='fight'||st==='watch')&&!TUR?.iz?.bekle&&!CAN?.bekle&&!reloading&&!TREN?.down&&!YM?.E?.yer){
+  if((st==='fight'||st==='won'||st==='lost'||st==='watch')&&!TUR?.iz?.bekle&&!CAN?.bekle&&!(SON?.rul&&rulEl(SON)!==SON.view)&&!YM?.E?.yer&&!girer()){const a=TREN&&!calm?1-ease(GIR,GIR+.4,TREN.t):0;if(a){g.save();g.translate(W*.1*a,H*.5*a);gun();g.restore()}else gun()}
+  if((st==='fight'||st==='watch')&&!TUR?.iz?.bekle&&!CAN?.bekle&&!reloading&&!TREN?.down&&!girer()&&!YM?.E?.yer){
     const x=W/2,y=H/2,ok=me.cocked,on=ok&&(YM?ymNis():TREN?!!trenAim():SON?SON.rul?SON.nis!==-1:!!sonAim()?.m:CAN?!!CAN.F?.some(f=>f.hp>0&&!tozda(f)&&hitPart(yaw,pitch,f)):duo?duo.foes.some(f=>f.hp>0&&!tozda(f)&&hitPart(yaw,pitch,f)):!tozda(foe)&&hitPart()),R=me.w.spread?me.w.spread*k:0;
     for(const [c,w] of[['#2b1420',4],[on?'#ff5a3c':ok?'#fff6df':'#b79c94',2]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();if(R)for(let q=0;q<4;q++){const a=q*Math.PI/2+.3;g.moveTo(x+Math.cos(a)*R,y+Math.sin(a)*R);g.arc(x,y,R,a,a+Math.PI/2-.6)}for(const [a,b] of[[1,0],[-1,0],[0,1],[0,-1]]){g.moveTo(x+a*6.5,y+b*6.5);g.lineTo(x+a*16,y+b*16)}g.stroke()}
     // Ring fills while the character gets the weapon ready.
@@ -4879,7 +4880,8 @@ function sideFigure(f,ox,oy,u,dir,ride,gunNear=dir>0){
 // ---- Gold train. Three riders attack, three guards defend. A small solid world in metres: z runs the way the train goes,
 // x to its right, y up. Riders have the train on their right; guards look out of the left windows. Seen in true perspective
 // with as many points a degree as everywhere else, so aiming feels the same. Alone and offline it runs with bots and pays nothing.
-const TR={time:100,safe:800,back:5,speed:15,x0:7.6,x1:10.4,floor:1.1,safeX:9.05,roof:3.95,win:[2.05,3.1],half:.56,door:[-1.35,1.35,3.3]};
+const GIR=2.4,girer=()=>!!TREN&&TREN.t<GIR; // the ride up to the train, before the first shot: by the clock all phones share
+const TR={time:100+GIR,safe:800,back:5,speed:15,x0:7.6,x1:10.4,floor:1.1,safeX:9.05,roof:3.95,win:[2.05,3.1],half:.56,door:[-1.35,1.35,3.3]};
 let TREN=null;
 const TCARS=[ // from the rear to the engine; w = middles of the windows
   {z:[-29,-18.6],c:'#5d4a2c',w:[-26.6,-24,-21.4]},{z:[-17.6,-6.6],c:'#7a4a2c',w:[-15.9,-13.8,-10.4,-8.3]},
@@ -4897,7 +4899,8 @@ function trenBegin(side,net){
   if(net)netCast(net,man);else for(const s of[0,1,2])for(const team of['A','B']){const mineSeat=s===1&&(team==='A')===at,f=man(s+(team==='A'?0:3),team,s);if(mineSeat){Object.assign(f,{look:P.look,me:1,name:nameOf()});TREN.P=f}else TREN[team].push(f)}
   for(const f of[...TREN.A,...TREN.B,TREN.P])trenPlace(f);
   size();go('fight');show('hud');$('hud').classList.add('tren');$('fn').textContent='Kasa';$('ammo').className='w'+WEAPON.indexOf(w);
-  tip(side==='at'?'Sağında tren var. Kasaya ve muhafızlara ateş et. Sola dönünce atının önünü görürsün.':'Pencereden bak, atlıları vur. Kasayı istasyona kadar koru.',5200);hud();trenBar();snd.bell();
+  for(let i=21;i--;){const t=i*.13+.05;TREN.smoke.push({x:9,y:5.15+4.2*Math.log(1+t/2),z:33.95-t*TR.speed*.8,t,i:TREN.pn=(TREN.pn||0)+1})} // it has been smoking for a while
+  tip('');hud();trenBar();snd.bell();
 }
 // ---- Zil calinca basilan dugme: deri madalyonda kiliftaki tabanca. Beklerken sonuk, zil calinca parlar ve silah yukari cikar.
 function emanetCiz(){
@@ -4948,8 +4951,8 @@ function trenSes(){
 setInterval(trenSes,150);document.addEventListener('visibilitychange',()=>trenSes());
 const trenOut=()=>{if(!TREN)return;const net=TREN.net;TREN=null;if(net)tqStop();size();$('hud').classList.remove('tren');$('tside').hidden=true};
 function trenBar(){
-  const T=TREN;if(!T)return;const s=Math.max(0,Math.ceil(T.left)),dot=(L,extra)=>[...(extra?[!T.down]:[]),...L.map(f=>f.hp>0)].map(v=>`<s class="${v?'':'x'}"></s>`).join('');
-  $('trm').style.left=(1-T.left/TR.time)*100+'%';$('trs').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  const T=TREN;if(!T)return;const s=clamp(Math.ceil(T.left),0,100),dot=(L,extra)=>[...(extra?[!T.down]:[]),...L.map(f=>f.hp>0)].map(v=>`<s class="${v?'':'x'}"></s>`).join('');
+  $('trm').style.left=clamp(1-T.left/100,0,1)*100+'%';$('trs').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
   const k=dot(T.A,T.side==='at')+'|'+dot(T.B,T.side!=='at');if(k!==T.key){T.key=k;[$('tra').innerHTML,$('trb').innerHTML]=k.split('|')}
 }
 // ---- Where everybody is
@@ -4974,7 +4977,7 @@ function trenPlace(f){
     // the three keep their order along the train, so that nobody rides into another's line of fire
     if(f.way?.life!==f.life){const q=lifeDice(f);f.way={life:f.life,a:q()*6.28,b:q()*6.28,d:q()*6.28,from:f.life?(q()<.6?-17:19):0}}
     const w=f.way,s=TREN.t,mid=ride(1),me_=ride(f.seat),z=f.seat===0?Math.min(me_[0],mid[0]-3.6):f.seat===2?Math.max(me_[0],mid[0]+3.6):mid[0];
-    const ani=f.me?0:1.15*jink(TREN.seed+f.seat*7919+77,s,1.5,.4);f.x=me_[1]+.45*Math.sin(s*.33+w.a)+.25*Math.sin(s*.9+w.b);f.z=z+.7*Math.sin(s*.6+w.d)+ani+w.from*(1-ease(0,3,t))-(f.lag||0);f.open=true;return;
+    const ani=f.me?0:1.15*jink(TREN.seed+f.seat*7919+77,s,1.5,.4);f.x=me_[1]+.45*Math.sin(s*.33+w.a)+.25*Math.sin(s*.9+w.b);f.z=z+.7*Math.sin(s*.6+w.d)+ani+w.from*(1-ease(0,3,t))-(f.lag||0)-(s<GIR?GERI*(1-s/GIR)**1.8*(1-s/GIR*.1):0);f.open=true;return;
   }
   // a guard stands at a window, then walks along the wagon to the next one. Every life begins in some other place.
   if(f.way?.life!==f.life){const q=lifeDice(f),C=TCARS[q()<(f.life||f.seat===2?.78:1)?2:q()<.5?1:3],L=looks(C);f.way={life:f.life,q,C,end:0,seg:[],z:L[f.life?Math.floor(q()*L.length):[1,4,2][f.seat]%L.length]};f.car=C}
@@ -4985,10 +4988,19 @@ function trenPlace(f){
 }
 // an opening in the wall of a wagon
 const holeAt=(C,y,z)=>C.w.some(q=>Math.abs(z-q)<TR.half)&&y>TR.win[0]&&y<TR.win[1]||!!C.gold&&z>TR.door[0]&&z<TR.door[1]&&y>TR.floor+.05&&y<TR.door[2];
-// ---- its eye
+// ---- Before the fight: from behind the riders, who come up from the tail of the train; then into the rider's own eyes,
+// or, for a guard, over into the wagon. It only borrows the side, the look and the eye for one picture.
+const GERI=38;
+function trenGiris(now){
+  const T=TREN,S=T.side,at=S==='at',p=clamp(T.t/GIR,0,1),e=at?ease(.6,1,p):0,B=at?T.P:T.A.find(f=>f.seat===1)||T.A[0],Y=yaw,Q=pitch;if(!B)return trenScene1(now);
+  T.side='at';yaw=-90+(14+8*p)*(1-e)+90*e;pitch=-5*(1-e);T.goz=[B.x-(1.1-.3*p)*(1-e),2.35+1.15*(1-e**2),B.z-(6.6-1.1*p)*(1-e)];T.ben=at&&e<.55?B:null;
+  try{trenScene1(now)}finally{T.side=S;yaw=Y;pitch=Q;T.goz=T.ben=null}
+  if(!at){const a=ease(GIR-.22,GIR-.02,T.t);if(a){g.globalAlpha=a;g.fillStyle='#160810';g.fillRect(0,0,W,H);g.globalAlpha=1}}
+}
 const TV={};
 function trenEye(){
   const a=TREN.side==='at',M=TREN.P,A=((a?90:-90)+yaw)*D,q=pitch*D,q1=TREN.dy,V={sa:Math.sin(A),ca:Math.cos(A),sp:Math.sin(q),cp:Math.cos(q),F:k/D};
+  if(TREN.goz){const[x,y,z]=TREN.goz;Object.assign(TV,V,{x,y,z});return}
   if(q1){ // from the saddle to the sand, or from the window to the floor
     const e=q1.drop,s=clamp(q1.t*3,0,1);Object.assign(TV,V,{x:q1.x-(a?.9*e:0),y:a?2.35*(1-e)+.4*e+Math.sin(Math.PI*s)*.12:2.64*(1-e)+(TR.floor+.36)*e,z:q1.z});return}
   Object.assign(TV,V,{x:M.x,y:a?2.35+(calm?0:Math.sin(TREN.t*11.5)*.05):2.64+(calm?0:M.walk?Math.sin(M.walk*2)*.022:Math.sin(TREN.t*7)*.006),z:M.z});
@@ -5398,7 +5410,7 @@ function trenRider(f,i){
   solid(L);if(!f.hp)return;if(M===true)M=null;
   if(!friend){if(!q)return; // a rival faces you: his portrait sits in the saddle
     TREN.hit.push({d:p[3]-.2,f,in:(X,Y)=>zone((X-q[0])/u,(q[1]-Y)/u)})}
-  else{const s=M&&at3(...M);if(f.flash>.2&&s)star(s[0],s[1],s[2]*.3*f.flash);const h=at3(f.x,2.85+bob,f.z);if(h){g.fillStyle='#8fd0c4';g.strokeStyle='#2b1420';g.lineWidth=2;g.beginPath();g.moveTo(h[0]-8,h[1]-12);g.lineTo(h[0]+8,h[1]-12);g.lineTo(h[0],h[1]);g.closePath();g.stroke();g.fill()}}
+  else{const s=M&&at3(...M);if(f.flash>.2&&s)star(s[0],s[1],s[2]*.3*f.flash);const h=!TREN.goz&&at3(f.x,2.85+bob,f.z);if(h){g.fillStyle='#8fd0c4';g.strokeStyle='#2b1420';g.lineWidth=2;g.beginPath();g.moveTo(h[0]-8,h[1]-12);g.lineTo(h[0]+8,h[1]-12);g.lineTo(h[0],h[1]);g.closePath();g.stroke();g.fill()}}
 }
 // the drawn profile (or the portrait) of a friend, set into the saddle between the parts of his horse
 function trenSide(f,L,bob){
@@ -5454,7 +5466,7 @@ function trenRoom(){
 const matesHere=()=>TREN.B.filter(f=>f.car===(TREN.dy?TREN.dy.C:TREN.P.car)).sort((a,b)=>Math.abs(b.z-TV.z)-Math.abs(a.z-TV.z));
 // a phone that cannot keep up gets plainer limbs, and keeps them for the rest of the ride
 function trenScene(now){
-  const t0=performance.now();trenScene1(now);const T=TREN;T.cost=(T.cost??6)*.96+(performance.now()-t0)*.04;{const fr=t0-(T.son||t0);T.son=t0;if(fr>0&&fr<200)T.fr=(T.fr??16)*.97+fr*.03}if(T.t>2&&(T.cost>13||T.fr>30))T.lite=true;
+  const t0=performance.now();if(girer()&&!calm)trenGiris(now);else trenScene1(now);const T=TREN;T.cost=(T.cost??6)*.96+(performance.now()-t0)*.04;{const fr=t0-(T.son||t0);T.son=t0;if(fr>0&&fr<200)T.fr=(T.fr??16)*.97+fr*.03}if(T.t>2&&(T.cost>13||T.fr>30))T.lite=true;
 }
 function trenScene1(now){
   const T=TREN;trenEye();T.hit=[];trenLand();const L=[],near=(d,f)=>L.push([d,f]),dist=(x,z)=>Math.hypot(x-TV.x,z-TV.z);
@@ -5465,11 +5477,11 @@ function trenScene1(now){
     near(60,trenTrack);for(const C of TCARS){const m=clamp(TV.z,...C.z);near(Math.min(58,dist(8.9,m)+Math.abs((C.z[0]+C.z[1])/2-TV.z)*.02),()=>trenCar(C))}
     for(const q of T.smoke)near(dist(9,q.z),()=>trenPuff(q));
   }
-  T.A.forEach((f,i)=>near(dist(f.x,f.z),()=>trenRider(f,i)));
+  T.A.forEach((f,i)=>near(dist(f.x,f.z),()=>trenRider(f,i)));if(T.ben)near(dist(T.ben.x,T.ben.z),()=>trenRider({...T.ben,hp:100,up:0},2));
   if(T.dy&&T.side==='at')near(dist(T.P.x,T.P.z),()=>trenRider({...T.P,hp:0},2)); // his horse runs on without him
   for(const f of[...T.A,...T.B])if(f.body)near(dist(f.body.x,f.body.z),()=>{const q=f.body.fall||0,p=at3(f.body.x,SEAT.y*(1-q),f.body.z);if(p&&p[0]>-200&&p[0]<W+200)figure({look:f.look,fall:q,cuts:f.body.cuts,dus:.72+.88*q,dusS:-1},p[0],p[1],p[2]*.1)});
   L.sort((a,b)=>b[0]-a[0]);for(const q of L)q[1]();
-  if(T.side==='at'){trenChipsDraw();if(!T.dy)trenNeck()}else{trenRoom();trenHoles(m=>m.room&&m.C===(T.dy?T.dy.C:T.P.car));for(const f of matesHere())trenMate(f);trenChipsDraw()}
+  if(T.side==='at'){trenChipsDraw();if(!T.dy&&!T.goz)trenNeck()}else{trenRoom();trenHoles(m=>m.room&&m.C===(T.dy?T.dy.C:T.P.car));for(const f of matesHere())trenMate(f);trenChipsDraw()}
   T.hit.sort((a,b)=>a.d-b.d);
 }
 // Your death, as in a duel: the gun drops, you go down on your side, the heart slows, the eyes close. The train rides on.
@@ -5489,9 +5501,9 @@ function trenDeath(now){
 }
 function trenPole(x,z){const p=at3(x,0,z),q=at3(x,6.2,z);if(!p||!q||p[0]<-120||p[0]>W+120)return;const w=.16*p[2];g.fillStyle='#4a2433';g.fillRect(p[0]-w/2,q[1],w,p[1]-q[1]);const l=2.2*p[2]*Math.max(.25,Math.abs(TV.ca));g.fillRect(p[0]-l/2,q[1]+.5*p[2],l,.13*p[2]);
   const n=at3(x,5.7,z+26);if(n&&n[3]<120){g.strokeStyle='#4a243399';g.lineWidth=Math.max(.7,.03*p[2]);g.beginPath();g.moveTo(p[0],q[1]+.5*p[2]);const m=at3(x,4.8,z+13);if(m)g.quadraticCurveTo(m[0],m[1],n[0],n[1]);g.stroke()}}
-let DUMAN=null;function trenPuff(q){const p=at3(q.x,q.y,q.z);if(!p||q.i%(TREN.lite?4:2))return;const r=(.65+q.t*1.2)*p[2];if(p[0]<-r||p[0]>W+r)return;
-  if(!DUMAN){DUMAN=[0,1,2].map(n=>{const c=document.createElement('canvas');c.width=c.height=96;const z=c.getContext('2d');for(let i=0;i<26;i++){const a=seed(i+n*40)*6.28,d=seed(i*3+n)*27,x=48+Math.cos(a)*d,y=48+Math.sin(a)*d,s=10+seed(i+7)*12,G=z.createRadialGradient(x-s*.2,y-s*.3,0,x,y,s),l=y/96;G.addColorStop(0,l<.5?'#fff3e266':'#d9bfb455');G.addColorStop(1,'#e8cfc000');z.fillStyle=G;z.fillRect(x-s,y-s,2*s,2*s)}return c})}
-  g.globalAlpha=Math.min(1,q.t*5+.4)*Math.max(0,1-q.t/2.8);g.drawImage(DUMAN[(q.i>>1)%3],p[0]-r,p[1]-r,2*r,2*r);g.globalAlpha=1}
+let DUMAN=null;function trenPuff(q){const p=at3(q.x,q.y,q.z);if(!p||TREN.lite&&q.i%2)return;const r=(.5+q.t*1.25)*p[2];if(p[0]<-r||p[0]>W+r)return;
+  if(!DUMAN){DUMAN=[0,1,2].map(n=>{const c=document.createElement('canvas');c.width=c.height=96;const z=c.getContext('2d');for(let i=0;i<26;i++){const a=seed(i+n*40)*6.28,d=seed(i*3+n)*27,x=48+Math.cos(a)*d,y=48+Math.sin(a)*d,s=10+seed(i+7)*12,G=z.createRadialGradient(x-s*.2,y-s*.3,0,x,y,s),l=y/96;G.addColorStop(0,l<.5?'#f3e6de70':'#a58f9266');G.addColorStop(1,'#e8cfc000');z.fillStyle=G;z.fillRect(x-s,y-s,2*s,2*s)}return c})}
+  g.globalAlpha=Math.min(1,q.t*5+.6)*Math.max(0,1-q.t/2.8);g.drawImage(DUMAN[q.i%3],p[0]-r,p[1]-r,2*r,2*r);g.globalAlpha=1}
 // ---- What a bullet does where it lands. The line of the shot is followed into the world: a hole with torn wood stays on
 // the wagon and travels with it, iron throws sparks, the ground gives dust that is left behind.
 function trenRay(X,Y){
@@ -5615,17 +5627,19 @@ function trenBotShot(f,foes,safe){
 }
 function trenStep(now,dt){
   const T=TREN;T.t+=dt;if(T.net){tqMatch(now,dt);if(TREN!==T||st!=='fight')return}T.d+=dt*TR.speed;T.safeHit=Math.max(0,(T.safeHit||0)-dt*7);
-  trenPlace(T.P);if(T.dy){const y=T.dy;y.t=(now-y.at)/1000;if(T.side==='at')y.z-=dt*TR.speed*ease(.25,1.3,y.t)}else aimStep(now,dt,mode==='motion'&&raw);
+  const gir=girer();if(!gir&&!T.basla){T.basla=1;yaw=pitch=mYaw=mPitch=start=upAt=0;set=false;tSt=now;hud();if(!T.over)snd.ok();
+    tip(T.side==='at'?'Sağında tren var. Kasaya ve muhafızlara ateş et. Sola dönünce atının önünü görürsün.':'Pencereden bak, atlıları vur. Kasayı istasyona kadar koru.',5200)}
+  trenPlace(T.P);if(T.dy){const y=T.dy;y.t=(now-y.at)/1000;if(T.side==='at')y.z-=dt*TR.speed*ease(.25,1.3,y.t)}else if(!gir)aimStep(now,dt,mode==='motion'&&raw);
   if(!T.over){
     T.left=T.net?TR.time-T.t:T.left-dt;
-    if(T.down>0){T.down=T.net?T.net.my.A.td+TR.back-T.t:T.down-dt;if(T.down<=0){T.down=0;T.dy=null;T.P.life++;T.P.t0=T.net?netRise():T.t;trenPlace(T.P);yaw=pitch=mYaw=mPitch=start=upAt=0;set=false;tSt=now;$('hud').hidden=false;me.hp=me.max;me.ammo=me.w.mag;me.cocked=true;me.cockAt=0;reloading=false;hud();trenBar();snd.ok()}}else hands(now);
+    if(T.down>0){T.down=T.net?T.net.my.A.td+TR.back-T.t:T.down-dt;if(T.down<=0){T.down=0;T.dy=null;T.P.life++;T.P.t0=T.net?netRise():T.t;trenPlace(T.P);yaw=pitch=mYaw=mPitch=start=upAt=0;set=false;tSt=now;$('hud').hidden=false;me.hp=me.max;me.ammo=me.w.mag;me.cocked=true;me.cockAt=0;reloading=false;hud();trenBar();snd.ok()}}else if(!gir)hands(now);
   }
   const at=T.side==='at';
   for(const f of T.B){
     f.flash=Math.max(0,f.flash-dt*9);f.hurt=Math.max(0,f.hurt-dt*5);if(T.net){netMan(f,dt);continue}
     if(f.hp<=0){f.walk=0;f.up=0;f.fall=Math.min(1,f.fall+dt*2.2); // he falls where he stood and lies there, then comes back somewhere else
       if((f.back-=dt)<=0){Object.assign(f,{hp:100,cuts:null,fall:0,life:f.life+1,t0:T.t,next:rnd(1.2,2.6)});trenPlace(f);trenBar()}continue}
-    trenPlace(f);if(!f.open){f.up=Math.max(0,f.up-dt*3);f.next=Math.max(f.next,rnd(.7,1.4));continue}
+    trenPlace(f);if(gir)continue;if(!f.open){f.up=Math.max(0,f.up-dt*3);f.next=Math.max(f.next,rnd(.7,1.4));continue}
     f.next-=dt;f.up=clamp(f.up+(f.next<.6?dt*4.5:-dt*2),0,1);if(f.next<=0&&!T.over){trenBotShot(f,T.A,false);f.next=rnd(1.5,3)}
   }
   T.A.forEach((f,i)=>{
@@ -5633,13 +5647,13 @@ function trenStep(now,dt){
     if(f.body){const b=f.body;b.t+=dt;b.z-=dt*TR.speed*Math.min(1,b.t/.75);b.fall=Math.min(1,(b.fall||0)+dt*2.2);if(b.fall>=1&&!b.down){b.down=1;if(!calm)for(let i=0;i<12;i++)T.chips.push({k:'dust',p:[b.x+rnd(-.9,.9),.1,b.z+rnd(-.5,.5)],v:[rnd(-1,1),rnd(.4,1.8),rnd(-1,3)],t:0,life:rnd(.6,1.1),s:.1,a:0,c:'#f0c08c'})}if(b.t>7)f.body=null}
     if(T.net){netMan(f,dt);return}
     if(f.hp<=0){f.lag=(f.lag||0)+dt*2.2;if((f.back-=dt)<=0){Object.assign(f,{hp:100,cuts:null,lag:0,life:f.life+1,t0:T.t,next:rnd(2.5,3.5)});trenPlace(f);trenBar()}return}
-    f.next-=dt;f.up=clamp(f.up+(f.next<.6?dt*4:-dt*2),0,1);
+    if(gir)return;f.next-=dt;f.up=clamp(f.up+(f.next<.6?dt*4:-dt*2),0,1);
     if(f.next<=0&&!T.over){trenBotShot(f,T.B,true);f.next=rnd(1.7,3.1)}
   });
-  T.puff=(T.puff||0)-dt;if(at&&T.puff<=0){T.puff=.13;T.smoke.push({x:9+rnd(-.1,.1),y:5.3,z:33.4,t:0,i:T.smoke.n=(T.smoke.n||0)+1})}
+  T.puff=(T.puff||0)-dt;if((at||gir)&&T.puff<=0){T.puff=.13;T.smoke.push({x:9+rnd(-.1,.1),y:5.15,z:33.95,t:0,i:T.pn=(T.pn||0)+1})}
   for(const q of T.smoke){q.t+=dt;q.z-=dt*TR.speed*.8;q.y+=dt*2.1/(1+q.t*.5)}T.smoke=T.smoke.filter(q=>q.t<2.8);
   // hooves for the rider, wheels over the joints for the guard
-  T.beat=(T.beat||0)-dt;if(T.beat<=0&&!T.over){T.n=(T.n||0)+1;if(at){const m=T.n%4;noise(.05,[420,360,520,300][m],[.22,.18,.26,0][m]);T.beat=[.1,.1,.13,.22][m]}else{noise(.06,T.n%2?260:200,.3);T.beat=T.n%2?.16:.62}if(T.n%26===0)noise(.5,500,.12)}
+  T.beat=(T.beat||0)-dt;if(T.beat<=0&&!T.over){T.n=(T.n||0)+1;if(at||gir){const m=T.n%4;noise(.05,[420,360,520,300][m],[.22,.18,.26,0][m]);T.beat=[.1,.1,.13,.22][m]}else{noise(.06,T.n%2?260:200,.3);T.beat=T.n%2?.16:.62}if(T.n%26===0)noise(.5,500,.12)}
   if(!calm&&T.safe<TR.safe*.4&&!T.over&&(T.reek=(T.reek||0)-dt)<=0){T.reek=.22;T.chips.push({k:'puff',p:[TR.safeX-.08,rnd(2,2.35),rnd(-.9,.1)],v:[rnd(-.15,.05),.55,rnd(-.3,.1)],t:0,life:1.3,s:.07,c:'#5c4d54'})}
   trenChips(dt);
   if(Math.ceil(T.left*4)!==T.bar){T.bar=Math.ceil(T.left*4);trenBar()}
@@ -5825,7 +5839,7 @@ function netBang(f,s){
 }
 // the host plays the bots
 function netBrain(f,s,dt){
-  const T=TREN,q=T.net,i=f.slot;f.next??=rnd(1.5,3);
+  const T=TREN,q=T.net,i=f.slot;f.next??=rnd(1.5,3);if(girer())return;
   if(s.td>=0){if(T.t>=s.td+TR.back){s.t0=s.td+TR.back;s.l++;s.td=-1;s.by=-1;f.got={};f.next=rnd(1.4,3);q.dirty=true}return}
   let sum=0,by=-1;const got=f.got||={};
   for(let j=0;j<6;j++)if(teamOf(j)!==f.team&&q.S[j].d[i*2]===s.l){const v=q.S[j].d[i*2+1];sum+=v;if(v>(got[j]||0)){got[j]=v;by=j;f.hurt=1}}
@@ -6571,7 +6585,7 @@ function canliTren(now,dt,o){
   const T=TREN;if(!T)return;T.t+=dt+(o.t+(now-CAN.son)/1000-T.t-dt)*Math.min(1,dt*3);T.left=Math.max(0,TR.time-T.t);if(Math.abs(T.left-o.l)>2)T.left=Math.max(0,o.l);T.d+=dt*TR.speed;T.safeHit=Math.max(0,(T.safeHit||0)-dt*7);trenPlace(T.P);
   if(T.dy){const y=T.dy;y.t=(now-y.at)/1000;if(T.side==='at')y.z-=dt*TR.speed*ease(.25,1.3,y.t)}
   for(const f of[...T.A,...T.B]){f.flash=Math.max(0,f.flash-dt*9);f.hurt=Math.max(0,f.hurt-dt*5);if(f.team==='A'||f.hp>0)trenPlace(f);f.up+=((f.hp>0?f.hu||0:0)-f.up)*Math.min(1,dt*10);if(f.hp<=0){f.walk=0;f.fall=Math.min(1,f.fall+dt*2.2)}if(f.body){const b=f.body;b.t+=dt;b.z-=dt*TR.speed*Math.min(1,b.t/.75);b.fall=Math.min(1,(b.fall||0)+dt*2.2);if(b.t>7)f.body=null}}
-  if(T.side==='at'){T.puff=(T.puff||0)-dt;if(T.puff<=0){T.puff=.13;T.smoke.push({x:9+rnd(-.1,.1),y:5.3,z:33.4,t:0,i:T.smoke.n=(T.smoke.n||0)+1})}for(const q of T.smoke){q.t+=dt;q.z-=dt*TR.speed*.8;q.y+=dt*2.1/(1+q.t*.5)}T.smoke=T.smoke.filter(q=>q.t<2.8)}
+  if(T.side==='at'){T.puff=(T.puff||0)-dt;if(T.puff<=0){T.puff=.13;T.smoke.push({x:9+rnd(-.1,.1),y:5.15,z:33.95,t:0,i:T.pn=(T.pn||0)+1})}for(const q of T.smoke){q.t+=dt;q.z-=dt*TR.speed*.8;q.y+=dt*2.1/(1+q.t*.5)}T.smoke=T.smoke.filter(q=>q.t<2.8)}
   trenChips(dt);if(Math.ceil(T.left*4)!==T.bar){T.bar=Math.ceil(T.left*4);trenBar()}
 }
 // ---- end of live

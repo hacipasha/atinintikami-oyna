@@ -37,7 +37,7 @@ export function Adam(OPT={}){
 const iplik=(c,z)=>hazir('i'+c+z,()=>{const t=doku(4,32,q=>{q.fillStyle=z;q.fillRect(0,0,4,32);q.fillStyle=c;q.fillRect(0,7,4,19)});t.repeat.set(1,9);return toon('#fff',{map:t})});
 const teyel=(L,W,m,r=.013)=>deri(boru(L.map(p=>[p.x,p.y,p.z,r]),W,{s:5,X:V(.3,.4,1).normalize()}),m,0);
 // kivrimli boru: halkalar siklastirilir, kir(y,aci) yaricapi oynatir
-function boruK(N,W,o,kir,k=4){
+function boruK(N,W,o,kir,k=4){if(HAFIF&&k>3)k=3;
   const Q=[];for(let i=0;i<N.length-1;i++)for(let j=0;j<k;j++)Q.push(N[i].map((_,q)=>{const t=j/k,a=N[Math.max(0,i-1)][q],b=N[i][q],c=N[i+1][q],d=N[Math.min(N.length-1,i+2)][q];return .5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3)}));Q.push(N.at(-1));
   const g=boru(Q,W,o),p=g.attributes.position,s=(o.s||16)+1;for(let i=0;i<Q.length;i++)for(let j=0;j<s;j++){const n=i*s+j,a=j/(s-1)*6.2832,f=1+kir(Q[i][1],a);p.setXYZ(n,Q[i][0]+(p.getX(n)-Q[i][0])*f,p.getY(n),Q[i][2]+(p.getZ(n)-Q[i][2])*f)}
   return yumusat(g)}
@@ -81,14 +81,38 @@ function deri(g,m,ince=.024,uv){if(typeof uv==='function')uv(g);const a={g,m,inc
 const tek=(g,b)=>{const n=g.attributes.position.count,si=new Uint16Array(n*4),sw=new Float32Array(n*4);for(let i=0;i<n;i++){si[i*4]=b.userData.i;sw[i*4]=1}g.setAttribute('skinIndex',new T.BufferAttribute(si,4));g.setAttribute('skinWeight',new T.BufferAttribute(sw,4));return g};
 function sert(b,g,m,ince=.02,yer,M0){const G=new T.Object3D();if(typeof yer==='function')yer(G);G.updateMatrix();const M=M0?M0.clone().multiply(G.matrix):G.matrix,a={g:tek(g,b),m,ince,userData:{k:{}},visible:true};if(ince)a.dis=tek(yumusat(g,1),b).applyMatrix4(M);g.applyMatrix4(M);KAP.push(a);return a}
 function birles(L,kal){let n=0,k=0;for(const [g] of L){n+=g.attributes.position.count;k+=g.index?g.index.count:g.attributes.position.count}
-  const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2),U1=new Float32Array(n*2),I=new Uint8Array(n*4),W=new Uint8Array(n*4),K=kal&&new Float32Array(n),X=new Uint32Array(k);let o=0,q=0;
-  for(const [g,w] of L){const a=g.attributes,c=a.position.count;P.set(a.position.array,o*3);N.set(a.normal.array,o*3);if(a.uv)U.set(a.uv.array,o*2);if(a.uv1||a.uv)U1.set((a.uv1||a.uv).array,o*2);I.set(a.skinIndex.array,o*4);{const q=a.skinWeight.array;for(let i=0;i<c;i++){let t=0,m=0;for(let j=0;j<4;j++){const v=Math.round(q[i*4+j]*255);W[(o+i)*4+j]=v;t+=v;if(v>W[(o+i)*4+m])m=j}W[(o+i)*4+m]+=255-t}}if(K)K.fill(w,o,o+c);
+  const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2),U1=new Float32Array(n*2),I=new Uint8Array(n*4),W=new Uint8Array(n*4),K=kal&&new Float32Array(n),R=!kal&&L[0][2]&&new Float32Array(n*3),X=new Uint32Array(k);let o=0,q=0;
+  for(const [g,w,rn] of L){const a=g.attributes,c=a.position.count;P.set(a.position.array,o*3);N.set(a.normal.array,o*3);if(a.uv)U.set(a.uv.array,o*2);if(a.uv1||a.uv)U1.set((a.uv1||a.uv).array,o*2);I.set(a.skinIndex.array,o*4);{const q=a.skinWeight.array;for(let i=0;i<c;i++){let t=0,m=0;for(let j=0;j<4;j++){const v=Math.round(q[i*4+j]*255);W[(o+i)*4+j]=v;t+=v;if(v>W[(o+i)*4+m])m=j}W[(o+i)*4+m]+=255-t}}if(K)K.fill(w,o,o+c);if(R)for(let i=o;i<o+c;i++){R[i*3]=rn.r;R[i*3+1]=rn.g;R[i*3+2]=rn.b}
     if(g.index)for(let i=0;i<g.index.count;i++)X[q++]=g.index.array[i]+o;else for(let i=0;i<c;i++)X[q++]=i+o;o+=c}
-  const g=new T.BufferGeometry(),A=(ad,d,s,n)=>g.setAttribute(ad,new T.BufferAttribute(d,s,n));A('position',P,3);A('normal',N,3);if(!kal){A('uv',U,2);A('uv1',U1,2)}else A('kal',K,1);A('skinIndex',I,4);A('skinWeight',W,4,true);g.setIndex(new T.BufferAttribute(X,1));return g}
-function bitir(){ // toplanan parcalardan aglar
-  const out=[],grup=(L,ad)=>{if(!L.length)return[];const M=new Map(),r=[],ekle=(g,m,golge)=>{const a=new T.SkinnedMesh(g,m);a.bind(ISK,new T.Matrix4());a.frustumCulled=false;a.castShadow=golge;a.receiveShadow=golge;adam.add(a);r.push(a);out.push(a)};
-    for(const a of L)M.has(a.m)?M.get(a.m).push([a.g]):M.set(a.m,[[a.g]]);for(const [m,G] of M)ekle(birles(G),m,true);const K=L.filter(a=>a.dis&&a.ince).map(a=>[a.dis,a.ince]);if(K.length)ekle(birles(K,1),KENAR,false);return r};
-  const yz=KAP.some(a=>GOZ.includes(a));const go=yz?KAP.filter(a=>GOZ.includes(a)):[],kp=yz?KAP.filter(a=>KAPAK.includes(a)):[];grup(KAP.filter(a=>!go.includes(a)&&!kp.includes(a)));if(yz){GOZ=grup(go);KAPAK=grup(kp);for(const a of KAPAK)a.visible=false}return out}
+  const g=new T.BufferGeometry(),A=(ad,d,s,n)=>g.setAttribute(ad,new T.BufferAttribute(d,s,n));A('position',P,3);A('normal',N,3);if(!kal){A('uv',U,2);if(R)A('color',R,3);else A('uv1',U1,2)}else A('kal',K,1);A('skinIndex',I,4);A('skinWeight',W,4,true);g.setIndex(new T.BufferAttribute(n<65536?new Uint16Array(X):X,1));if(HAFIF){const bos=function(){this.array=null};for(const q in g.attributes)g.attributes[q].onUpload(bos);g.index.onUpload(bos)}return g}
+// ---- hafifletme: cok yakin noktalar tek nokta olur (kurk, sacak), dikisler bozulmaz
+const HAFIF=!!(OPT.oyun||OPT.at);
+function sade(g,b){
+  const p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv,N=p.count,ix=g.index?g.index.array:Array.from({length:N},(_,i)=>i);if(ix.length<600)return g;
+  const M=new Map(),F=new Map(),AY=new Map(),yr=new Int32Array(N),nk=new Int32Array(N),ilk=[],yk=[];
+  for(let e=0;e<N;e++){let i=e;{const y=Math.round(p.getX(e)*4e3)*1e10+Math.round(p.getY(e)*4e3)*1e5+Math.round(p.getZ(e)*4e3),a=AY.get(y);if(a===undefined)AY.set(y,e);else i=a} // ayni yerdeki noktalar ayri dusmesin
+    const k=(Math.floor(p.getX(i)/b)+512)*1048576*8+(Math.floor(p.getY(i)/b)+512)*8192+(Math.floor(p.getZ(i)/b)+512)*8+(n.getX(i)>.01?1:0)+(n.getY(i)>.01?2:0)+(n.getZ(i)>.01?4:0);
+    let a=M.get(k);if(a===undefined){a=yk.length;yk.push(i);M.set(k,a)}yr[e]=a;i=e;
+    const f=a+':'+(u?Math.round(u.getX(i)*3)+','+Math.round(u.getY(i)*3):'');let c=F.get(f);if(c===undefined){c=ilk.length;ilk.push(i);F.set(f,c)}nk[i]=c}
+  if(ilk.length>N*.9)return g;const X=[];for(let i=0;i<ix.length;i+=3){const a=ix[i],c=ix[i+1],d=ix[i+2];if(yr[a]!==yr[c]&&yr[c]!==yr[d]&&yr[a]!==yr[d])X.push(nk[a],nk[c],nk[d])}
+  const h=new T.BufferGeometry();for(const ad in g.attributes){const q=g.attributes[ad],s=q.itemSize,A=new q.array.constructor(ilk.length*s),kon=ad==='position';ilk.forEach((i,j)=>{const e=kon?yk[yr[i]]:i;for(let r=0;r<s;r++)A[j*s+r]=q.array[e*s+r]});h.setAttribute(ad,new T.BufferAttribute(A,s))}h.setIndex(X);return h}
+// oyun sahnelerinde duz ve kumas malzemeler tek malzemedir, renk noktada yazili: 70 cizim yerine 10-15
+const ORT=Adam.ORT||={};
+function ortakM(m){
+  if(m.isMeshBasicMaterial||m.transparent||m.side!==0||m.vertexColors)return null;
+  if(m.isMeshToonMaterial){if(m.emissive.r+m.emissive.g+m.emissive.b>0||m.map&&!m.map.userData.ortak){m.bumpMap=null;return null}const k='t'+(m.map?m.map.id:'');return ORT[k]||=Object.assign(new T.MeshToonMaterial({color:'#fff',vertexColors:true,gradientMap:basamak,map:m.map}),{userData:{ortak:1}})}
+  if(m.isMeshPhongMaterial&&(!m.map||m.map.userData.ortak)){const k='p'+(m.map?m.map.id:'');return ORT[k]||=Object.assign(new T.MeshPhongMaterial({color:'#fff',vertexColors:true,specular:'#a8a4a8',shininess:50,map:m.map}),{userData:{ortak:1}})}
+  m.bumpMap=null;return null}
+const sadeL=(L,b)=>{for(const a of L){const ay=a.dis===a.g;a.g=sade(a.g,b);if(a.dis)a.dis=ay?a.g:sade(a.dis,b)}};
+function*bitirG(){ // toplanan parcalardan aglar
+  let say=0;const out=[],goz=new Set(GOZ),kap=new Set(KAPAK),yz=KAP.some(a=>goz.has(a));
+  const grup=function*(L){const M=new Map(),r=[],ekle=(g,m,golge)=>{const a=new T.SkinnedMesh(g,m);a.bind(ISK,new T.Matrix4());a.frustumCulled=false;if(HAFIF)a.boundingSphere={center:V(0,5,0),radius:20};a.castShadow=golge;a.receiveShadow=golge;adam.add(a);r.push(a);out.push(a)};
+    for(const a of L){const o=HAFIF&&ortakM(a.m),m=o||a.m,e=o?[a.g,0,a.m.color]:[a.g];M.has(m)?M.get(m).push(e):M.set(m,[e])}
+    for(const [m,G] of M){ekle(birles(G),m,true);if(HAFIF&&m.map&&!m.map.userData.ortak){const t=m.map;t.anisotropy=2;t.onUpdate=()=>{t.image.width=t.image.height=1}}if(++say%3===0)yield}
+    const K=L.filter(a=>a.dis&&a.ince).map(a=>[a.dis,a.ince]);if(K.length){ekle(birles(K,1),KENAR,false);yield}return r};
+  yield*grup(KAP.filter(a=>!goz.has(a)&&!kap.has(a)));
+  if(yz){const G=KAP.filter(a=>goz.has(a)),P=KAP.filter(a=>kap.has(a));GOZ=yield*grup(G);KAPAK=yield*grup(P);for(const a of KAPAK)a.visible=false}return out}
+function bitir(){const i=bitirG();for(;;){const q=i.next();if(q.done)return q.value}}
 const at=o=>{adam.remove(o);o.geometry.dispose();const m=o.material;if(!m.userData.ortak){if(m.map&&!m.map.userData.ortak)m.map.dispose();m.dispose()}};
 const halka=(c,rx,rz,o={})=>{const {n=2,s=28,X=V(1,0,0),Z=V(0,0,1),w}=o,p=[];for(let i=0;i<s;i++){const a=i/s*Math.PI*2,q=Math.sin(a),z=-Math.cos(a),e=2/n;p.push(c.clone().addScaledVector(X,rx*Math.sign(q)*Math.abs(q)**e).addScaledVector(Z,rz*Math.sign(z)*Math.abs(z)**e))}return{p,w}};
 // yol boyunca boru: noktalar [x,y,z,r1,r2], kesit yola dik
@@ -111,7 +135,7 @@ function yama(sol,sag,y0,y1,o,m,{ny=14,nx=6,ince=.016,W=govW,Y=S,uk=1,vk=1}={}){
   return deri(gevsek(R,{uk,vk}),m,ince)}
 // onu acik kumas kabugu: ara(y) yarim aciklik; d govdeden disari
 function kabuk(y0,y1,d,ara,m,{N=60,ny=27,uk=7,vk=1,ince=.022,kal=.05,arka,dal=1,kab,uv}={}){
-  const R=[];for(let j=0;j<=ny;j++){const y=lerp(y0,y1,j/ny),[rx,rz]=gov(y),g=ara(y),dis=[],ic=[],A=Math.asin(clamp(g/(rx+d),0,.99)**(NS/2));
+  if(HAFIF){N=Math.round(N*.7);ny=Math.round(ny*.7)}const R=[];for(let j=0;j<=ny;j++){const y=lerp(y0,y1,j/ny),[rx,rz]=gov(y),g=ara(y),dis=[],ic=[],A=Math.asin(clamp(g/(rx+d),0,.99)**(NS/2));
     for(let i=0;i<=N;i++){const a=lerp(A,Math.PI*2-A,i/N),kv=dal*(.03*Math.sin(a*9+Math.sin(y*2)*.8)*ease(4.7,3,y)+.016*Math.sin(y*17+Math.abs(Math.sin(a))*7)*Math.exp(-(((y-5.35)/.5)**2))*ease(.3,.8,Math.abs(Math.sin(a)))),s=Math.sin(a),c=Math.cos(a),e=2/NS,P=q=>V((rx+q)*Math.sign(s)*Math.abs(s)**e,arka&&j===0?y+arka(a):y,(rz+q)*Math.sign(c)*Math.abs(c)**e);dis.push(P(d+kv+(kab?kab(y):0)));ic.unshift(P(d+kv-kal))}
     R.push({p:[...dis,...ic],w:govW})}
   return deri(gevsek(R,{uk:uk*2,vk}),m,ince,uv)}
@@ -245,11 +269,11 @@ const YZ=(x,y,o=0)=>{const [rx,rz,c]=kaf(y),u=clamp(Math.abs(x)/rx,0,.995);retur
 const yamaB=(a,b,y0,y1,o,m,e={})=>yama(a,b,y0,y1,o,m,{W:basW,Y:YZ,ny:8,nx:8,ince:.012,...e});
 const boruB=(L,m,i=.014,o={})=>deri(boru(L,()=>basW,{s:14,...o}),m,i);
 // yuz boyasi: u .5 yuzun ortasi; yanak alligi, goz cukuru, tiras golgesi, cizgiler
-const yuzD=D=>doku(2048,1024,(q,w,h)=>{q.scale(2,2);w/=2;h/=2;const c=D.ten,k=koyul(c,.62);q.fillStyle=c;q.fillRect(0,0,w,h);const Yv=y=>{let v=0,o=kaf(7.54);for(let a=7.54;a<y;a+=.02){const n=kaf(a+.02);v+=Math.hypot(.02,(n[1]-o[1])-(n[2]-o[2]));o=n}return h-v/2.6*h},X=x=>w/2+x*w*.235,e=(x,y,rx,ry,cc,a)=>{q.save();q.translate(X(x),Yv(y));q.scale(rx,ry);const G=q.createRadialGradient(0,0,0,0,0,1);G.addColorStop(0,cc);G.addColorStop(1,cc.replace(/[\d.]+\)$/,'0)'));q.globalAlpha=a;q.fillStyle=G;q.fillRect(-1,-1,2,2);q.restore()};
-  for(const s of[-1,1]){e(s*.4,8.28,60,44,'rgba(214,70,40,1)',.3);e(s*.3,8.6,62,34,'rgba(70,20,30,1)',.3);e(s*.62,8.75,40,70,'rgba(70,20,30,1)',.2)}
+const yuzD=D=>doku(1024,512,(q,w,h)=>{const c=D.ten,k=koyul(c,.62);q.fillStyle=c;q.fillRect(0,0,w,h);const Yv=y=>{let v=0,o=kaf(7.54);for(let a=7.54;a<y;a+=.02){const n=kaf(a+.02);v+=Math.hypot(.02,(n[1]-o[1])-(n[2]-o[2]));o=n}return h-v/2.6*h},X=x=>w/2+x*w*.235,e=(x,y,rx,ry,cc,a)=>{q.save();q.translate(X(x),Yv(y));q.scale(rx,ry);const G=q.createRadialGradient(0,0,0,0,0,1);G.addColorStop(0,cc);G.addColorStop(1,cc.replace(/[\d.]+\)$/,'0)'));q.globalAlpha=a;q.fillStyle=G;q.fillRect(-1,-1,2,2);q.restore()};
+  for(const s of[-1,1]){e(s*.4,8.28,60,44,'rgba(214,70,40,1)',.3);e(s*.3,8.6,62,34,'rgba(70,20,30,1)',.3);e(s*.62,8.75,40,70,'rgba(70,20,30,1)',D.kadin?.08:.2)}
   if(!D.kadin){e(0,7.86,120,52,'rgba(60,40,60,1)',.32);for(let i=0;i<700;i++){const x=(rs()-.5)*1.5,y=7.62+rs()*.55;q.fillStyle='#2b142030';q.fillRect(X(x),Yv(y),2,3)}}
   for(let i=0;i<34;i++){q.fillStyle='#8a3a2030';q.beginPath();q.arc(X((rs()-.5)*1.2),Yv(8.2+rs()*.3),1.6,0,7);q.fill()}
-  q.strokeStyle=k;q.lineCap='round';const cg=(P,g,a)=>{q.globalAlpha=a;q.lineWidth=g;q.beginPath();P.forEach(([x,y],i)=>i?q.lineTo(X(x),Yv(y)):q.moveTo(X(x),Yv(y)));q.stroke();q.globalAlpha=1};
+  q.strokeStyle=k;q.lineCap='round';const cg=(P,g,a)=>{q.globalAlpha=a*(D.kadin?.3:1);q.lineWidth=g;q.beginPath();P.forEach(([x,y],i)=>i?q.lineTo(X(x),Yv(y)):q.moveTo(X(x),Yv(y)));q.stroke();q.globalAlpha=1};
   for(const s of[-1,1]){cg([[s*.2,8.3],[s*.27,8.18],[s*.32,8.04]],4,.55);cg([[s*.14,8.46],[s*.28,8.42],[s*.42,8.45]],3,.5);cg([[s*.56,8.62],[s*.64,8.66]],3,.5);cg([[s*.56,8.57],[s*.64,8.55]],3,.45);cg([[s*.05,8.82],[s*.04,8.94]],3,.5)}cg([[-.3,9],[0,8.98],[.3,9]],3,.4)});
 let GOZ=[],KAPAK=[],puroUc=null;
 function yuz(D){
@@ -259,9 +283,9 @@ function yuz(D){
   for(const m of[-1,1]){boruB([[m*.12,8.3,.68,.03],[m*.13,8.22,.74,.078],[m*.12,8.15,.72,.05]],ten,0);
     sert(KEM.bas,new T.SphereGeometry(.2,16,12),ten,.016,G=>{G.position.set(m*.67,8.42,-.06);G.scale.set(.42,1.12,.72);G.rotation.set(-.12,m*.25,0)});sert(KEM.bas,new T.SphereGeometry(.12,12,8),toon(koyul(D.ten,.8)),0,G=>{G.position.set(m*.72,8.42,-.03);G.scale.set(.4,1.1,.7);G.rotation.set(-.12,m*.25,0)})}
   const siyah=toon('#170a10'),goza=toon('#fffaf0',{emissive:'#5a4a40'}),M=m=>(f,h)=>m>0?[f,h]:[t=>-h(t),t=>-f(t)];
-  for(const m of[-1,1]){GOZ.push(yamaB(...M(m)(dz(.2,.12,.09,.08,.12),dz(.38,.47,.51,.53,.55)),8.5,8.68,.012,goza,{ince:.02}));
-    const q=[];for(let j=0;j<=16;j++)q.push(Math.sin(j/16*Math.PI)*.095);GOZ.push(yamaB(...M(m)(t=>.29-dz(...q)(t),t=>.29+dz(...q)(t)),8.495,8.675,.03,toon(koyul(D.goz||'#5a3418',.9)),{ince:.008,ny:16}));GOZ.push(yamaB(...M(m)(t=>.29-dz(...q)(t)*.58,t=>.29+dz(...q)(t)*.58),8.53,8.645,.038,siyah,{ince:0,ny:12}));GOZ.push(deri(boru([[.1,8.63,.01],[.22,8.69,.022],[.38,8.7,.024],[.53,8.67,.02],[.54,8.64,.006]].map(([x,y,a])=>{const p=YZ(m*x,y,.035);return[p.x,p.y,p.z,a]}),()=>basW,{s:6,X:V(0,1,0)}),siyah,0));sert(KEM.bas,new T.SphereGeometry(.035,8,6),toon(koyul(D.ten,.4)),0,G=>{G.position.set(m*.065,8.105,.8);G.scale.set(1,.55,1)});
-    GOZ.push(yamaB(()=>m*.27-.02,()=>m*.27+.02,8.615,8.655,.045,toon('#fff',{emissive:'#fff'}),{ince:0,ny:1,nx:1}));
+  for(const m of[-1,1]){GOZ.push(yamaB(...M(m)(dz(.2,.12,.1,.1,.18),dz(.38,.47,.51,.53,.5)),8.5,8.685,.012,goza,{ince:.02}));
+    const q=[];for(let j=0;j<=16;j++)q.push(Math.sin(j/16*Math.PI)*.095);GOZ.push(yamaB(...M(m)(t=>.29-dz(...q)(t),t=>.29+dz(...q)(t)),8.5,8.662,.03,toon(koyul(D.goz||'#5a3418',.9)),{ince:.008,ny:16}));GOZ.push(yamaB(...M(m)(t=>.29-dz(...q)(t)*.58,t=>.29+dz(...q)(t)*.58),8.525,8.632,.038,siyah,{ince:0,ny:12}));GOZ.push(deri(boru([[.1,8.625,.012],[.22,8.683,.027],[.38,8.692,.029],[.53,8.665,.022],[.54,8.64,.006]].map(([x,y,a])=>{const p=YZ(m*x,y,.035);return[p.x,p.y,p.z,a]}),()=>basW,{s:6,X:V(0,1,0)}),siyah,0));sert(KEM.bas,new T.SphereGeometry(.035,8,6),toon(koyul(D.ten,.4)),0,G=>{G.position.set(m*.065,8.105,.8);G.scale.set(1,.55,1)});
+    GOZ.push(yamaB(()=>m*.27-.02,()=>m*.27+.02,8.6,8.638,.045,toon('#fff',{emissive:'#fff'}),{ince:0,ny:1,nx:1}));
     const k=yamaB(...M(m)(dz(.1,.08,.1),dz(.48,.53,.55)),8.5,8.7,.03,ten);KAPAK.push(k);k.visible=k.userData.k.visible=false;
     // kas: klasik, duz kalin, catik, yara izli, birlesik
     const P=[[[.07,8.7,.04],[.14,8.735,.075],[.3,8.8,.08],[.46,8.87,.065],[.58,8.93,.02]],[[.08,8.8,.07],[.2,8.82,.1],[.4,8.84,.1],[.58,8.82,.05]],[[.05,8.67,.06],[.14,8.7,.1],[.3,8.8,.1],[.46,8.93,.08],[.58,9,.02]],null,[[0,8.72,.075],[.14,8.75,.085],[.3,8.81,.085],[.46,8.87,.07],[.58,8.92,.02]]][D.kas]||(m>0?[[.07,8.7,.04],[.14,8.735,.075],[.28,8.8,.07],[.32,8.81,.01]]:[[.07,8.7,.04],[.14,8.735,.075],[.3,8.8,.08],[.46,8.87,.065],[.58,8.93,.02]]),kb=toon(D.kasC),cz=L=>deri(boru(L.map(([x,y,r])=>{const p=YZ(m*x,y,.03);return[p.x,p.y,p.z,r,r*.8]}),()=>basW,{s:10,X:V(0,1,0)}),kb,0);cz(P);
@@ -273,7 +297,7 @@ function puroAgiz(D){puroUc=null;if(D.puro){ // siritan agizda puro
     const yon=V(-.84,-.1,.6).normalize(),b=V(-.06,7.86,.66),P=(t,r)=>{const p=b.clone().addScaledVector(yon,t);return[p.x,p.y,p.z,r]},c=(L,m,i)=>boruB(L.map(a=>P(...a)),m,i);
     c([[0,.05],[.12,.09],[.3,.12],[1.02,.128],[1.15,.122]],toon('#6b3a22'));c([[.3,.128],[.5,.132]],toon('#c4242e'),0);c([[.28,.134],[.32,.134]],toon('#ffc65c'),0);c([[.48,.136],[.52,.136]],toon('#ffc65c'),0);c([[1.14,.126],[1.19,.124]],new T.MeshBasicMaterial({color:'#ff7a2a'}),0);c([[1.19,.121],[1.3,.116],[1.34,.08]],toon('#b9b0b0'));
     puroUc=b.clone().addScaledVector(yon,1.36)}
-  else{const sk=D.sakal===2;deri(boru([[-.22,7.9,.012],[-.1,7.875,.026],[.08,7.88,.026],[.24,7.925,.012]].map(([x,y,r])=>{const p=YZ(x,y,sk?.12:.012);return[p.x,p.y,p.z,r*(sk?1.5:1)]}),()=>basW,{s:8,X:V(0,1,0)}),toon(sk?'#c4695a':'#6b2a24'),0)}
+  else if(!D.kadin){const sk=D.sakal===2;deri(boru([[-.22,7.9,.012],[-.1,7.875,.026],[.08,7.88,.026],[.24,7.925,.012]].map(([x,y,r])=>{const p=YZ(x,y,sk?.12:.012);return[p.x,p.y,p.z,r*(sk?1.5:1)]}),()=>basW,{s:8,X:V(0,1,0)}),toon(sk?'#c4695a':'#6b2a24'),0)}
 }
 function sakal(D){
   const t=D.sakal;if(!t)return;const m=mal(D.sacC,'sac');
@@ -291,7 +315,7 @@ function sac(D,zor){
       const nok=d0=>{const d=d0>0?d0*(.25+.75*ease(.02,.2,t)):d0,q=lerp(.67,.93,f)+kn+d,w=lerp(.7,.9,f)+kn+d,x=Math.sin(a)*q*(on>0?1-.12*t:1),p=V(x,y,on*w*(on>0?.9:1)-.02);if(y<7.75){const [rx,rz]=gov(y),u=clamp(Math.abs(x)/rx,0,.98),s=rz*(1-u**NS)**(1/NS)+.15+d,k=ease(7.75,7.4,y);if(on>.12)p.z=lerp(p.z,Math.max(p.z,s+.04),k);else if(on<-.12)p.z=lerp(p.z,Math.min(p.z,-s),k)}return p};
       dis.push(nok(.1*inc));ic.unshift(nok(-.02))}R.push({p:[...dis,...ic],w:W})}
     deri(gevsek(R,{uk:9,vk:.5}),m,.022);
-    kubbe(m,uz||h===3&&KADIN?0:1,0,(uz||h===3&&KADIN)&&!sapkali);return}
+    kubbe(m,uz||h===3?0:1,0,(uz||h===3&&KADIN)&&!sapkali);return}
   // kisa saclar: alinda, kulakta ve ensede ayri biten kepce
   const K={0:{on:9.12,ku:8.62,en:7.8,d:.075,cat:.05},9:{on:9.2,ku:8.85,en:8.3,d:.052,cat:0},10:{on:9.18,ku:8.6,en:7.68,d:.1,cat:0},12:{on:9.12,ku:8.45,en:7.8,d:.09,cat:.05},13:{on:8.98,ku:8.5,en:7.75,d:.12,cat:.03},...SACK}[h],N=72,J=16,R=[];
   for(let j=0;j<=J;j++){const t=j/J,p=[];for(let i=0;i<N;i++){const a=i/N*Math.PI*2,on=Math.cos(a),ya=Math.abs(Math.sin(a));
@@ -327,22 +351,22 @@ function yigin(){const P=[],X=[],si=[],sw=[],w4=(w,p)=>{const a=(typeof w==='fun
   nk=(p,w)=>{P.push(p.x,p.y,p.z);w4(w,p);return P.length/3-1};
   return{bos:()=>!P.length,
     // N: [V, yaricap]...
-    dal(N,w,s=4,X0=V(1,0,0)){const R=N.map(([p,r],i)=>{const t=N[Math.min(N.length-1,i+1)][0].clone().sub(N[Math.max(0,i-1)][0]).normalize();let a=X0.clone().addScaledVector(t,-X0.dot(t));if(a.lengthSq()<.01)a=V(0,0,1).addScaledVector(t,-t.z);a.normalize();const b=t.clone().cross(a),h=[];const ww=typeof w==='function'?w(p):w;for(let j=0;j<s;j++){const q=j/s*6.2832;h.push(nk(p.clone().addScaledVector(a,Math.cos(q)*r).addScaledVector(b,Math.sin(q)*r),ww))}return h});
+    dal(N,w,s=4,X0=V(1,0,0)){if(HAFIF&&s>4)s=Math.max(4,Math.round(s*.7));const R=N.map(([p,r],i)=>{const t=N[Math.min(N.length-1,i+1)][0].clone().sub(N[Math.max(0,i-1)][0]).normalize();let a=X0.clone().addScaledVector(t,-X0.dot(t));if(a.lengthSq()<.01)a=V(0,0,1).addScaledVector(t,-t.z);a.normalize();const b=t.clone().cross(a),h=[];const ww=typeof w==='function'?w(p):w;for(let j=0;j<s;j++){const q=j/s*6.2832;h.push(nk(p.clone().addScaledVector(a,Math.cos(q)*r).addScaledVector(b,Math.sin(q)*r),ww))}return h});
       for(let i=0;i<R.length-1;i++)for(let j=0;j<s;j++){const a=R[i][j],b=R[i][(j+1)%s],c=R[i+1][j],d=R[i+1][(j+1)%s];X.push(a,b,c,b,d,c)}for(const [i,y] of[[0,1],[R.length-1,0]])for(let j=1;j<s-1;j++)y?X.push(R[i][0],R[i][j+1],R[i][j]):X.push(R[i][0],R[i][j],R[i][j+1])},
-    top(c,r,w,sx=1,sy=1,sz=1,n=8,m=6,q){const ww=typeof w==='function'?w(c):w,o=[];for(let i=0;i<=m;i++)for(let j=0;j<n;j++){const a=i/m*Math.PI,b=j/n*6.2832,p=V(Math.sin(a)*Math.cos(b)*sx,Math.cos(a)*sy,Math.sin(a)*Math.sin(b)*sz).multiplyScalar(r);if(q)p.applyQuaternion(q);o.push(nk(p.add(c),ww))}for(let i=0;i<m;i++)for(let j=0;j<n;j++){const a=o[i*n+j],b=o[i*n+(j+1)%n],c=o[(i+1)*n+j],d=o[(i+1)*n+(j+1)%n];X.push(a,b,c,b,d,c)}},
+    top(c,r,w,sx=1,sy=1,sz=1,n=8,m=6,q){if(HAFIF){n=Math.min(n,6);m=Math.min(m,5)}const ww=typeof w==='function'?w(c):w,o=[];for(let i=0;i<=m;i++)for(let j=0;j<n;j++){const a=i/m*Math.PI,b=j/n*6.2832,p=V(Math.sin(a)*Math.cos(b)*sx,Math.cos(a)*sy,Math.sin(a)*Math.sin(b)*sz).multiplyScalar(r);if(q)p.applyQuaternion(q);o.push(nk(p.add(c),ww))}for(let i=0;i<m;i++)for(let j=0;j<n;j++){const a=o[i*n+j],b=o[i*n+(j+1)%n],c=o[(i+1)*n+j],d=o[(i+1)*n+(j+1)%n];X.push(a,b,c,b,d,c)}},
     geo(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('skinIndex',new T.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(sw,4));g.setAttribute('uv',new T.Float32BufferAttribute(P.filter((_,i)=>i%3<2).map(v=>v*1.3),2));g.setIndex(X);g.computeVertexNormals();return g}}}
 const qv=new T.Quaternion();
 const yol=(L,n)=>{const c=new T.CatmullRomCurve3(L);return c.getSpacedPoints(n)};
 // kurk rulo: yumusak govde, ustunde iki renk tutam
 function kurk(L,r,c,W,{k=1,hi,b=1}={}){const P=yol(L,Math.max(4,Math.round(L.length*3))),g=yigin(),h=yigin(),bz=yigin();bz.dal(P.map((p,i)=>[p,r*(i&&i<P.length-1?.9:.55)]),W,9);
-  let u=0;for(let i=1;i<P.length;i++)u+=P[i].distanceTo(P[i-1]);const N=Math.round(u/r*46*k),C=new T.CatmullRomCurve3(P);
-  for(let i=0;i<N;i++){const t=(i+rs())/N,p=C.getPointAt(clamp(t,0,1)),T0=C.getTangentAt(clamp(t,0,1)),a=(Math.abs(T0.y)<.8?V(0,1,0):V(0,0,1));a.addScaledVector(T0,-a.dot(T0)).normalize();const e=T0.clone().cross(a),q=i*2.4,d=a.multiplyScalar(Math.cos(q)).addScaledVector(e,Math.sin(q)),l=r*(.55+.5*rs())*b,o=p.clone().addScaledVector(d,r*.72),z=o.clone().addScaledVector(d,l).add(V(0,-l*.55,0)).addScaledVector(T0,(rs()-.5)*l*.9);(i%3?g:h).dal([[o,r*.17],[o.clone().lerp(z,.55).add(V(0,l*.1,0)),r*.11],[z,.004]],W,3)}
+  let u=0;for(let i=1;i<P.length;i++)u+=P[i].distanceTo(P[i-1]);const N=Math.round(u/r*(HAFIF?17:46)*k),kl=HAFIF?1.6:1,C=new T.CatmullRomCurve3(P);
+  for(let i=0;i<N;i++){const t=(i+rs())/N,p=C.getPointAt(clamp(t,0,1)),T0=C.getTangentAt(clamp(t,0,1)),a=(Math.abs(T0.y)<.8?V(0,1,0):V(0,0,1));a.addScaledVector(T0,-a.dot(T0)).normalize();const e=T0.clone().cross(a),q=i*2.4,d=a.multiplyScalar(Math.cos(q)).addScaledVector(e,Math.sin(q)),l=r*(.55+.5*rs())*b,o=p.clone().addScaledVector(d,r*.72),z=o.clone().addScaledVector(d,l).add(V(0,-l*.55,0)).addScaledVector(T0,(rs()-.5)*l*.9);(i%3?g:h).dal(HAFIF?[[o,r*.17*kl],[z,.012]]:[[o,r*.17],[o.clone().lerp(z,.55).add(V(0,l*.1,0)),r*.11],[z,.004]],W,3)}
   deri(bz.geo(),mal(c,'sac'),.02);deri(g.geo(),mal(AR.mix(hexC(c),hexC(hi||acik(c,.35)),.35),'kece'),.004);deri(h.geo(),mal(AR.mix(hexC(c),hexC(hi||acik(c,.35)),.75),'kece'),0)}
 const hexC=c=>'#'+new T.Color(c).getHexString();
 // puskul: egri boyunca sarkan seritler
 function puskul(L,len,c,W,n,{r=.026,ad='deri',ince=.008}={}){const C=new T.CatmullRomCurve3(L),g=yigin();for(let i=0;i<n;i++){const p=C.getPointAt((i+.5)/n),l=len*(i%2?1:.84)*(.95+.1*rs()),s=(rs()-.5)*.06;g.dal([[p.clone().add(V(0,.02,0)),r],[p.clone().add(V(s*.4,-l*.5,.012)),r*.95],[p.clone().add(V(s,-l,.0)),r*.5]],W,4)}deri(g.geo(),mal(c,ad),ince)}
 // cizimin kendi firca isleri: x sola 0 ortada, y yukari, cizimdeki birimle
-const KL_=OPT.kalite||1;
+const KL_=HAFIF?.45:.6;
 function resim(x0,y0,w,h,c,ad,ciz,pu=26){const p=pu*KL_,W=Math.min(2048,Math.round(w*p)),H=Math.min(2048,Math.round(h*p)),cv=document.createElement('canvas');cv.width=W;cv.height=H;
   AR.tuval(cv,q=>{q.fillStyle=c;q.fillRect(0,0,W,H);q.setTransform(W/w,0,0,-H/h,-x0*W/w,H+y0*H/h);q.lineCap=q.lineJoin='round'},ciz);
   if(ad){const q=cv.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='multiply';const t=dk(ad).image,u=9*p;for(let x=0;x<W;x+=u)for(let y=0;y<H;y+=u)q.drawImage(t,x,y,u,u)}
@@ -669,7 +693,7 @@ function sapkaYeni(D){
   if(t===21){const L=lat([[.85,-.05],[.88,.3],...kub(.88,.95,.35,14,.75)],52);ek(L,mal(c,'orgu'),.022);for(const a of[0,1.571])yol_(Array.from({length:15},(_,i)=>{const q=lerp(.05,3.09,i/14),r=.885*Math.abs(Math.cos(q))**.75*Math.sign(Math.cos(q));return[Math.sin(a+.785)*r,.36+.955*Math.sin(q),Math.cos(a+.785)*r,.014]}),toon('#2a2032'),0);tuyB(.34,.84,.27,'#ddd2e6','#ffffff');for(const s of[-1,1]){deri(gevsek([[8.95,.13,.3],[8.6,.13,.36],[8.2,.12,.34],[7.8,.1,.24],[7.7,.06,.14]].map(([y,a,q])=>({...halka(V(s*(.84-.06*(9-y)),y,.02),a,q),w:[['bas',1]]}))),mal('#2f2438','orgu'),.02);kurk([V(s*1.02,9.0,.2),V(s*1.02,8.5,.24),V(s*.98,8,.24),V(s*.9,7.72,.22)],.17,'#ddd2e6',[['bas',1]],{hi:'#ffffff'})}ek(new T.CylinderGeometry(.17,.17,.06,20),al,.012,G=>{G.position.set(0,.38,1.16);G.rotation.x=Math.PI/2});return ek(new T.SphereGeometry(.1,12,8),metal('#d8412f',90),0,G=>{G.position.set(0,.38,1.19);G.scale.z=.6})}
 }
 // ==== saclar
-const SACK={2:{on:9.1,ku:8.42,en:7.75,d:.08,cat:.09,yer:0,v:.6},5:{on:9.1,ku:8.42,en:7.75,d:.08,cat:.09,yer:0,v:.6},6:{on:9.12,ku:8.3,en:7.75,d:.08,cat:.06},8:{on:9.14,ku:8.5,en:7.7,d:.14,cat:0},11:{on:9.14,ku:8.5,en:8,d:.06,cat:0,v:.3},15:{on:9.14,ku:8.25,en:8,d:.06,cat:0,v:.3},16:{on:9.14,ku:8.25,en:8,d:.06,cat:0,v:.3}};
+const SACK={2:{on:9.1,ku:8.42,en:7.75,d:.08,cat:.09,yer:0,v:.6},5:{on:9.1,ku:8.42,en:7.75,d:.08,cat:.03,yer:0,v:.6},6:{on:9.12,ku:8.3,en:7.75,d:.08,cat:.06},8:{on:9.14,ku:8.5,en:7.7,d:.14,cat:0},11:{on:9.14,ku:8.5,en:8,d:.06,cat:0,v:.3},15:{on:9.14,ku:8.25,en:8,d:.06,cat:0,v:.3},16:{on:9.14,ku:8.25,en:8,d:.06,cat:0,v:.3}};
 const sarkW=p=>{const q=ease(8.05,7.2,p.y);return[['bas',1-q],['gogus',q]]};
 function sacYeni(D){
   const h=D.sac,cc=D.sacC,m=mal(cc,'sac'),kr=mal(AR.mix(cc,'#ffe0b0',.2),'sac'),sap=D.sapka[1]!==99,kz=mal('#d8412f','orgu');
@@ -701,8 +725,8 @@ function yuzK(D){
   boruB([[0,8.6,.67,.04,.05],[0,8.46,.71,.05,.07],[0,8.35,.755,.065,.085],[0,8.29,.755,.075,.075],[0,8.24,.72,.055,.055],[0,8.21,.67,.02,.02]],ten,.012,{s:14});const al=altinM();
   for(const m of[-1,1]){sert(KEM.bas,new T.SphereGeometry(.17,16,12),ten,.016,G=>{G.position.set(m*.66,8.42,-.06);G.scale.set(.42,1.12,.72);G.rotation.set(-.12,m*.25,0)});sert(KEM.bas,new T.SphereGeometry(.075,10,8),al,.01,G=>G.position.set(m*.72,8.2,-.02));sert(KEM.bas,new T.SphereGeometry(.055,10,8),al,.01,G=>{G.position.set(m*.72,8.05,-.02);G.scale.y=1.9})}
   const siyah=toon('#170a10'),goza=toon('#fffaf0',{emissive:'#5a4a40'}),M=m=>(f,h)=>m>0?[f,h]:[t=>-h(t),t=>-f(t)],cz_=(m,L,mm,o=.035,ii=0)=>deri(boru(L.map(([x,y,a])=>{const p=YZ(m*x,y,o);return[p.x,p.y,p.z,a]}),()=>basW,{s:7,X:V(0,1,0)}),mm,ii);
-  for(const m of[-1,1]){GOZ.push(yamaB(...M(m)(dz(.22,.13,.1,.09,.12),dz(.4,.5,.54,.55,.5)),8.47,8.7,.012,goza,{ince:.014}));const q=[];for(let j=0;j<=16;j++)q.push(Math.sin(j/16*Math.PI)*.112);GOZ.push(yamaB(...M(m)(t=>.31-dz(...q)(t),t=>.31+dz(...q)(t)),8.47,8.695,.03,toon('#5a3418'),{ince:.008,ny:16}));GOZ.push(yamaB(...M(m)(t=>.31-dz(...q)(t)*.6,t=>.31+dz(...q)(t)*.6),8.51,8.655,.038,siyah,{ince:0,ny:12}));
-    GOZ.push(cz_(m,[[.1,8.58,.012],[.17,8.68,.034],[.3,8.745,.044],[.44,8.71,.042],[.52,8.66,.03],[.6,8.7,.006]],siyah,.045));GOZ.push(cz_(m,[[.48,8.69,.026],[.54,8.74,.018],[.58,8.79,.004]],siyah,.045));GOZ.push(yamaB(()=>m*.29-.026,()=>m*.29+.026,8.625,8.675,.046,toon('#fff',{emissive:'#fff'}),{ince:0,ny:1,nx:1}));
+  for(const m of[-1,1]){GOZ.push(yamaB(...M(m)(dz(.22,.13,.11,.14,.24),dz(.4,.5,.54,.54,.45)),8.47,8.705,.012,goza,{ince:.014}));const q=[];for(let j=0;j<=16;j++)q.push(Math.sin(j/16*Math.PI)*.112);GOZ.push(yamaB(...M(m)(t=>.31-dz(...q)(t),t=>.31+dz(...q)(t)),8.475,8.67,.03,toon('#5a3418'),{ince:.008,ny:16}));GOZ.push(yamaB(...M(m)(t=>.31-dz(...q)(t)*.6,t=>.31+dz(...q)(t)*.6),8.505,8.64,.038,siyah,{ince:0,ny:12}));
+    GOZ.push(cz_(m,[[.1,8.58,.012],[.17,8.67,.036],[.3,8.725,.046],[.44,8.7,.044],[.52,8.66,.03],[.6,8.7,.006]],siyah,.045));GOZ.push(cz_(m,[[.48,8.69,.026],[.54,8.74,.018],[.58,8.79,.004]],siyah,.045));GOZ.push(yamaB(()=>m*.29-.026,()=>m*.29+.026,8.6,8.645,.046,toon('#fff',{emissive:'#fff'}),{ince:0,ny:1,nx:1}));
     const k=yamaB(...M(m)(dz(.1,.08,.1),dz(.5,.55,.55)),8.47,8.73,.03,ten),k2=cz_(m,[[.1,8.52,.02],[.3,8.46,.036],[.52,8.52,.03],[.6,8.51,.005]],siyah,.045);KAPAK.push(k,k2);
     const P=[[[.14,8.8,.028],[.28,8.89,.04],[.4,8.91,.034],[.56,8.86,.01]],[[.1,8.84,.045],[.3,8.88,.055],[.56,8.86,.025]],[[.1,8.75,.04],[.3,8.86,.055],[.56,8.95,.012]],[[.14,8.8,.028],[.28,8.89,.04],[.4,8.91,.034],[.56,8.86,.01]],[[.01,8.78,.05],[.2,8.85,.055],[.56,8.88,.015]]][D.kas]||[[.14,8.8,.028],[.28,8.89,.04],[.56,8.86,.01]];cz_(m,P,toon(D.kasC),.03);if(D.kas===3&&m>0)cz_(1,[[.38,9.0,.02],[.41,8.8,.024],[.4,8.74,.01]],toon(koyul(D.ten,.72)),.04)}
   const du=toon('#a8383c'),ag=y=>YZ(0,y,0);
@@ -744,7 +768,7 @@ function*atKur(o){
   const TR=[[-.9,1.36,.05,.07],[-.87,1.33,.15,.17],[-.75,1.28,.235,.25],[-.56,1.255,.27,.285],[-.36,1.22,.262,.272],[-.12,1.17,.268,.285],[.1,1.155,.27,.3],[.3,1.18,.255,.318],[.46,1.23,.235,.305],[.6,1.265,.21,.26],[.71,1.26,.165,.2],[.78,1.255,.09,.11],[.8,1.25,.03,.04]];
   const kes=z=>{let i=0;while(i<TR.length-2&&z>TR[i+1][0])i++;const a=TR[i],b=TR[i+1],t=clamp((z-a[0])/(b[0]-a[0]),0,1),k=t*t*(3-2*t);return[lerp(a[1],b[1],k),lerp(a[2],b[2],k),lerp(a[3],b[3],k)]};
   // tuy dokusu: x cevre (.5 sirt), y boy; adale golgeleri ve benekler resimde
-  const tuy=(ciz,b=512)=>{const t=doku(b,b,q=>{q.scale(b/1024,b/1024);q.fillStyle=new T.Color(c).multiplyScalar(1.1).getStyle();q.fillRect(0,0,1024,1024);ciz?.(q);for(let i=0;i<b*4;i++){const x=rs()*1024,y=rs()*1024,l=10+rs()*18;czg(q,[[x,y],[x+(rs()-.5)*6,y+l]],rs()>.5?`rgba(255,240,220,${.03+rs()*.07})`:`rgba(30,10,10,${.04+rs()*.12})`,1.2+rs()*1.4)}});return t};
+  const tuy=(ciz,b=320)=>{const t=doku(b,b,q=>{q.scale(b/1024,b/1024);q.fillStyle=new T.Color(c).multiplyScalar(1.1).getStyle();q.fillRect(0,0,1024,1024);ciz?.(q);for(let i=0;i<b*4;i++){const x=rs()*1024,y=rs()*1024,l=10+rs()*18;czg(q,[[x,y],[x+(rs()-.5)*6,y+l]],rs()>.5?`rgba(255,240,220,${.03+rs()*.07})`:`rgba(30,10,10,${.04+rs()*.12})`,1.2+rs()*1.4)}});return t};
   const yum=(q,x,y,rx,ry,k,a)=>{q.save();q.translate(x,y);q.scale(1,ry/rx);const G=q.createRadialGradient(0,0,0,0,0,rx);G.addColorStop(0,`rgba(${k},${a})`);G.addColorStop(1,`rgba(${k},0)`);q.fillStyle=G;q.fillRect(-rx,-rx,2*rx,2*rx);q.restore()};
   const KO='36,14,16',AK='255,246,232',zv=z=>1024*(1-(z+.9)/1.7); // tuvalde y: burun ustte
   const govT=tuy(q=>{const g=q.createLinearGradient(0,0,1024,0);for(const[a,k]of[[0,.34],[.13,.2],[.25,.02],[.42,.0],[.5,.2],[.58,0],[.75,.02],[.87,.2],[1,.34]])g.addColorStop(a,`rgba(${KO},${k})`);q.fillStyle=g;q.fillRect(0,0,1024,1024);
@@ -812,7 +836,7 @@ function*atKur(o){
   // sirta oturan levha: z araligi, aci (0 sirt), kalinlik, ustune binme
   const levha=(z0,z1,w,ofs,kal,m,ince,{nz=14,ma=26,kose=.16}={})=>{const R=[];for(let j=0;j<=nz;j++){const t=j/nz,z=lerp(z0,z1,t),[yc,rx,ry]=kes(z),kz=Math.min(1,Math.min(t,1-t)*nz/1.4),A=w-kose*(1-Math.sqrt(1-(1-kz)**2)),ust=[],alt=[];for(let i=0;i<ma;i++){const a=lerp(-A,A,i/(ma-1)),uc=Math.min(1,Math.min(i,ma-1-i)+.0),of=(ofs+(uc?kal:kal*.3))*(kz>.05?1:.8),f=(q)=>v(Math.sin(a)*(rx+q),yc+Math.cos(a)*(ry+q),z);ust.push(f(of));alt.push(f(ofs-.004))}R.push({p:[...ust,...alt.reverse()],w:GW})}
     const g=gevsek(R),u=g.attributes.uv,n=ma*2+1;for(let j=0;j<=nz;j++)for(let i=0;i<n;i++){const k=i%(ma*2),q=k<ma?k:ma*2-1-k;u.setXY(j*n+i,q/(ma-1),j/nz)}return deri(g,m,ince)};
-  const [o1,o2,o3]=o.ortu;const ortT=doku(1024,512,q=>{q.fillStyle=o1;q.fillRect(0,0,1024,512);const bant=(y,h,k)=>{q.fillStyle=k;q.fillRect(0,y,1024,h);q.fillRect(0,512-y-h,1024,h)};bant(0,20,o2);bant(34,10,o3);bant(60,46,o2);for(const y of[83,429])for(let x=0;x<1024;x+=48){q.fillStyle=o1;q.beginPath();q.moveTo(x,y);q.lineTo(x+24,y-17);q.lineTo(x+48,y);q.lineTo(x+24,y+17);q.fill()}bant(120,8,o3);
+  const [o1,o2,o3]=o.ortu;const ortT=doku(640,320,q=>{q.scale(.625,.625);q.fillStyle=o1;q.fillRect(0,0,1024,512);const bant=(y,h,k)=>{q.fillStyle=k;q.fillRect(0,y,1024,h);q.fillRect(0,512-y-h,1024,h)};bant(0,20,o2);bant(34,10,o3);bant(60,46,o2);for(const y of[83,429])for(let x=0;x<1024;x+=48){q.fillStyle=o1;q.beginPath();q.moveTo(x,y);q.lineTo(x+24,y-17);q.lineTo(x+48,y);q.lineTo(x+24,y+17);q.fill()}bant(120,8,o3);
     for(const X of[0,1]){const mx=x=>X?1024-x:x;for(let i=0;i<3;i++){q.strokeStyle=[o3,o2,o3][i];q.lineWidth=11;q.beginPath();for(let y=140;y<=372;y+=29){const z=((y-140)/29)%2?26:0;y===140?q.moveTo(mx(54+i*26+z),y):q.lineTo(mx(54+i*26+z),y)}q.stroke()}q.fillStyle=o2;q.beginPath();q.moveTo(mx(190),256);q.lineTo(mx(240),196);q.lineTo(mx(290),256);q.lineTo(mx(240),316);q.fill();q.fillStyle=o1;q.beginPath();q.moveTo(mx(215),256);q.lineTo(mx(240),226);q.lineTo(mx(265),256);q.lineTo(mx(240),286);q.fill()}
     for(let i=0;i<1024;i+=4)czg(q,[[i,0],[i,512]],i/4&1?'#00000018':'#ffffff14',1.6);for(let i=0;i<512;i+=5)czg(q,[[0,i],[1024,i]],'#0000001c',1.4)});
   levha(-.42,.3,1.62,.008,.016,toon('#fff',{map:ortT,bumpMap:dk('orgu'),bumpScale:2}),.022);
@@ -845,7 +869,7 @@ function*atKur(o){
   {const g=yigin();for(const s of[-1,1])g.dal([[v(s*.004,1.76,.36),.045],[v(s*.02,1.7,.33),.045],[v(s*.03,1.6,.31),.04],[v(s*.035,1.5,.32),.03]],[['dz',.8],['govde',.2]],5);deri(g.geo(),koK,.008)}
 }
 const cokY=(w,h,d)=>{const r=.16,s=new T.Shape();s.moveTo(-w/2,h/2);s.lineTo(w/2,h/2);s.lineTo(w/2,-h/2+r);s.quadraticCurveTo(w/2,-h/2,w/2-r,-h/2);s.lineTo(-w/2+r,-h/2);s.quadraticCurveTo(-w/2,-h/2,-w/2,-h/2+r);const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:2});g.translate(0,0,-d/2);return g};
-if(OPT.at){KAP=[];const isi=atKur(OPT.at);let L=null;return{adam,KEM,KL,at:1,adim(){if(L)return true;if(!isi.next().done)return false;L=bitir();return true}}}
+if(OPT.at){KAP=[];const isi=atKur(OPT.at);let L=null,son_=null;return{adam,KEM,KL,at:1,adim(){if(L)return true;if(!isi.next().done)return false;if(!son_){sadeL(KAP,.12);son_=bitirG();return false}const q=son_.next();if(!q.done)return false;L=q.value;return true}}}
 // ==== hangi parca neye bagli: yalniz degisen yeniden kurulur
 const J=JSON.stringify,PAR={palto:[palto,D=>J([D.palto,D.tk,D.ten,D.pap,D.sarili=!D.tk&&(D.fular[1]==null||D.fular[1]<4||[5,6,7,9,10,13].includes(D.fular[1])),D.kadin])],fular:[fular,D=>J([D.fular,D.puan,D.pap,D.kadin])],bacak:[bacaklar,D=>J([D.pan,D.kadin,D.tuck,[10,11,15].includes(D.pan[1])&&D.ten])],ayak:[ayaklar,D=>J([D.ayak,[3,4,6,12,13].includes(D.pan[1])])],kemer:[kemer,D=>J([D.kemer,!!D.tk,D.kadin])],el:[eller,D=>D.ten],yuz:[yuz,D=>J([D.ten,D.kas,D.kasC,D.puro,D.sakal===2,D.kadin])],sakal:[D=>D.kadin||sakal(D),D=>J([D.sakal,D.sacC,D.puro,D.kadin])],sac:[sac,D=>J([D.sac,D.sacC,D.sapka[1]===99,D.kadin])],sactam:[D=>OPT.oyun&&D.sapka[1]!==99&&sac({...D,sapka:['',99]}),D=>J([D.sac,D.sacC,D.sapka[1]===99,D.kadin])],sapka:[sapka,D=>J(D.sapka)],silah:[silahK,D=>J([D.gun,D.wep])]},ESKI={};
 let isler=[];
@@ -853,8 +877,14 @@ let isler=[];
 function giydir(D,parca){D0=D;
   D.tuck=![3,4,6,12,13].includes(D.pan[1])&&[2,3,5,6,7,8,10,11,12,15].includes(D.ayak[1]);
   if(KADIN!==(D.kadin?1:0)){KADIN=D.kadin?1:0;adam.scale.x=KADIN?.92:1;KEM.bas.scale.x=KADIN?1/.92:1}
+  if(OPT.oyun){is_||=oyunKur(D);do{if(is_.next().done){is_=null;return true}}while(!parca);return false}
   for(const k in PAR){const [f,an]=PAR[k],q=an(D),e=ESKI[k];if(e?.q===q)continue;KAP=[];f(D);const L=bitir();e?.L.forEach(at);ESKI[k]={q,L};if(parca)return false}
   return true}
+let is_=null;
+// oyundaki kisi: parcalar adim adim hazirlanir, sonunda hepsi birkac agda birlesir; yalniz sac ayri durur (sapka ucunca degisir)
+function*oyunKur(D){const HEP=[],SAC={sac:[],sactam:[]};
+  for(const k in PAR){const [f,an]=PAR[k];an(D);KAP=[];f(D);const L=KAP;if(SAC[k])sadeL(L,.05);(SAC[k]||HEP).push(...L);yield}
+  KAP=HEP;const L=yield*bitirG();for(const k in SAC){KAP=SAC[k];const g=[GOZ,KAPAK];const S=yield*bitirG();[GOZ,KAPAK]=g;ESKI[k]={L:S}}ESKI.hep={L};KAP=[]}
 const yok=()=>{for(const k in ESKI){ESKI[k].L.forEach(at);delete ESKI[k]}};
 return{adam,get etek(){return[10,11,15].includes(D0.pan?.[1])},KEM,KL,giydir,yok,ESKI,get goz(){return GOZ},get kapak(){return KAPAK},get puro(){return puroUc},get namlu(){return NAMLU},SM,get kadin(){return KADIN}};
 
@@ -893,33 +923,35 @@ function hareket(dt,t){
   if(tufek){const e=V(0,0,0).applyMatrix4(KEM.bilekR.matrixWorld);if(kal){const u=V(0,0,0).applyMatrix4(KEM.bilekL.matrixWorld),x=u.clone().add(V(0,.1,.2)).sub(e).normalize(),z=V(0,1,0).cross(x).negate().normalize().negate(),y=z.clone().cross(x).normalize();z.copy(x.clone().cross(y));silahKoy(A,M1.makeBasis(x,y,z).setPosition(e.clone().addScaledVector(x,.25).addScaledVector(y,-.05)).clone())}else silahKoy(A,YERDE.clone().setPosition(e.x-.02,2.2,e.z+.26));A.adam.updateMatrixWorld(true)}else if(KEM.silah.position.y!==3.86-4.58)silahYerine(A);
   if(purolu&&A.puro&&!calm&&(sig-=dt)<0){sig=.16;const d=DUM[dn++%DUM.length];d.t=0;d.v=V((Math.random()-.5)*.12,.75,(Math.random()-.5)*.12);d.s.position.copy(A.puro).sub(KEM.bas.userData.w).applyMatrix4(KEM.bas.matrixWorld);d.s.visible=true}
   for(const d of DUM){if(!d.s.visible)continue;d.t+=dt;const q=d.t/2.4;if(q>=1){d.s.visible=false;continue}d.s.position.addScaledVector(d.v,dt);d.s.scale.setScalar(.24*(1+q*4.5));d.s.material.opacity=.5*(1-q)**1.3}
-  if(!el.size){az+=hiz;hiz*=.93}oda+=(odaH-oda)*(1-Math.exp(-dt*6));
+  if(!el.size){az+=hiz*dt*60;hiz*=.93**(dt*60)}oda+=(odaH-oda)*(1-Math.exp(-dt*6));
   const h2=lerp(5.65,8.75,oda),D=lerp(29.6,12.5,oda);kam.position.set(Math.sin(az)*Math.cos(yk)*D,h2+Math.sin(yk)*D,Math.cos(az)*Math.cos(yk)*D);kam.lookAt(0,h2,0);
   gun.position.set(Math.sin(az-.75)*10,14.5,Math.cos(az-.75)*10);dolgu.position.set(kam.position.x,8,kam.position.z);
 }
 const boy=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return 0;const d=Math.min(Math.max(devicePixelRatio||1,2),KAT[kat]);if(w*d!==G_||h*d!==H_){G_=w*d;H_=h*d;cz.setPixelRatio(d);cz.setSize(w,h,false);kam.aspect=w/h;kam.updateProjectionMatrix()}return 1};
 // tam ekran cozunurlugu; telefon yetisemezse bir kademe duser
-const KAT=[3,2,1.5];let kat=0,agir=0,katT=0;
+const KAT=[2,1.6,1.25];let kat=0,agir=0,katT=0,surT=0;
 let gor=()=>true;
-function kare(ms){islem=requestAnimationFrame(kare);const t=ms/1000;if(document.hidden||!gor()||!boy()){if(!document.hidden){cancelAnimationFrame(islem);islem=0}return}if(t-son<.024)return;const ge=t-son,dt=Math.min(.05,ge);son=simdi=t;if(ge<.4){agir=agir*.95+ge*.05;if(!dene.sabit&&agir>.055&&kat<2&&t-katT>3){kat++;katT=t;agir=.03;if(kat===2)gun.castShadow=false}}else katT=t;hareket(dt,t);cz.render(sah,kam)}
+function kare(ms){islem=requestAnimationFrame(kare);const t=ms/1000;if(document.hidden||!gor()||!boy()){if(!document.hidden){cancelAnimationFrame(islem);islem=0}return}const sur=el.size>0||Math.abs(hiz)>.0015;if(!sur&&t-son<.03)return;const ge=t-son,dt=Math.min(.05,ge);son=simdi=t;if(sur&&ge<.4){if(!surT){surT=t;agir=.016}else if(t-surT>.15)agir=agir*.93+ge*.07;if(!dene.sabit&&agir>.022&&kat<2&&t-katT>.8){kat++;katT=t;agir=.016;if(kat===2)gun.castShadow=false}}else if(!sur)surT=0;hareket(dt,t);cz.render(sah,kam)}
 const uyan=()=>{if(!islem)islem=requestAnimationFrame(kare)};
 // tuval, gorunurluk sorusu ve cizim duserse cagrilacak islev
 export function kur(c,g,dus){
   A||=Adam();sah.add(A.adam);
   cv=c;gor=g;cz=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true});cz.setClearColor(0,0);cz.shadowMap.enabled=true;cz.shadowMap.type=T.PCFShadowMap;c.addEventListener('webglcontextlost',e=>{e.preventDefault();dus()});
   c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);el.set(e.pointerId,e.clientX);tut=[e.clientX,e.clientY,performance.now()];hiz=0};
-  c.onpointermove=e=>{if(!el.has(e.pointerId)||el.size>1)return;hiz=-(e.clientX-el.get(e.pointerId))*.011;az+=hiz;el.set(e.pointerId,e.clientX)};
+  c.onpointermove=e=>{if(!el.has(e.pointerId)||el.size>1)return;const f=-(e.clientX-el.get(e.pointerId))*.011;hiz=hiz*.5+f*.5;az+=f;el.set(e.pointerId,e.clientX)};
   c.onpointerup=c.onpointercancel=e=>{el.delete(e.pointerId);if(e.type==='pointerup'&&tut&&Math.hypot(e.clientX-tut[0],e.clientY-tut[1])<8&&performance.now()-tut[2]<350&&simdi-selam>2.3&&!kal)selam=simdi};
 }
 // D: oyunun verdigi gorunum; yakin: basa yaklas; kaldir: silahi goster
-export function giydir(D,{yakin=0,kaldir=0}={}){A.giydir(D);purolu=D.puro;tufek=D.wep===1;odaH=yakin;kal=kaldir;uyan();return true}
+// her cagrida bir parca kurar; hepsi hazirsa true
+export function giydir(D,{yakin=0,kaldir=0}={}){if(!A.giydir(D,true))return false;purolu=D.puro;tufek=D.wep===1;odaH=yakin;kal=kaldir;uyan();return true}
+export const cevriliyor=()=>el.size>0||Math.abs(hiz)>.0015;
 export const cevir=a=>{az=a;hiz=0};
 // deneme resmi: aci, bakilan yukseklik, uzaklik
 function cek(D,a,h2,uz,w,h,kald){A.giydir(D);tufek=D.wep===1;kal=kald||0;simdi=0;for(let i=0;i<60;i++)hareket(.05,0);az=a;cz.setPixelRatio(1);cz.setSize(w,h,false);G_=0;kam.aspect=w/h;kam.updateProjectionMatrix();kam.position.set(Math.sin(az)*uz,h2+.6,Math.cos(az)*uz);kam.lookAt(0,h2,0);gun.position.set(Math.sin(az-.75)*10,14.5,Math.cos(az-.75)*10);dolgu.position.set(kam.position.x,8,kam.position.z);cz.render(sah,kam);return cz.domElement}
 export const dene={cek,sabit:0,hareket,ciz:()=>{boy();cz.render(sah,kam)},cz:()=>cz,A:()=>A};
 
 // ==== oyun sahneleri: eski resmin olculeriyle (birim = figur/10) dik izdusum; donus tuvali oyunun kendi tuvaline basilir
-let oz=null,os,ok,OG,OD,kup=null,bozuk=0;const ODA=new Map(),COK=10,Qt=()=>new T.Quaternion(),qA=Qt(),qB=Qt(),qC=Qt(),mA=new T.Matrix4(),mB=new T.Matrix4(),mC=new T.Matrix4(),vB=V(0,0,0),EU=new T.Euler();
+let oz=null,os,ok,OG,OD,kup=null,bozuk=0;const ODA=new Map(),COK=8,Qt=()=>new T.Quaternion(),qA=Qt(),qB=Qt(),qC=Qt(),mA=new T.Matrix4(),mB=new T.Matrix4(),mC=new T.Matrix4(),vB=V(0,0,0),EU=new T.Euler();
 const taban=(o,a,r)=>{const x=a.clone().normalize(),z=r.clone().addScaledVector(x,-r.dot(x)).normalize();return o.makeBasis(x,z.clone().cross(x),z)};
 // bir kemigi baglandigi yonden (a0, r0) yeni yone (a, r) ceviren donus
 const cevirQ=(a0,r0,a,r)=>qC.setFromRotationMatrix(taban(mA,a,r).multiply(taban(mB,a0,r0).transpose())).clone();
@@ -1006,17 +1038,21 @@ export function hazirla(k,D,hep){
   if(!e){while(ODA.size>=COK){let en=null;for(const[q,v]of ODA)if(!en||v.t<en[1].t)en=[q,v];if(!hep&&performance.now()-en[1].t<1500)return false;en[1].a.adam.removeFromParent();en[1].a.yok?.();ODA.delete(en[0])}e={a:Adam({oyun:1}),ok:0,t:0};ODA.set(k,e)}
   e.t=performance.now();if(e.ok)return true;do{if(e.a.giydir(D,true))e.ok=1}while(hep&&!e.ok);return !!e.ok;
 }
+// tuval en son lazim olan kadar buyuk: buyuk kalirsa her kopya pahaliya gelir
+let tx=2,ty=2,tT=0;
+function tuvalBoy(w,h){const c=oz.domElement,n=performance.now(),yuv=v=>Math.ceil(v/128)*128;tx=Math.max(tx,w);ty=Math.max(ty,h);let W=c.width,H=c.height;if(n-tT>1500){if(tT&&yuv(tx)*yuv(ty)<W*H*.6){W=yuv(tx);H=yuv(ty)}tT=n;tx=w;ty=h}W=Math.max(W,yuv(w));H=Math.max(H,yuv(h));if(W!==c.width||H!==c.height)oz.setSize(W,H,false)}
+const olc_=(o,a,b)=>Math.min(o*[1,.8,.6][Math.min(kad,2)],1400/Math.max(a,b));
 let kad=0;export const hafif=n=>{kad=n};
 export const hazirmi=k=>!!ODA.get(k)?.ok;
 // p: K durus, yan, dir, geri, a silah kalkisi, flash, wp, breath, lid, el, px bir birimin pikseli, kutu [x0,y0,x1,y1] birim
 export function resim(k,D,p){
   if(!hazirla(k,D,p.hep))return null;if(!oz)kurO();if(bozuk)return null;const e=ODA.get(k),A=e.a;
-  const [x0,y0,x1,y1]=p.kutu,s=Math.min(p.px*(kad>1?.7:1),2000/Math.max(x1-x0,y1-y0)),w=Math.max(2,Math.ceil((x1-x0)*s)),h=Math.max(2,Math.ceil((y1-y0)*s));
-  const c=oz.domElement;if(c.width<w||c.height<h)oz.setSize(Math.max(c.width,Math.ceil(w/128)*128),Math.max(c.height,Math.ceil(h/128)*128),false);
+  const [x0,y0,x1,y1]=p.kutu,s=olc_(p.px,x1-x0,y1-y0),w=Math.max(2,Math.ceil((x1-x0)*s)),h=Math.max(2,Math.ceil((y1-y0)*s));
+  const c=oz.domElement;tuvalBoy(w,h);for(const v of AHIR.values())v.adam.visible=false;
   if(A.adam.parent!==os)os.add(A.adam);for(const v of ODA.values())v.a.adam.visible=v===e;dur(A,p);
   kup.visible=p.K.kadeh>.3;if(kup.visible){const q=V(1.5,4.1,.12).sub(A.KEM.bilekL.userData.w).applyMatrix4(A.KEM.bilekL.matrixWorld);kup.position.copy(q).add(V(-.05,-.35,.1));kup.rotation.set(0,0,Math.max(0,p.K.kadeh-1)*1.1)}
   const az=p.geri?Math.PI:p.yan?-(p.dir||1)*Math.PI/2:0,cx=Math.sin(az),cz_=Math.cos(az);ok.left=x0/10;ok.right=x1/10;ok.top=y1/10-6;ok.bottom=y0/10-6;ok.updateProjectionMatrix();ok.position.set(cx*30,6,cz_*30);ok.up.set(0,1,0);ok.lookAt(0,6,0);
-  OG.position.set(Math.sin(az-.75)*15,15.5,Math.cos(az-.75)*15);OG.target.position.set(p.K.dus?-cz_*2:0,5,0);OD.position.set(cx*20,8,cz_*20);OG.castShadow=!kad&&h>230;
+  OG.position.set(Math.sin(az-.75)*15,15.5,Math.cos(az-.75)*15);OG.target.position.set(p.K.dus?-cz_*2:0,5,0);OD.position.set(cx*20,8,cz_*20);OG.castShadow=!kad&&!!p.golge;
   os.overrideMaterial=p.beyaz?BEYAZ:null;oz.setViewport(0,0,w,h);oz.setScissor(0,0,w,h);oz.render(os,ok);
   const nokta=v=>{v.project(ok);return[x0+(v.x+1)/2*(x1-x0),y0+(v.y+1)/2*(y1-y0)]};
   return{c,sy:c.height-h,w,h,namlu:nokta(A.namlu.clone().applyMatrix4(mA.copy(A.KEM.silah.matrixWorld).multiply(mB.makeTranslation(1.42,-3.86,-.3)).multiply(SMd))),puro:A.puro?nokta(A.puro.clone().sub(A.KEM.bas.userData.w).applyMatrix4(A.KEM.bas.matrixWorld)):null};
@@ -1060,7 +1096,7 @@ export function atli(o){
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const izd=(X,Y,Z)=>{const a=X-E.x,b=Y-E.y,c=Z-E.z,u=a*E.ca-c*E.sa,f=a*E.sa+c*E.ca;return[u,b*E.cp-f*E.sp,b*E.sp+f*E.cp]};
   for(const X of[-.62,.62])for(const Y of[0,k?2.75:2.3])for(const Z of[-1.6,1.75]){const q=izd(o.x+X,Y,o.z+Z);if(q[2]<.25){x0=y0=0;x1=o.W;y1=o.H;break}const sx=o.W/2+F*q[0]/q[2],sy=o.H/2-F*q[1]/q[2];x0=Math.min(x0,sx);x1=Math.max(x1,sx);y0=Math.min(y0,sy);y1=Math.max(y1,sy)}
   x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(o.W,Math.ceil(x1));y1=Math.min(o.H,Math.ceil(y1));if(x1-x0<2||y1-y0<2)return{bos:1};
-  const s=Math.min(o.oran*(kad>1?.7:1),2000/Math.max(x1-x0,y1-y0)),w=Math.ceil((x1-x0)*s),h=Math.ceil((y1-y0)*s),c=oz.domElement;if(c.width<w||c.height<h)oz.setSize(Math.max(c.width,Math.ceil(w/128)*128),Math.max(c.height,Math.ceil(h/128)*128),false);
+  const s=olc_(Math.min(o.oran,1.75),x1-x0,y1-y0),w=Math.ceil((x1-x0)*s),h=Math.ceil((y1-y0)*s),c=oz.domElement;tuvalBoy(w,h);
   // goz: at orijinde
   const n=.12*MT,L=n/F;PK.projectionMatrix.makePerspective((x0-o.W/2)*L,(x1-o.W/2)*L,(o.H/2-y0)*L,(o.H/2-y1)*L,n,60*MT);PK.projectionMatrixInverse.copy(PK.projectionMatrix).invert();
   const sg=V(E.ca,0,E.sa),yk_=V(-E.sa*E.sp,E.cp,E.ca*E.sp),il=V(E.sa*E.cp,E.sp,-E.ca*E.cp),P=V((E.x-o.x)*MT,E.y*MT,-(E.z-o.z)*MT);PK.matrixAutoUpdate=false;PK.matrix.makeBasis(sg,yk_,il.clone().negate()).setPosition(P);PK.matrixWorldNeedsUpdate=true;PK.updateMatrixWorld(true);PK.matrixWorldInverse.copy(PK.matrixWorld).invert();
@@ -1068,11 +1104,12 @@ export function atli(o){
   AT.adam.rotation.y=o.yon??Math.PI;let el=null;
   if(A){if(A.adam.parent!==os)os.add(A.adam);const by=AT.adam.rotation.y,th=k.yon==='biz'?Math.atan2(P.x,P.z):by-k.yon,fi=Math.atan2(Math.sin(by-th),Math.cos(by-th)),f2=clamp(fi,-2.1,2.1);atDur(AT,o.ph,o.bob,o.sakin);A.adam.position.set(0,(.83+o.bob)*MT,0);A.adam.rotation.y=by-f2;A.adam.updateMatrixWorld(true);el=binDur(A,AT,k.p,f2)}
   atDur(AT,o.ph,o.bob,o.sakin,el,o.guc);
-  const az=Math.atan2(P.x,P.z),sc=OG.shadow.camera;OG.position.set(Math.sin(az-.75)*20,23,Math.cos(az-.75)*20);OG.target.position.set(0,7,0);OD.position.set(P.x*.8,9,P.z*.8);OG.castShadow=!kad&&h>200;sc.left=sc.bottom=-12;sc.right=sc.top=12;sc.updateProjectionMatrix();
+  const az=Math.atan2(P.x,P.z),sc=OG.shadow.camera;OG.position.set(Math.sin(az-.75)*20,23,Math.cos(az-.75)*20);OG.target.position.set(0,7,0);OD.position.set(P.x*.8,9,P.z*.8);OG.castShadow=false;sc.left=sc.bottom=-12;sc.right=sc.top=12;sc.updateProjectionMatrix();
   if(k?.p.beyaz)A.adam.traverse(m=>{if(m.material){BY.set(m,m.material);m.material=BEYAZ}});
   os.overrideMaterial=null;oz.setViewport(0,0,w,h);oz.setScissor(0,0,w,h);oz.render(os,PK);
   for(const[m,t]of BY)m.material=t;BY.clear();sc.left=sc.bottom=-7;sc.right=sc.top=7;sc.updateProjectionMatrix();AT.adam.visible=false;
   const nokta=v=>{v.project(PK);return[x0+(v.x+1)/2*(x1-x0),y0+(1-v.y)/2*(y1-y0)]};let namlu=null,puro=null;
   if(A){A.adam.updateMatrixWorld(true);namlu=nokta(A.namlu.clone().applyMatrix4(mA.copy(A.KEM.silah.matrixWorld).multiply(mB.makeTranslation(1.42,-3.86,-.3)).multiply(SMd)));if(A.puro)puro=nokta(A.puro.clone().sub(A.KEM.bas.userData.w).applyMatrix4(A.KEM.bas.matrixWorld));A.adam.position.set(0,0,0);A.adam.rotation.y=0;A.adam.updateMatrixWorld(true)}
-  return{c,sy:c.height-h,w,h,x0,y0,x1,y1,namlu,puro};
+  return{c,sy:c.height-h,w,h,x0,y0,x1,y1,namlu,puro,tam:x0>0&&y0>0&&x1<o.W&&y1<o.H};
 }
+dene.atlar=()=>AHIR;

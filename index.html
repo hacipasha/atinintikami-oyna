@@ -225,7 +225,7 @@ body:has(#menu:not([hidden])>#prof:not([hidden])) #cb:not(.up){top:78px;bottom:a
 .sub{font-size:14px}.sub small{display:block;margin-top:5px;font-size:13px;color:#e8c3a6}
 #red{position:fixed;inset:0;background:#d8412f;opacity:0;pointer-events:none}
 /* Saloon: one room, 900 by 560, as tall as the screen allows and scrolled sideways. People stand on it in percents. */
-#inngo small{display:block;margin-top:1px;font-size:11px;line-height:1.1;font-weight:400;color:#7ddc8a}
+#tabs small{display:block;margin-top:1px;font-size:11px;line-height:1.1;font-weight:400;color:#7ddc8a}
 /* The one you tapped stands on the sheet, as you do over your own profile; the street clears for them. */
 #cbig{position:fixed;left:50%;width:240px;margin-left:-120px;z-index:4;pointer-events:none}body:has(#card:not([hidden])) :is(#town>*,#rank){visibility:hidden}#rank:not([hidden])~#card .stats{grid-template-columns:repeat(2,minmax(0,1fr))}#card.view #cg{display:none}#card.view .two{grid-template-columns:1fr}body:has(:is(#town,#rank):not([hidden])) #card{box-shadow:none}body:has(#card:not([hidden])) #inn>:is(h1,#innx){visibility:hidden}
 @media(max-height:640px){.wanted canvas{height:64px}.wanted>div:nth-child(2) canvas{height:86px}.wanted{padding:10px 14px 8px}#rank h1{margin-top:16px;font-size:24px}#card{gap:9px;padding:14px 18px 14px}#card h2{font-size:28px}#card button{min-height:44px;padding:8px 12px}}
@@ -2260,19 +2260,20 @@ setInterval(seekStep,500);
 const RG={on:false,t0:0,skip:new Map(),used:new Set(),n:0},RGL=[11,25,1,29,8,13,2,33,5,30]; // whose outlines pass by meanwhile
 function rgAra(){
   if(RG.on)return rgDur();
-  withMode(()=>{if(st!=='menu'||tab!=='town')return;if(!lobby){toast('Rastgele rakip için internet bağlantısı gerekiyor.');return}unseek();RG.on=true;RG.t0=Date.now();RG.n=0;here();rgStep()});
+  withMode(()=>{if(st!=='menu')return;if(!lobby){toast('Rastgele rakip için internet bağlantısı gerekiyor.');return}unseek();RG.on=true;RG.t0=Date.now();RG.n=0;here();rgStep()});
 }
 function rgDur(){if(!RG.on)return;RG.on=false;if(lobby)here();rgYaz()}
-function rgYaz(){
-  const b=ROWEL.get('rast')?.b;if(!b)return;const s=Math.floor((Date.now()-RG.t0)/1000),c=b.querySelector('canvas'),v=LIVE.get(c),yaz=(q,t)=>{q=b.querySelector(q);if(q.textContent!==t)q.textContent=t};
+function rgYaz(){ // the search goes on in every tab: the town's button tells it
+  const s=Math.floor((Date.now()-RG.t0)/1000),k=$('tabs').firstElementChild,w=RG.on?'Aranıyor':'';if((k.children[0]?.textContent||'')!==w){k.textContent='Kasaba';if(w){const e=document.createElement('small');e.textContent=w;k.append(e)}}
+  const b=ROWEL.get('rast')?.b;if(!b)return;const c=b.querySelector('canvas'),v=LIVE.get(c),yaz=(q,t)=>{q=b.querySelector(q);if(q.textContent!==t)q.textContent=t};
   b.classList.toggle('ara',RG.on);yaz('em b',RG.on?'Aranıyor':'Rastgele');yaz('u',RG.on?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'Rakip bul');yaz('small',RG.on?'Vazgeç':'Derecesiz');b.setAttribute('aria-label',RG.on?'Rastgele rakip aranıyor, vazgeç':'Rastgele bir oyuncuyla derecesiz düello');
   const l=FOES[RGL[RG.on&&!calm?RG.n%RGL.length:0]].look;if(v&&v.f.look!==l){v.f.look=l;if(c.clientWidth)portrait(c)}
 }
 function rgStep(){
-  if(!RG.on)return;if(st!=='menu'||tab!=='town'||TQ||BQ||SEEK.on)return rgDur();
+  if(!RG.on)return;if(st!=='menu'||TQ||BQ||SEEK.on)return rgDur();
   if(!lobby){rgDur();toast('Bağlantı koptu.');return}
   RG.n++;rgYaz();
-  const now=Date.now(),go=(c,code,host)=>{RG.on=false;RG.used.add(c.peer+code);card=null;invite=null;rgYaz();here();toast('');joinRoom(code,host?{peer:c.peer,name:c.name}:null,null,c)};
+  const now=Date.now(),go=(c,code,host)=>{RG.on=false;RG.used.add(c.peer+code);card=null;invite=null;rgYaz();for(const i of['evs','set','tows','dost'])$(i).hidden=true;engOpen=false;here();toast('');joinRoom(code,host?{peer:c.peer,name:c.name}:null,null,c)};
   const call=crowd.find(c=>c.crg&&c.to===meId&&c.code&&!RG.used.has(c.peer+c.code));if(call)return go(call,call.code,false);
   if(now-RG.t0<1500||document.hidden||!meId)return;
   const L=[{peer:meId},...crowd.filter(c=>c.rn&&!c.mine&&!c.busy&&!c.to&&!(RG.skip.get(c.peer)>now))].sort((a,b)=>a.peer<b.peer?-1:1),i=L.findIndex(c=>c.peer===meId);
@@ -7886,7 +7887,7 @@ requestAnimationFrame(frame);
 if(!onClaude){
   let asked=0;
   const fresh=async()=>{
-    if(document.hidden||Date.now()-asked<2e4||SEEK.on||st!=='menu'&&gate!=='name'||gate&&(gate!=='name'||$('ln').value)||net||duo||TQ||BQ||invite||fit||!$('chat').hidden||!$('dost').hidden)return;asked=Date.now();
+    if(document.hidden||Date.now()-asked<2e4||SEEK.on||RG.on||st!=='menu'&&gate!=='name'||gate&&(gate!=='name'||$('ln').value)||net||duo||TQ||BQ||invite||fit||!$('chat').hidden||!$('dost').hidden)return;asked=Date.now();
     try{
       const at=(await fetch(location.pathname,{method:'HEAD',cache:'no-store'})).headers.get('last-modified'),mine=Date.parse(document.lastModified);
       if(at&&Date.parse(at)-mine>2000&&sessionStorage.getItem('duel-new')!==at&&st==='menu'&&!net&&!duo){sessionStorage.setItem('duel-new',at);location.reload()}

@@ -381,7 +381,7 @@ body:has(#login:not([hidden])) #cb{display:none}
 .ylr .ylm .ylk{position:absolute;width:20.8%;height:auto;transform:translate(-50%,-92%);pointer-events:none}
 .yld{position:absolute;transform:translate(-50%,-50%);width:54px;height:54px;min-height:0;padding:0;border-radius:50%;background:#4a2433;border:4px solid #1d0c15;box-shadow:0 4px 0 #1d0c15;display:grid;place-items:center;overflow:visible;touch-action:pan-y;opacity:1!important}.yld b{font:400 20px Bevan,serif;color:#cfa9a0}.yld.buyuk{width:70px;height:70px}.yld.buyuk b{font-size:27px}
 .yld span{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);background:#1d0c15;color:#ffd98a;font:700 13px Bitter,serif;padding:2px 8px;border-radius:6px;white-space:nowrap}.yld em{font-style:normal;color:#8fd0c4}
-.yld.aldi{background:#2f6f78}.yld.aldi b{color:#dff4ee}.yld.hazir{background:#ffc65c}.yld.hazir b{color:#4a1c28}.yld.hazir span{background:#d8412f;color:#fff}
+.yld:active{transform:translate(-50%,-50%);box-shadow:0 1px 0 #1d0c15}.yld.aldi{background:#2f6f78}.yld.aldi b{color:#dff4ee}.yld.hazir{background:#ffc65c}.yld.hazir b{color:#4a1c28}.yld.hazir span{background:#d8412f;color:#fff}
 @media(prefers-reduced-motion:no-preference){.yld.hazir{animation:ylh 1.300s ease-in-out infinite}@keyframes ylh{50%{box-shadow:0 4px 0 #1d0c15,0 0 0 9px #ffc65c55}}}
 .yolb{width:100%;display:flex;align-items:center;gap:12px;text-align:left}
 #yfot{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px}#yfot[hidden]{display:none}
@@ -1967,7 +1967,7 @@ function wardrobe(){
   const n=KEYS.indexOf(part),look=tryOn?now.map((v,i)=>i===n?tryOn[1]:v):now;
   const L=PART[part].i.map((x,i)=>[x,i]).filter(([x,i])=>!KALKTI[part+i]&&(shop?x[1]||part==='wep':has(part,i)));if(shop)L.sort((a,b)=>a[0][1]-b[0][1]); // cheapest first
   $('items').innerHTML=L.map(([x,i])=>`<button data-i="${i}" aria-pressed="${part==='gear'?tryOn?.[1]===i:look[n]===i}">${part==='gear'?adet(P[GEARS[i]]):'<canvas></canvas>'}<span class="iad">${x[0]}</span>${shop?`<small>${part==='gear'?x[1]+' altın':has(part,i)?(now[n]===i?(P.look[n]!==i?'Seçili':part==='wep'?'Elinde':'Üstünde'):x[1]?'Sende':'Ücretsiz'):x[1]+' altın'}</small>`:''}</button>`).join('');
-  // a suit has its own tie and trousers: these are tried on without it
+  // a suit has its own tie and trousers: the small pictures show these without it, the man himself keeps his coat on
   const tk=TAKIM[it(look,'coat')[3]],ck=KEYS.indexOf('coat'),soy=l=>TAKIM[it(l,'coat')[3]]&&giy(l,part)!==it(l,part)?l.map((v,m)=>m===ck?0:v):l,gizli=tk&&soy(look)!==look;
   adSigdir();L.forEach(([x,i],j)=>thumb($('items').children[j].querySelector('canvas'),soy(now.map((v,m)=>m===n?i:v)),i));
   const buy=$('buy'),x=tryOn&&PART[part].i[tryOn[1]];
@@ -1979,8 +1979,8 @@ function wardrobe(){
     $('wn').innerHTML=`<b>${x[0]}</b>${part==='gear'?(lack>0?lack+' altın eksik':x[2]):part==='wep'?x[2]+(!own&&lack>0?'<br>'+lack+' altın eksik':''):!own&&lack>0?lack+' altın eksik':''}`}
   else $('wn').textContent=shop?(part==='wep'?'Güçleri denk: altıpatlar seri atar, çifte sert vurur.':part==='gear'?'Her kullanışta bir tane eksilir. Düelloda sol alttaki heybeye dokun.':'Denemek için birine dokun. Altını düelloda kazanırsın.'):'Beğendiğini seç, sonra Kaydet’e dokun. Yenileri dükkânda.'+(part==='wep'?' Şu an: '+it(look,'wep')[2]+'.':'');
   const not_=gizli?'Takım elbiseyle görünmez.':part==='coat'&&tk&&tryOn&&(own||lack<=0)?(tk.yelek?'Yeleği ve pantolonuyla.':'Pantolonuyla birlikte.'):'';
-  if(not_){if(shop&&x&&lack<=0||shop&&x&&own)$('wn').innerHTML=`<b>${x[0]}</b>`+not_;else if(!shop)$('wn').textContent=not_}
-  sprite($('big'),{look:soy(look),up:part==='gun'?1:0});
+  if(not_){if(shop&&x&&(gizli||lack<=0||own))$('wn').innerHTML=`<b>${x[0]}</b>`+(!own&&lack>0?lack+' altın eksik. ':'')+not_;else if(!shop)$('wn').textContent=not_}
+  sprite($('big'),{look,up:part==='gun'?1:0});
 }
 // A cowboy's lasso: the open loop, its knot and the tail, on a 48 by 48 square.
 function ropeArt(){
@@ -4615,7 +4615,7 @@ return function(C){
   for(const z of C.gold?[-3.9,0,3.9]:C.w.map(q=>q+1.1).filter(q=>q<b-.6)){const p=at3(9,3.15,z);if(p){hale('#ffcf80',p[0],p[1],.9*p[2]);cizgi3('#1a0e14',.03,[[9,3.8,z],[9,3.3,z]]);nokta('#fff2c8',9,3.18,z,.09)}}
   trenHoles(m=>m.C===C&&m.back);if(C.gold)trenSafe();
   for(const f of TREN.B.filter(f=>f.car===C).sort((a,b)=>b.x-a.x))trenMan(f,f.x,TR.floor,f.z);
-  for(const z of C.w)for(const m of[-1,1])drape3(C,z,m,x+.05);
+  for(const z of C.w)for(const m of[-1,1])drape3(C,z,m,x+.01);
   tail();yuzKapla(x,a,b,f,h,holes);
   // kusaklar
   const bol=C.gold?[[a,TR.door[0]-.08],[TR.door[1]+.08,b]]:[[a,b]];
@@ -4635,41 +4635,49 @@ return function(C){
 };
 })();
 // The strongbox stands in the open door. It is hit where it is seen.
-// ---- Curtains: the same cloth seen from both sides. Every bullet leaves a ragged hole with a slit under it;
-// a curtain hit often loses its lower half, then hangs from the rail in rags.
-const drapeOf=(C,z,m)=>(TREN.drapes||={})[TCARS.indexOf(C)+'|'+z+'|'+m]||={hits:0,holes:[],cut:0,seed:Math.abs(z*7.3+m*3.1)};
+// ---- Curtains: the same cloth seen from both sides. Its outer edge runs on behind the frame, so nothing shows between them
+// from any side. Every bullet leaves a torn hole with a slit under it, right where it went through; the third hit on a curtain
+// tears off what hangs below that bullet, the sixth takes most of the rest. The rail is left with rags.
+const drapeOf=(C,z,m)=>(TREN.drapes||={})[TCARS.indexOf(C)+'|'+z+'|'+m]||={hits:0,holes:[],cut:0,low:0,seed:Math.abs(z*7.3+m*3.1)};
 const drapeW=y=>{const [a,b]=TR.win,q=clamp((b-y)/(b-a),0,1);return q<.55?.33-(.33-.15)*Math.sin(q/.55*1.5708):.15+.1*Math.sin((q-.55)/.45*1.5708)};
-function drape3(C,z0,m,x,tracked=true){
+const drapeX=()=>TR.x0+(TREN.side==='at'?.01:.11); // the plane it hangs in: just behind the wall, or on the frame inside
+// its width at a height as the wind has it now
+const drapeNow=(Q,y)=>{const l=Q.cut?2.6:1,t=TREN.t;return drapeW(y)+(calm?0:(Math.sin(t*2.6+Q.seed+y*3)*.018+Math.sin(t*7+Q.seed*2-y*8)*.007*l)*(TR.win[1]-y)*l)};
+function drape3(C,z0,m,x,tracked=true,ext=.12){
   const T=TREN,Q=tracked?drapeOf(C,z0,m):{holes:[],hits:0,cut:0,seed:1},[yb,yt]=TR.win,o=z0+m*TR.half,p=at3(x,2.6,o);if(!p||p[0]<-p[2]||p[0]>W+p[2])return;
-  const loose=Q.cut?2.6:1,wind=y=>calm?0:(Math.sin(T.t*2.6+Q.seed+y*3)*.018+Math.sin(T.t*7+Q.seed*2-y*8)*.007*loose)*(yt-y)*loose,at=(a,y)=>[x+(calm?0:Math.sin(T.t*3+y*4+a*5+Q.seed)*.012*loose*(yt-y)),y,o-m*(drapeW(y)*a+wind(y)*a)];
-  const low=Q.cut===2?2.86:Q.cut?2.5:yb+.08,edge=[],N=9;
-  for(let i=0;i<=N;i++)edge.push(at(1,yt-(yt-low)*i/N));
-  const rag=Q.cut?9:6;for(let i=1;i<=rag;i++){const a=1-i/rag,j=Q.cut?(i%2?-.12-.1*seed(Q.seed+i):.06*seed(Q.seed+i+9)):(i%2?-.025:0);edge.push(at(Math.max(0,a),low+j))}edge.push(at(0,yt));
-  const ring=(h,s)=>{const o=[];for(let i=0;i<11;i++){const a=i/11*6.2832+h.q,l=h.r*s*(1+.34*Math.sin(i*2.7+h.q*5)),slit=Math.sin(a)<-.9?h.slit:0;o.push(at(h.a+Math.cos(a)*l/drapeW(h.y)*(slit?.35:1),h.y+Math.sin(a)*l-slit))}return o},H=Q.holes.filter(h=>h.y>low+.03);
-  g.fillStyle='#a3302a';g.beginPath();trace(edge);for(const h of H)trace(ring(h,1));g.fill('evenodd');
-  // folds, hem and tie follow the cloth and stop at the holes
-  g.save();g.beginPath();trace(edge);for(const h of H)trace(ring(h,1));g.clip('evenodd');
-  for(const [a,b,c] of[[.16,.3,'#7a2024'],[.48,.6,'#7a2024'],[.8,.9,'#8a2622'],[.34,.42,'#c04a3c'],[.66,.72,'#c04a3c']])face3(c,...[0,1,2,3,4,5,6].map(i=>at(a,yt-(yt-low)*i/6)),...[6,5,4,3,2,1,0].map(i=>at(b,yt-(yt-low)*i/6)));
-  if(!Q.cut){face3('#ffc65c',at(0,2.53),at(1.1,2.53),at(1.1,2.47),at(0,2.47));face3('#ffc65c',at(0,low+.05),at(1.1,low+.05),at(1.1,low+.02),at(0,low+.02))}
+  const loose=Q.cut?2.6:1,at=(a,y)=>[x+(calm?0:Math.sin(T.t*3+y*4+a*5+Q.seed)*.012*loose*(yt-y)*Math.max(0,a)),y,o-m*(a<0?-ext:drapeNow(Q,y)*a)];
+  const low=Q.cut?Q.low:yb+.08,edge=[],N=9;
+  edge.push(at(-1,yt+.05),at(1,yt+.05));for(let i=0;i<=N;i++)edge.push(at(1,yt-(yt-low)*i/N));
+  // the hem, or strips of uneven length where it was torn off
+  const rag=Q.cut?12:6;for(let i=1;i<=rag;i++){const a=1-i/rag,j=Q.cut?(i%2?-.05-.11*seed(Q.seed+i):.02+.05*seed(Q.seed+i+9)):(i%2?-.025:0);edge.push(at(Math.max(0,a),low+j))}edge.push(at(-1,low));
+  const ring=h=>{const o=[];for(let i=0;i<16;i++){const a=i/16*6.2832,l=h.r*(1+(i%2?.2:-.12)+.14*Math.sin(i*2.7+h.q*5)),u=(Math.max(0,-Math.sin(a)-.7)/.3)**3;o.push(at(Math.max(0,h.a+Math.cos(a)*l*.85*(1-.5*u)/drapeW(h.y)),h.y+Math.sin(a)*l*1.15-h.slit*u))}return o},D_=Q.holes.filter(h=>h.y>low+.03).map(h=>[h,ring(h)]);
+  // a hole is cut out of all that is painted; one clip after another, so that holes may meet and may bite into the edge
+  g.save();for(const [,R] of D_){g.beginPath();g.rect(-9,-9,W+18,H+18);trace(R);g.clip('evenodd')}
+  g.fillStyle='#a3302a';g.beginPath();trace(edge);g.fill();g.beginPath();trace(edge);g.clip();
+  const ys=yt+.05,yl=low-(Q.cut?.17:.03);
+  for(const [a,b,c] of[[.16,.3,'#7a2024'],[.48,.6,'#7a2024'],[.8,.9,'#8a2622'],[.34,.42,'#c04a3c'],[.66,.72,'#c04a3c']])face3(c,...[0,1,2,3,4,5,6].map(i=>at(a,ys-(ys-yl)*i/6)),...[6,5,4,3,2,1,0].map(i=>at(b,ys-(ys-yl)*i/6)));
+  for(const [y,h] of[[2.47,.06],...(Q.cut?[]:[[low+.02,.03]])])if(y>low)face3('#ffc65c',at(-1,y+h),at(1.1,y+h),at(1.1,y),at(-1,y));
+  // frayed lips, and threads that hang into the hole
+  if(D_.length&&p[2]>40){const e=p[2];g.lineCap=g.lineJoin='round';
+    for(const [,R] of D_){g.strokeStyle='#5c161c';g.lineWidth=Math.max(.8,.014*e);g.beginPath();trace(R);g.stroke();g.strokeStyle='#dc8a74';g.lineWidth=Math.max(.4,.005*e);g.beginPath();trace(R);g.stroke()}}
   g.restore();
-  // threads round a hole
-  g.strokeStyle='#c8604f';g.lineWidth=Math.max(.6,.006*p[2]);g.lineCap='round';g.beginPath();
-  for(const h of H){const R=ring(h,1).map(q=>at3(...q));if(R.some(q=>!q))continue;for(let i=0;i<R.length;i++){const q=R[i],c=at3(...at(h.a,h.y));if(!c)break;g.moveTo(q[0],q[1]);g.lineTo(q[0]+(c[0]-q[0])*(.2+.25*(i%3)),q[1]+(c[1]-q[1])*.25+.012*p[2])}}
-  if(Q.cut)for(let i=0;i<8;i++){const a=(i+.5)/8,q=at3(...at(a,low+.01)),e=at3(...at(a+.05*Math.sin(i*2),low-.1-.07*seed(Q.seed+i*3)));if(q&&e){g.moveTo(q[0],q[1]);g.lineTo(e[0],e[1])}}
-  g.stroke();
+  if(p[2]>40){g.save();g.strokeStyle='#d07a66';g.lineWidth=Math.max(.6,.006*p[2]);g.lineCap='round';g.beginPath();
+    const ip=(a,y,l,n)=>{if(a<0||a>1)return;const q=at3(...at(a,y)),e=at3(...at(a,y-l)),s=calm?0:Math.sin(T.t*5+n)*.012*p[2];if(q&&e){g.moveTo(q[0],q[1]);g.quadraticCurveTo(q[0]+(e[0]-q[0])*.5+s,(q[1]+e[1])/2,e[0]+s*2,e[1])}};
+    for(const [h] of D_)for(const n of[-1,0,1])ip(h.a+n*h.r*.45/drapeW(h.y),h.y+h.r*(n?.75:1),h.r*(.7+.8*seed(h.q*9+n)),h.q+n);
+    if(Q.cut)for(let i=0;i<4;i++)ip((i+.7)/4.6,low,.08+.08*seed(Q.seed+i*3),i*2);
+    g.stroke();g.restore()}
 }
-function drapeHit(C,y,z){
-  const w=C.w.find(q=>Math.abs(z-q)<TR.half);if(w===undefined||y<TR.win[0]||y>TR.win[1])return false;const m=z<w?-1:1,a=(w+m*TR.half-z)*m/drapeW(y);if(a<0||a>1)return false;
-  const Q=drapeOf(C,w,m),low=Q.cut===2?2.86:Q.cut?2.45:0;if(y<low)return false;
-  Q.hits++;Q.holes.push({a:clamp(a,.12,.88),y,r:rnd(.026,.04),q:rnd(0,6),slit:rnd(.05,.2)});if(Q.holes.length>9)Q.holes.shift();
+function drapeHit(C,y,z,big=1){
+  const w=C.w.find(q=>Math.abs(z-q)<TR.half);if(w===undefined||y<TR.win[0]||y>TR.win[1])return false;const m=z<w?-1:1,Q=drapeOf(C,w,m),a=(w+m*TR.half-z)*m/drapeNow(Q,y);if(a<0||a>1||y<(Q.cut?Q.low:TR.win[0]+.06))return false;
+  Q.hits+=big;Q.holes.push({a,y,r:rnd(.03,.044)*(big<1?.75:1),q:rnd(0,6),slit:rnd(.05,.17)*big});if(Q.holes.length>12)Q.holes.shift();
   const bits=(n,s,Y)=>{if(!calm)for(let i=0;i<n;i++)TREN.chips.push({k:'cloth',p:[TR.x0,Y??y,z],v:[rnd(-.8,.8),rnd(-.2,1),rnd(-2.6,-.6)],t:0,life:rnd(.9,1.7),s:s*rnd(.6,1.2),a:rnd(0,6),c:i%2?'#a3302a':'#c04a3c'})};
-  bits(4,.03);if(!Q.cut&&Q.hits>=3){Q.cut=1;bits(3,.14,2.35)}else if(Q.cut===1&&Q.hits>=6){Q.cut=2;bits(3,.12,2.65)}
+  bits(big<1?2:4,.03);if(!Q.cut&&Q.hits>=3){Q.cut=1;Q.low=clamp(y,2.35,2.78);bits(3,.14,(TR.win[0]+Q.low)/2)}else if(Q.cut===1&&Q.hits>=6){const l=Q.low;Q.cut=2;Q.low=clamp(y,Math.min(2.9,l+.1),2.9);bits(3,.12,(l+Q.low)/2)}
   if(Math.hypot(TR.x0-TV.x,z-TV.z)<14)noise(.09,2600,.12,'bandpass');return true;
 }
 // a stray bullet near somebody at a window goes through the cloth beside him
 const drapeStray=(C,z)=>{const w=C.w.find(q=>Math.abs(z-q)<TR.half+.3);if(w===undefined)return false;const y=rnd(2.25,3),m=Math.random()<.5?-1:1;return drapeHit(C,y,w+m*(TR.half-drapeW(y)*rnd(.15,.85)))};
 // where the bullet of the player crosses the wall of the wagon
-function drapeShot(X,Y){const u=(X-W/2)/TV.F,v=(H/2-Y)/TV.F,f=TV.cp-v*TV.sp,d=[u*TV.ca+f*TV.sa,v*TV.cp+TV.sp,f*TV.ca-u*TV.sa],s=(TR.x0-TV.x)/d[0];if(!(s>0))return;const y=TV.y+d[1]*s,z=TV.z+d[2]*s,C=TCARS.find(C=>z>C.z[0]&&z<C.z[1]);if(C&&(TREN.side==='at'||C===TREN.P.car))drapeHit(C,y,z)}
+function drapeShot(X,Y,big=1){const u=(X-W/2)/TV.F,v=(H/2-Y)/TV.F,f=TV.cp-v*TV.sp,d=[u*TV.ca+f*TV.sa,v*TV.cp+TV.sp,f*TV.ca-u*TV.sa],s=(drapeX()-TV.x)/d[0];if(!(s>0))return;const y=TV.y+d[1]*s,z=TV.z+d[2]*s,C=TCARS.find(C=>z>C.z[0]&&z<C.z[1]);if(C&&(TREN.side==='at'||C===TREN.P.car))drapeHit(C,y,z,big)}
 function trenSafe(){
   const T=TREN,x=TR.safeX,z0=-1.05,z1=.2,y0=TR.floor,y1=2.35,q=1-T.safe/TR.safe,hot=T.safeHit>0,ym=(y0+y1)/2,open=q<.55?0:q<1?.15+(q-.55)*1.9:1.9;
   T.gate=(T.gate||0)+(open-(T.gate||0))*.12;const G=T.gate,cs=Math.cos(G),sn=Math.sin(G),u0=z0+.1,wd=z1-z0-.2,sag=q>.75?(q-.75)*.22:0,shake=hot&&!calm?Math.sin(T.t*90)*.012*T.safeHit:0;
@@ -4986,9 +4994,11 @@ function trenRoom(){
     g.fillStyle='#8a5238';g.beginPath();trace([[q,f,a],[q,h,a],[q,h,b],[q,f,b]]);for(const z of wn)trace([[q,y0,z-w],[q,y1,z-w],[q,y1,z+w],[q,y0,z+w]]);if(door)trace([[q,f,D0[0]],[q,D0[2],D0[0]],[q,D0[2],D0[1]],[q,f,D0[1]]]);g.fill('evenodd');
     const e=q-s*.02;wallS('#5e3226',e,a,b,f,1.72);wallS('#c9a24e',e-s*.005,a,b,1.72,1.77);if(door)for(const z of[D0[0]-.1,D0[1]])wall('#4a2433',e-s*.02,z,z+.1,f,D0[2]+.08);if(door)wall('#4a2433',e-s*.02,D0[0]-.1,D0[1]+.1,D0[2],D0[2]+.08);for(let z=a+.35;z<b;z+=.7)if(!door||z<D0[0]-.1||z>D0[1]+.05)wall('#4a2433',e-s*.004,z,z+.03,f+.12,1.66);wall('#5e3226',e,a,b,3.42,h);wall('#c9a24e',e-s*.005,a,b,3.4,3.43);
     for(const z of wn){
-      const A=e-s*.03;wall('#4a2433',A,z-w-.07,z-w,y0-.05,y1+.06);wall('#4a2433',A,z+w,z+w+.07,y0-.05,y1+.06);wall('#4a2433',A,z-w-.07,z+w+.07,y1,y1+.07);
+      // the frame is a box on the wall: its sides close the gap to the wall when seen from the side
+      const A=e-s*.03;for(const m of[-1,1])for(const v of[w,w+.07])ends(v===w?'#5e3226':'#3a1c28',z+m*v,q,A,y0-.05,y1+.07);
       flat3('#a5673f',y0,q,q-s*.16,z-w-.1,z+w+.1);wall('#6b3a2c',q-s*.16,z-w-.1,z+w+.1,y0-.08,y0);
-      for(const m of[-1,1])drape3(C,z,m,A,s<0);
+      for(const m of[-1,1])drape3(C,z,m,A,s<0,.06);
+      wall('#4a2433',A,z-w-.07,z-w,y0-.05,y1+.06);wall('#4a2433',A,z+w,z+w+.07,y0-.05,y1+.06);wall('#4a2433',A,z-w-.07,z+w+.07,y1,y1+.07);
       wall('#7a2024',A-s*.004,z-w,z+w,y1-.13,y1);
     }
   }
@@ -5120,7 +5130,7 @@ function trenFire(w){
   for(let i=0;i<(w.pellets||1);i++){
     const a=rnd(0,7),q=w.spread?w.spread*Math.sqrt(Math.random()):0,x=J[0]+Math.cos(a)*q,y=J[1]+Math.sin(a)*q,SX=W/2+x*k,SY=H/2-y*k,h=trenAim(SX,SY);
     if(h?.safe){safe+=w.dmg.body}else if(h){got.set(h.f,(got.get(h.f)||0)+w.dmg[h.p]*(h.p==='head'?1+mine(3)*.02:1));head||=h.p==='head';const q=trenRay(SX,SY),e=h.d/Math.hypot(1,0),z=q?Math.min(1,e/Math.max(e,q.s)):1;trenWound(h.f,h.X,h.Y,h.p,w,q&&[TV.x,TV.y,TV.z].map((v,j)=>v+(q.p[j]-v)*z))}
-    drapeShot(SX,SY);if(!h||h.safe)trenMark(trenRay(SX,SY),w.pellets?.72:1);
+    drapeShot(SX,SY,w.pellets?.5:1);if(!h||h.safe)trenMark(trenRay(SX,SY),w.pellets?.72:1);
   }
   if(T.net)netShot(got,safe);
   let sum=0;for(let [f,v] of got){v=Math.round(v);sum+=v;trenHurt(f,v,true)}

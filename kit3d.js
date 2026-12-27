@@ -26,7 +26,8 @@ FINISH.push({yilan:1,m:v=>{const q=1.02*v**1.080;return[q*.74,q*.78,q*.92]},w:v=
 }
 const $=i=>document.getElementById(i);
 const cv=$('c');
-let g=cv.getContext('2d');
+let GL2=null;
+let g=GL2||cv.getContext('2d');
 const D=Math.PI/180;
 const TAKIM={30:{ad:'Siyah Takım',c:'#23222b',kra:'#17161d',yaka:'c',mendil:'#fbf4e6',pa:'#23222b'},
  31:{ad:'Mafya Babası',c:'#26304f',kra:'#a81f2a',yaka:'s',cift:1,cizgi:1,mendil:'#a81f2a',pa:'#26304f',pc:1},
@@ -44,7 +45,7 @@ const K3KIT=()=>({mix,clothPattern,coatArt,newSkirt,rose,beadBand,FINISH,tuval(c
 const X=d=>W/2+d*k;
 const Y=d=>H*.5-d*k;
 const PATHS=new Map();
-const pathOf=d=>{let q=PATHS.get(d);if(!q){if(PATHS.size>6000)PATHS.clear();PATHS.set(d,q=new Path2D(d))}return q};
+const pathOf=d=>{let q=PATHS.get(d);if(!q){if(PATHS.size>6000)PATHS.clear();PATHS.set(d,q=GL2?Object.assign(new Path2D(d),{d}):new Path2D(d))}return q};
 const GOLD='#ffc65c';
 function clothPattern(cut,S){
     if(cut>29)return takimDesen(S,TAKIM[cut]);

@@ -963,7 +963,7 @@ function hareket(dt,t){
 }
 const boy=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return 0;const d=Math.min(Math.max(devicePixelRatio||1,2),KAT[surT?kat:Math.max(0,kat-1)]);if(w*d!==G_||h*d!==H_){G_=w*d;H_=h*d;cz.setDrawingBufferSize(w,h,d);kam.aspect=w/h;kam.updateProjectionMatrix()}return 1};
 // tam ekran cozunurlugu; telefon yetisemezse bir kademe duser
-const KAT=[2,1.6,1.25];let dur_=0,sayi=0,kat=0,agir=0,katT=0,surT=0;
+const KAT=[3,2.5,2];let dur_=0,sayi=0,kat=0,agir=0,katT=0,surT=0;
 let gor=()=>true;
 function kare(ms){islem=requestAnimationFrame(kare);const t=ms/1000;if(document.hidden||!gor()||!cv.clientWidth){if(!document.hidden){cancelAnimationFrame(islem);islem=0}return}const sur=el.size>0||Math.abs(hiz)>.0015;if(!sur&&t-son<(kat?.06:.03))return;const ge=t-son,dt=Math.min(.05,ge);son=simdi=t;if(sur&&ge<.4){if(!surT){surT=t;agir=.016}else if(t-surT>.15)agir=agir*.93+ge*.07;if(!dene.sabit&&agir>.022&&kat<2&&t-katT>.8){kat++;katT=t;agir=.016;}}else if(!sur&&surT&&t-dur_>.5)surT=0;if(sur)dur_=t;/* dururken bir kademe daha net ve golgeli; donerken golge iki karede bir */const L=gun.shadow;gun.castShadow=!surT||kat<2;L.autoUpdate=!surT;if(surT&&(sayi++&1)===0)L.needsUpdate=true;boy();hareket(dt,t);cz.render(sah,kam)}
 const uyan=()=>{if(!islem)islem=requestAnimationFrame(kare)};
@@ -1149,7 +1149,7 @@ let tx=2,ty=2,tT=0;
 // sahne baslamadan yer acilir: tuval animasyonun ortasinda buyumez
 export function tuvalHazir(w,h){if(ORT||bozuk||!AR)return;if(!oz)kurO();const n=performance.now();if(!tT||n-tT>0)tT=n;tx=Math.max(tx,w);ty=Math.max(ty,h);tuvalBoy(w,h)}
 function tuvalBoy(w,h){if(ORT)return;const c=oz.domElement,n=performance.now(),yuv=v=>Math.ceil(v/128)*128;tx=Math.max(tx,w);ty=Math.max(ty,h);let W=c.width,H=c.height;if(n-tT>4000){if(tT&&yuv(tx)*yuv(ty)<W*H*.6){W=yuv(tx);H=yuv(ty)}tT=n;tx=w;ty=h}W=Math.max(W,yuv(w));H=Math.max(H,yuv(h));if(W!==c.width||H!==c.height){dene.boylar?.push([n|0,w,h,W,H]);oz.setSize(W,H,false)}}
-const olc_=(o,a,b)=>Math.min(o*[1,.8,.62,.54][Math.min(kad,3)],1400/Math.max(a,b));
+const olc_=(o,a,b)=>Math.min(o*[1,1,1,.8][Math.min(kad,3)],1400/Math.max(a,b));
 let kad=0;export const hafif=n=>{kad=n};
 export const hazirmi=k=>!!ODA.get(k)?.ok;
 // birazdan binecek olanlar bellekten atilmaz ve bir kez kucucuk cizilir: ekran karti hepsini onceden tanir, ilk karede takilma olmaz
@@ -1171,7 +1171,7 @@ function cekO(A,p){
   if(A.adam.parent!==os)os.add(A.adam);for(const v of ODA.values())v.a.adam.visible=v.a===A;dur(A,p);
   kup.visible=p.K.kadeh>.3;if(kup.visible){const q=V(1.5,4.1,.12).sub(A.KEM.bilekL.userData.w).applyMatrix4(A.KEM.bilekL.matrixWorld);kup.position.copy(q).add(V(-.05,-.35,.1));kup.rotation.set(0,0,Math.max(0,p.K.kadeh-1)*1.1)}
   const az=p.geri?Math.PI:p.yan?-(p.dir||1)*Math.PI/2:0,cx=Math.sin(az),cz_=Math.cos(az);ok.left=x0/10;ok.right=x1/10;ok.top=y1/10-6;ok.bottom=y0/10-6;ok.updateProjectionMatrix();ok.position.set(cx*30,6,cz_*30);ok.up.set(0,1,0);ok.lookAt(0,6,0);
-  OG.position.set(Math.sin(az-.75)*15,15.5,Math.cos(az-.75)*15);OG.target.position.set(p.K.dus?-cz_*2:0,5,0);OD.position.set(cx*20,8,cz_*20);OG.castShadow=!kad&&!!p.golge;
+  OG.position.set(Math.sin(az-.75)*15,15.5,Math.cos(az-.75)*15);OG.target.position.set(p.K.dus?-cz_*2:0,5,0);OD.position.set(cx*20,8,cz_*20);OG.castShadow=kad<3&&!!p.golge;
   if(p.gozsuz)for(const q of[...A.goz,...A.kapak])q.visible=false;os.overrideMaterial=p.beyaz?BEYAZ:null;const son=cizdir(ok,w,h);
   const nokta=v=>{v.project(ok);return[x0+(v.x+1)/2*(x1-x0),y0+(v.y+1)/2*(y1-y0)]};
   return{...son,namlu:nokta(A.namlu.clone().applyMatrix4(mA.copy(A.KEM.silah.matrixWorld).multiply(mB.makeTranslation(1.42,-3.86,-.3)).multiply(SMd))),puro:A.puro?nokta(A.puro.clone().sub(A.KEM.bas.userData.w).applyMatrix4(A.KEM.bas.matrixWorld)):null};
@@ -1189,9 +1189,10 @@ export function atHazir(c,hep){let a=AHIR.get(c),pk=0;if(!a){if(IS){const n='at'
 export const atVar=c=>!!AHIR.get(c)?.ok;
 // bacak eklemleri (x,y,z): on = omuz-diz-topuk-toynak, arka = kalca-diz-incik eklemi-topuk-toynak
 const AT_EK={on:[[.13,1.12,.5],[.145,.64,.504],[.147,.18,.496],[.147,.085,.53]],ar:[[.12,1.2,-.6],[.15,.94,-.47],[.142,.61,-.735],[.142,.2,-.718],[.142,.09,-.68]]};
+// Dortnalda bir tur ADIM_M metre yol alir: basan ayak yerde kaymaz (2*uz/d = ADIM_M, on ve arka ayri).
 // ---- yuruyus. Bir tur (0..1): her ayak once yere basar ve geriye kayar, sonra kalkip one uzanir
 const BSM={ // u: basis anlari, d: yerde kalma payi
-  dort:{RL:0,RR:.11,FL:.4,FR:.54,d:.25},tiris:{RL:0,FR:.02,RR:.5,FL:.52,d:.4}};
+  dort:{RL:0,RR:.11,FL:.38,FR:.51,d:.186,do:.15},tiris:{RL:0,FR:.02,RR:.5,FL:.52,d:.4}};
 // [havadaki an, one-arkaya (0 arka uc, 1 on uc), yukseklik, toynagin donusu, incigin acisi (arka)]
 const HAV={on:[[0,0,0,.35],[.12,-.09,.16,1.0],[.34,.24,.5,1.75],[.56,.7,.52,1.3],[.76,1.06,.3,.35],[.9,1.1,.1,-.12],[1,1,0,0]],
   ar:[[0,0,0,.5,-.8],[.13,-.07,.17,1.15,-1.2],[.36,.26,.4,1.35,-1.38],[.6,.74,.38,.75,-.75],[.8,1.05,.2,.1,.05],[.92,1.07,.07,-.1,.42],[1,1,0,0,.5]]};
@@ -1211,7 +1212,7 @@ function atDur(A,ph,bob,sakin,el,guc=1){
   // y,z duzleminde: x donusu
   const don=(p,a)=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.cos(a)],g0=[1.2+by,bz],g1=don([1.3-1.2,-.3],gp),sp=[g0[0]+g1[0],g0[1]+g1[1]];
   for(const s of['R','L'])for(const a of['on','ar']){const h=a==='ar',{P,U,A:R}=ATU[a],Y=a+s;if(sakin){const din=h&&s==='R'?ease(.2,.7,Math.sin(ph*.17)):0;ek(Y,-.1*din);if(h){ek(a+'D'+s,.3*din);ek(a+'A'+s,-.3*din)}else ek(a+'A'+s,0);ek(a+'T'+s,.35*din);ek(a+'N'+s,.3*din);KEM[Y].position.set((s==='R'?-1:1)*AT_EK[a][0][0]*MT,(P[0][0]-(h?1.3:1.2))*MT,(P[0][1]+(h?.3:0))*MT);continue}
-    const t=((u-G_[(h?'R':'F')+s])%1+1)%1,d=G_.d,yer=t<d,q=yer?t/d:(t-d)/(1-d),K=HAV[a],uz=(h?tr?.36:.52:tr?.34:.42)*(tr?.5+.5*guc/.55:guc),orta=P[0][1]+(h?.0:.05)-(h&&!tr?.02:0),zf=orta+uz,zb=orta-uz,yk_=tr?.42:1,yuk=yer?Math.sin(q*Math.PI):0;
+    const t=((u-G_[(h?'R':'F')+s])%1+1)%1,d=h?G_.d:G_.do??G_.d,yer=t<d,q=yer?t/d:(t-d)/(1-d),K=HAV[a],uz=(h?tr?.36:.52:tr?.34:.42)*(tr?.5+.5*guc/.55:guc),orta=P[0][1]+(h?.0:.05)-(h&&!tr?.02:0),zf=orta+uz,zb=orta-uz,yk_=tr?.42:1,yuk=yer?Math.sin(q*Math.PI):0;
     // omuz kuregi ayakla birlikte ileri geri oynar
     const ile=(yer?1-q*2:havada(K,q,1)*2-1),kur=h?0:ile*(tr?.03:.075),l0=[P[0][0]-(h?1.3:1.2)-(h?0:Math.abs(ile)*.02),P[0][1]+(h?.3:0)+kur],b_=don(l0,h?gp+sa:gp),o0=h?sp:g0,S=[o0[0]+b_[0],o0[1]+b_[1]],ust=h?gp+sa:gp;
     KEM[Y].position.set((s==='R'?-1:1)*AT_EK[a][0][0]*MT,l0[0]*MT,l0[1]*MT);

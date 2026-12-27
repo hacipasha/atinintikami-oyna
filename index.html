@@ -2164,15 +2164,17 @@ function people(){
     ...townies().map(c=>({...c,on:1,sub:c.mine?'Diğer ekranın':'Seviye '+level(c.xp)})),
     ...HAYAT.sira.slice(0,Math.max(0,CAP-1-townies().length)).map(botu)]; // bots only fill free places
 }
+// people and clothes are drawn dot for dot on the screen of the phone
+const TAMD=()=>clamp(devicePixelRatio||1,2,3);
 function sprite(cv,f,h){
-  const w=cv.clientWidth||cv.offsetWidth,hh=cv.clientHeight,d=Math.min(devicePixelRatio||1,2);
+  const w=cv.clientWidth||cv.offsetWidth,hh=cv.clientHeight,d=TAMD();
   if(!w||!hh)return;
   cv.width=w*d;cv.height=hh*d;f={...f,live:true};LIVE.set(cv,{f,w,hh,d,h});portrait(cv);
 }
 // Standing people breathe: their pictures are repainted in turn, one a frame, and only those in view.
 const LIVE=new Map();let turn=0;
 // The solid picture of everybody who has stood in the street is kept, also for the next visit: it stands in while his model is away.
-const RESIM=new Map(),RESV='5';let resDb=null;
+const RESIM=new Map(),RESV='6';let resDb=null;
 try{const q=indexedDB.open('duel-resim',1);q.onupgradeneeded=()=>q.result.createObjectStore('r');q.onsuccess=()=>{resDb=q.result;try{const t=resDb.transaction('r','readwrite').objectStore('r'),L=[];t.openCursor().onsuccess=e=>{const c=e.target.result;
   if(c){if(c.value.v===RESV&&L.length<120)L.push([c.key,c.value]);else c.delete();c.continue();return}
   for(const[k,v]of L)createImageBitmap(v.b).then(c=>{if(!RESIM.has(k)||RESIM.get(k).ev)RESIM.set(k,{...v,c,b:null});resBoya()}).catch(()=>{})}}catch{}}}catch{}
@@ -2182,7 +2184,7 @@ function resBoya(){if(st!=='menu'&&st!=='duo'||document.hidden||k3Yol>2||perform
 const RESO={k:3723261403,w:166,hh:250,kk:12.040816326530612,d:2,n:8},resOz=()=>{let h=7;for(const c of FOES.map(f=>uc3K(f.look)).join(';'))h=(h*31+c.charCodeAt(0))>>>0;return h};
 function resGetir(){if(!RESO.n||RESO.k!==resOz())return;const i=new Image;i.onload=()=>{const a=RESO.w*RESO.d,b=RESO.hh*RESO.d;FOES.forEach((f,j)=>{const k=uc3K(f.look);if(RESIM.has(k))return;const c=document.createElement('canvas');c.width=a;c.height=b;c.getContext('2d').drawImage(i,j%RESO.n*a,Math.floor(j/RESO.n)*b,a,b,0,0,a,b);RESIM.set(k,{c,w:RESO.w,hh:RESO.hh,kk:RESO.kk,ev:1})});resBoya()};i.src='kisiler3d.webp?v='+RESV}
 function resSakla(look,cv,w,hh,kk){
-  const k=uc3K(look),v=RESIM.get(k);if(v&&v.kk>=kk*.98||resBos(cv))return;const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);
+  const k=uc3K(look),v=RESIM.get(k);const pk=cv.width/w*kk;if(v&&v.kk*v.c.width/v.w>=pk*.98||resBos(cv))return;const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);
   RESIM.delete(k);RESIM.set(k,{c,w,hh,kk});if(RESIM.size>160)RESIM.delete(RESIM.keys().next().value);
   if(resDb)c.toBlob(b=>{if(b)try{resDb.transaction('r','readwrite').objectStore('r').put({v:RESV,b,w,hh,kk},k)}catch{}},'image/webp',.92);
 }
@@ -2190,7 +2192,7 @@ function resSakla(look,cv,w,hh,kk){
 function resCiz(L,ox,oy,u){const v=RESIM.get(uc3K(L));if(!v)return false;const s=u/(.18*v.kk);g.drawImage(v.c,ox-v.w/2*s,oy-(v.hh-8)*s,v.w*s,v.hh*s);return true}
 // makes that picture from the model, once
 const RESB=new Map(); // came out empty: tried again after a pause that grows
-function resYap(L){if(RESIM.has(uc3K(L)))return true;{const b=RESB.get(uc3K(L));if(b&&performance.now()<b.t)return false}if(k3Yol!==2||!uc3Bak(L,st!=='menu'))return false;const {w,hh,kk,d}=RESO,c=document.createElement('canvas'),o=g,f={look:L};c.width=w*d;c.height=hh*d;g=c.getContext('2d');g.scale(d,d);try{figure(f,w/2,hh-8,kk)}finally{g=o}if(f.uc&&resBos(c)){const k=uc3K(L),n=(RESB.get(k)?.n||0)+1;RESB.set(k,{n,t:performance.now()+Math.min(8e3,150*2**n)});return false}if(f.uc)resSakla(L,c,w,hh,kk);return !!f.uc}
+function resYap(L){if(RESIM.has(uc3K(L)))return true;{const b=RESB.get(uc3K(L));if(b&&performance.now()<b.t)return false}if(k3Yol!==2||!uc3Bak(L,st!=='menu'))return false;const {w,hh,kk}=RESO,d=TAMD(),c=document.createElement('canvas'),o=g,f={look:L};c.width=w*d;c.height=hh*d;g=c.getContext('2d');g.scale(d,d);try{figure(f,w/2,hh-8,kk)}finally{g=o}if(f.uc&&resBos(c)){const k=uc3K(L),n=(RESB.get(k)?.n||0)+1;RESB.set(k,{n,t:performance.now()+Math.min(8e3,150*2**n)});return false}if(f.uc)resSakla(L,c,w,hh,kk);return !!f.uc}
 // a picture that came out empty is not kept
 function resBos(c){const q=document.createElement('canvas');q.width=q.height=12;const z=q.getContext('2d');z.drawImage(c,0,0,12,12);const d=z.getImageData(0,0,12,12).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>40)n++;return n<8}
 // the people of the street are painted whole on the second core, only the finished picture comes back
@@ -2408,7 +2410,7 @@ function k3Bilgi(l){
   const v=q=>giy(l,q),c=it(l,'coat'),f=v('scarf'),i=q=>l[KEYS.indexOf(q)]||0,tk=TAKIM[c[3]],r=x=>[x[2],x[3]],pap=tk&&f[3]===4;
   return{ten:it(l,'skin')[2],sac:i('hair'),sacC:HAIR[i('hair')],kas:i('kas'),kasC:'#2b1420',sakal:i('beard'),puro:i('puro'),kadin:i('body'),wep:i('wep'),gun:i('gun'),
     palto:r(c),tk,pap:pap?[f[2],f[3],f[4]===2]:null,fular:pap?['',99]:r(f),puan:f[4]===2,sapka:r(it(l,'hat')),pan:r(v('pants')),ayak:r(it(l,'boots')),kemer:r(v('belt'))}}
-const K3V=11;
+const K3V=12;
 // a second core of the phone sews the clothes: people, horses and the pictures of the shop are made there, so no picture of the game waits for them
 let isSon=0,isDen=0;
 function k3Isci(m){isSon=performance.now();isDen++;try{if(uc3Dus<2&&typeof Worker==='function'&&typeof OffscreenCanvas==='function')m.isci(new Worker('./is3d.js?v='+K3V,{type:'module'}),!uc3Dus)}catch{}}
@@ -2460,7 +2462,7 @@ function uc3On(){const L=[TQ?.rul?rulLook(P.look):P.look,...(TQ?TQ.who.filter(Bo
 function uc3Isit(l,hep){const k=uc3K(l);if(!K3.hazirmi(k)&&!K3.hazirla(k,k3Bilgi(l),hep))return false;if(!K3.hazirmi(k))K3.hazirla(k,k3Bilgi(l));if(K3.hazirmi(k))K3.isit(k,{K:onDur(),yan:false,dir:0,geri:false,a:0,flash:0,wp:l[7]||0,breath:0,lid:0,px:.5,kutu:[-50,-9,50,134]});return true}
 function havuzAl(L){for(const f of L){const i=HAVUZ.indexOf(f);if(i>=0)HAVUZ.push(...HAVUZ.splice(i,1))}}
 // a phone that cannot keep up: first without shadows, then coarser and coarser
-function uc3Hafif(){const n=performance.now();if(n-uc3N>400||k3Yol!==2||uc3Kad>2)return false;if(n-uc3T<1600)return true;K3.hafif(++uc3Kad);return true}
+function uc3Hafif(){const n=performance.now();if(n-uc3N>400||k3Yol!==2||uc3Kad>0)return false;if(n-uc3T<1600)return true;K3.hafif(++uc3Kad);return true}
 let UC3AL=null; // set: the picture is not laid down but handed over
 function uc3(f,ox,oy,u,dir=0){
   const L=f.look,lv=g!==GL2&&f.uc3lv;if(k3Yol!==2||!lv&&!uc3Bak(L,f.hep||st!=='menu'))return false;
@@ -2486,7 +2488,7 @@ function uc3(f,ox,oy,u,dir=0){
 // in the train one picture a frame is painted anew, and it is always the oldest one's turn; the rest follow with the picture they have
 let uc3Sec=null,uc3En=null,uc3EnY=0,uc3Dt=16,uc3Dn=0;
 function uc3Sirala(){const n=performance.now();uc3Dt+=(Math.min(200,n-uc3Dn)-uc3Dt)*.15;uc3Dn=n;uc3Sec=uc3En;uc3En=null;uc3EnY=0}
-function uc3Hak(o,y,lim){if(y<Math.max(lim,Math.min(170,uc3Dt*2.2)))return false;if(y>uc3EnY){uc3EnY=y;uc3En=o}return uc3Sec===o||!uc3Sec&&uc3Kare<1}
+function uc3Hak(o,y,lim){if(y<Math.max(lim,Math.min(170,uc3Dt*(lim<40?1.8:2.2))))return false;if(y>uc3EnY){uc3EnY=y;uc3En=o}return uc3Sec===o||!uc3Sec&&uc3Kare<1}
 // as the ride begins nobody has a picture yet: two new ones a frame, the rest follow within a blink
 const uc3Pay=()=>TREN?.goz&&uc3Kare>=1?.4:.15; // while the camera flies in, an old picture may be stretched a little further
 const uc3Bol=()=>TREN?.goz&&TREN.t<.4&&uc3Kare>=2;
@@ -2495,7 +2497,7 @@ function uc3At(o,f){
   let kisi=null;if(f){if(!uc3Bak(f.look,f.hep||st!=='menu'))return null;const wp=f.look[7]||0,K=poz({...f,fall:0,walk:0,git:null})||onDur(),[breath,lid]=calm?[0,0]:life(f);kisi={k:uc3K(f.look),yon:o.kisiYon,p:{K,yan:false,dir:0,a:f.up||0,flash:f.flash||0,beyaz:f.hurt>.5,wp,breath,lid,sapkaKal:true}}}
   // riders are modelled in turn; in between, the last picture follows its horse
   const T=g.getTransform(),bg=f||o.ana,ck=bg&&(bg.uc3a?.r.c.ol?null:bg.uc3a),A=bg&&at3(o.x,1.3,o.z),im=f?(f.flash>0)+','+(f.hurt>.5)+uc3K(f.look):'';let r;
-  if(ck&&A&&ck.im===im&&!(f&&f.flash>0)&&ck.kn===uc3Kad){const y=say-ck.t,k=A[2]/ck.A[2];const e=ck.r.kes,sx=v=>A[0]+(v-ck.A[0])*k,sy=v=>A[1]+(v-ck.A[1])*k;if(Math.abs(k-1)<uc3Pay()&&!(e[0]&&sx(ck.r.x0)>0||e[1]&&sy(ck.r.y0)>0||e[2]&&sx(ck.r.x1)<W||e[3]&&sy(ck.r.y1)<H)&&!uc3Hak(bg,y,uc3Kad?80:50)){
+  if(ck&&A&&ck.im===im&&!(f&&f.flash>0)&&ck.kn===uc3Kad){const y=say-ck.t,k=A[2]/ck.A[2];const e=ck.r.kes,sx=v=>A[0]+(v-ck.A[0])*k,sy=v=>A[1]+(v-ck.A[1])*k;if(Math.abs(k-1)<uc3Pay()&&!(e[0]&&sx(ck.r.x0)>0||e[1]&&sy(ck.r.y0)>0||e[2]&&sx(ck.r.x1)<W||e[3]&&sy(ck.r.y1)<H)&&!uc3Hak(bg,y,uc3Kad?66:32)){
     const q=ck.r,X=v=>A[0]+(v-ck.A[0])*k,Y=v=>A[1]+(v-ck.A[1])*k,x0=X(q.x0),y0=Y(q.y0);uc3N=say;g.drawImage(q.c,0,0,q.w,q.h,x0,y0,(q.x1-q.x0)*k,(q.y1-q.y0)*k);return{...q,x0,y0,namlu:q.namlu&&[X(q.namlu[0]),Y(q.namlu[1])],puro:q.puro&&[X(q.puro[0]),Y(q.puro[1])]}}}
   if(bg&&!ck&&uc3Bol())return null;
   try{uc3Kare++;r=K3.atli({E:TV,W,H,oran:Math.min(Math.hypot(T.a,T.b),!TREN||GL2?9:TREN.goz?1.2:(TREN.agir||=uc3Dt>19.5&&TREN.t>4)?1.25:9),kisi,...o})}catch(e){uc3Hata(e)}
@@ -2547,7 +2549,7 @@ function esyaGor(p,l){const q=(a,v)=>l=l.map((x,i)=>i===KEYS.indexOf(a)?v:x);
 const esyaKey=(p,l)=>p+'|'+(ESYN[p]||ESYB).split(' ').map(a=>l[KEYS.indexOf(a)]||0),esyaSoy=(p,l)=>TAKIM[it(l,'coat')[3]]&&giy(l,p)!==it(l,p)?l.map((v,m)=>m===KEYS.indexOf('coat')?0:v):l;
 function esyaYap(p,l0,hep){ // makes and keeps one; null when it cannot be made yet
   const l=esyaGor(p,l0),k=esyaKey(p,l);let c=ESYR.get(k);if(c){ESYR.delete(k);ESYR.set(k,c);return c}
-  const z=76,d=2,b=l[KEYS.indexOf('boots')],[u,y]=p==='boots'&&b>14?[2,-4]:ESYU[p]||[2.2,72],a=z/2/u;c=document.createElement('canvas');c.width=c.height=z*d;
+  const z=76,d=TAMD(),b=l[KEYS.indexOf('boots')],[u,y]=p==='boots'&&b>14?[2,-4]:ESYU[p]||[2.2,72],a=z/2/u;c=document.createElement('canvas');c.width=c.height=z*d;
   if(k3Yol===2){let r=null;const pr={K:onDur(),yan:false,dir:0,geri:false,a:0,flash:0,wp:l[7]||0,breath:0,lid:0,px:u*d,kutu:[-a,y,a,y+2*a],golge:1};
     if(!hep&&K3.vitrinVar()){if(ESYW.has(k)||ESYW.size>1)return null;ESYW.add(k);K3.vitrinIste(k3Bilgi(l),pr).then(b=>{ESYW.delete(k);esyaKoy(k,b);esyaIs=esyaIs.filter(([cv,p,l])=>{if(esyaKey(p,esyaGor(p,l))!==k)return true;esyaBas(cv,b)})},()=>{ESYW.delete(k);ESYH++});if(ESYH<4)return null}
     try{r=K3.vitrin(k3Bilgi(l),pr)}catch(e){uc3Hata(e)}if(!r)return null;if(r.c.doku3)r={...r,c:K3.oku(r),sy:0};c.getContext('2d').drawImage(r.c,0,r.sy,r.w,r.h,0,0,z*d,z*d)}
@@ -2565,7 +2567,7 @@ function esyaKare(){ // a frame of the menu: the next picture of the open page, 
   for(let j=0;esyaQ.length&&j<6;j++){const[p,m,i]=esyaQ[0],l=esyaSoy(p,now.map((v,x)=>x===m?i:v)),k=esyaKey(p,esyaGor(p,l));if(ESYR.has(k)||ESYW.has(k)){esyaQ.shift();continue}esyaYap(p,l);esyaT=performance.now();esyaSu=esyaT-n;if(!is)esyaQ.shift();return}
 }
 function thumb(cv,look,gi=0){
-  const d=2,z=76;cv.width=cv.height=z*d;cv.style.background=part==='gear'?'none':'';const p=part;
+  const d=TAMD(),z=76;cv.width=cv.height=z*d;cv.style.background=part==='gear'?'none':'';const p=part;
   if(p!=='gear'&&p!=='gun'&&p!=='wep'){const c=ESYR.get(esyaKey(p,esyaGor(p,look)));if(c)esyaBas(cv,c);else esyaIs.push([cv,p,look]);return}
   const old=g;g=cv.getContext('2d');g.scale(d,d);
   if(p==='gear'){g.scale(z/48,z/48);gearArt(gi)}
@@ -2594,7 +2596,7 @@ function board(){
 // span = how many figure units fit in the height, low = the unit at the bottom edge
 function bust(cv,look,span=49,low=65){ // the whole hat fits in, the head fills the round, little of the coat
 
-  const w=cv.clientWidth,h=cv.clientHeight,d=2,u=h/span,k=look+'';if(!w||!h)return;
+  const w=cv.clientWidth,h=cv.clientHeight,d=TAMD(),u=h/span,k=look+'';if(!w||!h)return;
   if(k3Yol<3&&!resYap(look)){uc3Sonra(look,()=>{if(cv.isConnected&&cv.uc3===k)bust(cv,look,span,low)});if(!cv.uc3){cv.width=w*d;cv.height=h*d}cv.uc3=k;return} // the old face stays until the new one is there
   cv.uc3=k;cv.width=w*d;cv.height=h*d;const old=g;g=cv.getContext('2d');g.scale(d,d);if(k3Yol>2||!resCiz(look,w/2,h+low*u,u))figure({look},w/2,h+low*u,u*100/18);g=old;cv.tam=k;
 }
@@ -3428,7 +3430,7 @@ function sokakAt(c0){
   if(k3Yol!==2)return false;const c=SOKAK[c0]||c0,now=performance.now();if(!K3.atVar(c)){if(st==='menu')return false;try{K3.atHazir(c,1)}catch(e){uc3Hata(e);return false}}
   const T=g.getTransform(),m=Math.min(260,Math.ceil(Math.hypot(T.a,T.b)*43/20)*20),w=Math.ceil(3.5*m),h=Math.ceil(2.4*m),kos=GIT!=null;let r=atRes.get(c);
   if(!r||kos||r.m!==m||r.kos||r.cv.ol||!!r.cv.doku3!==(g===GL2&&!!GL2)||!calm&&now-atResT>110&&now-r.t>300&&now-rowMoved>300){
-    let q;try{q=K3.atli({E:{x:-40,y:1.17,z:0,sa:1,ca:0,sp:0,cp:1,F:m*40},W:w,H:h,oran:1,x:0,z:-.07,c,sakin:!kos,guc:KOS>1?1:.55,ph:kos?GIT*(KOS>1?1.55:3.4):calm?0:now/520+c.length,bob:kos?Math.sin(GIT*5.2/KOS)*.03:0})}catch(e){uc3Hata(e)}if(!q)return false;
+    let q;try{q=K3.atli({E:{x:-40,y:1.17,z:0,sa:1,ca:0,sp:0,cp:1,F:m*40},W:w,H:h,oran:1,x:0,z:-.07,c,sakin:!kos,guc:KOS>1?1:.55,ph:kos?GIT*(KOS>1?1.157:3.4):calm?0:now/520+c.length,bob:kos?Math.sin(GIT*5.2/KOS)*.03:0})}catch(e){uc3Hata(e)}if(!q)return false;
     if(q.c.doku3&&g===GL2){if(!r)atRes.set(c,r={});if(r.cv?.doku3)r.cv.tut=0;r.cv=q.c;q.c.tut=1;r.k=[q.w,q.h,q.x0/w,q.y0/h,(q.x1-q.x0)/w,(q.y1-q.y0)/h]}else{if(q.c.doku3)q={...q,c:K3.oku(q),sy:0};if(!r||r.cv.doku3)atRes.set(c,r={...r,cv:document.createElement('canvas'),k:null});r.cv.width=w;r.cv.height=h;r.cv.getContext('2d').drawImage(q.c,0,q.sy,q.w,q.h,q.x0,q.y0,q.x1-q.x0,q.y1-q.y0)}r.m=m;r.t=atResT=now;r.kos=kos;uc3N=now}
   g.fillStyle='#6e303855';g.beginPath();g.ellipse(59,-1,50,4,0,0,7);g.fill();g.save();g.scale(1,-1);r.k?g.drawImage(r.cv,0,0,r.k[0],r.k[1],59-75.25+r.k[2]*150.5,-2.37*43+1+r.k[3]*103.2,r.k[4]*150.5,r.k[5]*103.2):g.drawImage(r.cv,59-75.25,-2.37*43+1,150.5,103.2);g.restore();return true;
 }
@@ -4149,7 +4151,8 @@ function hizBak(o,sabit){
   if(o<18.6){hizK=0;hizD=null;if(++hizIyi>hizBek&&uc3Kad>Math.min(3,uc3Dus)&&k3Yol===2){hizIyi=0;hizBek=Math.min(400,hizBek*3);K3.hafif(--uc3Kad)}return}
   hizIyi=0;if(++hizK<2&&o<25)return;hizK=0;
   if(!sabit)hizD=null;else{hizD||={n:0,q:uc3Kad,s:sharp};if(++hizD.n>3){hizOt=true;uc3Kad=hizD.q;if(k3Yol===2)K3.hafif(uc3Kad);sharp=Math.max(sharp,hizD.s);hizD=null;size();return}}
-  if(!uc3Hafif()&&sharp>1){sharp=Math.max(1,Math.min(sharp,devicePixelRatio||1)-.35);size()}
+  if(!uc3Hafif()&&!GL2&&sharp>1){ // never less sharp where the card draws: only the pause between two pictures of a person grows
+    sharp=Math.max(1,Math.min(sharp,devicePixelRatio||1)-.35);size()}
 }
 function frame(now){
   const ms=now-last,dt=Math.min(.05,ms/1000);last=now;requestAnimationFrame(frame);fpsSay(now); // asked for first: an error in one picture must never stop the game
@@ -4296,13 +4299,15 @@ function ride(seat){
   }
   const s=r.legs.find(v=>T<v[1])||r.legs[r.legs.length-1],e=ease(s[0],s[1],T);return[s[2]+(s[3]-s[2])*e,s[4]+(s[5]-s[4])*e];
 }
+// the legs go by the way the horse has really come over the ground, 5.43 metres a stride, so that no hoof slides
+const trenAdim=f=>(TREN.d+(f.yer??f.z))*6.28318/5.43+(f.seat||0)*2.1,trenHop=ph=>calm?0:.05*Math.cos(ph-5.65)-.02;
 function trenPlace(f){
   const t=Math.max(0,TREN.t-f.t0);
   if(f.team==='A'){
     // the three keep their order along the train, so that nobody rides into another's line of fire
     if(f.way?.life!==f.life){const q=lifeDice(f);f.way={life:f.life,a:q()*6.28,b:q()*6.28,d:q()*6.28,from:f.life?(q()<.6?-17:19):0}}
-    const w=f.way,s=TREN.t,mid=ride(1),me_=ride(f.seat),z=f.seat===0?Math.min(me_[0],mid[0]-3.6):f.seat===2?Math.max(me_[0],mid[0]+3.6):mid[0];
-    const ani=f.me?0:1.15*jink(TREN.seed+f.seat*7919+77,s,1.5,.4);f.x=me_[1]+.45*Math.sin(s*.33+w.a)+.25*Math.sin(s*.9+w.b);f.z=z+.7*Math.sin(s*.6+w.d)+ani+w.from*(1-ease(0,3,t))-(f.lag||0)-(s<GIR?GERI*(1-s/GIR)**1.8*(1-s/GIR*.1):0);f.open=true;return;
+    const w=f.way,s=TREN.t,gir=s<GIR?GERI*(1-s/GIR)**1.8*(1-s/GIR*.1):0,mid=ride(1),me_=ride(f.seat),z=f.seat===0?Math.min(me_[0],mid[0]-3.6):f.seat===2?Math.max(me_[0],mid[0]+3.6):mid[0];
+    const ani=f.me?0:1.15*jink(TREN.seed+f.seat*7919+77,s,1.5,.4);f.x=me_[1]+.45*Math.sin(s*.33+w.a)+.25*Math.sin(s*.9+w.b);f.z=z+.7*Math.sin(s*.6+w.d)+ani+w.from*(1-ease(0,3,t))-(f.lag||0)-gir;f.yer=f.z+gir*.75;f.open=true;return;
   }
   // a guard stands at a window, then walks along the wagon to the next one. Every life begins in some other place.
   if(f.way?.life!==f.life){const q=lifeDice(f),C=vagon(f),L=looks(C);f.way={life:f.life,q,C,end:0,seg:[],z:L[f.life?Math.floor(q()*L.length):[1,4,2][f.seat]%L.length]};f.car=C}
@@ -4328,7 +4333,7 @@ function trenEye(){
   if(TREN.goz){const[x,y,z]=TREN.goz;Object.assign(TV,V,{x,y,z});return}
   if(q1){ // from the saddle to the sand, or from the window to the floor
     const e=q1.drop,s=clamp(q1.t*3,0,1);Object.assign(TV,V,{x:q1.x-(a?.9*e:0),y:a?2.35*(1-e)+.4*e+Math.sin(Math.PI*s)*.12:2.64*(1-e)+(TR.floor+.36)*e,z:q1.z});return}
-  Object.assign(TV,V,{x:M.x,y:a?2.35+(calm?0:Math.sin(TREN.t*11.5)*.05):2.64+(calm?0:M.walk?Math.sin(M.walk*2)*.022:Math.sin(TREN.t*7)*.006),z:M.z});
+  Object.assign(TV,V,{x:M.x,y:a?2.35+trenHop(trenAdim(M))*.8:2.64+(calm?0:M.walk?Math.sin(M.walk*2)*.022:Math.sin(TREN.t*7)*.006),z:M.z});
 }
 const cam=(x,y,z)=>{const a=x-TV.x,b=y-TV.y,c=z-TV.z,u=a*TV.ca-c*TV.sa,f=a*TV.sa+c*TV.ca;return[u,b*TV.cp-f*TV.sp,b*TV.sp+f*TV.cp]};
 const scr=p=>[W/2+TV.F*p[0]/p[2],H/2-TV.F*p[1]/p[2]];
@@ -4619,7 +4624,7 @@ function coatArt(n,c){
   if(n===16)inkF('#8d8794','M-24 88 L24 88 L24 72 Q0 66 -24 72Z');
 }
 // a man from the hips up at x, y, z, looking along fx, fz, in the clothes he wears; up = how far the gun is raised
-function trenDust(x,z,ph){if(calm)return;for(let i=0;i<7;i++){const q=(ph*.16+i/7)%1,p=at3(x+Math.sin(i*2.4)*.25,.12+q*.55,z-1-q*3);if(!p)continue;g.globalAlpha=.36*(1-q);g.fillStyle='#f0c08c';g.beginPath();g.arc(p[0],p[1],(.1+q*.32)*p[2],0,7);g.fill()}g.globalAlpha=1}
+function trenDust(x,z,ph){if(calm)return;for(let i=0;i<7;i++){const q=((ph*.11+i/7)%1+1)%1,p=at3(x+Math.sin(i*2.4)*.25,.12+q*.55,z-1-q*3);if(!p)continue;g.globalAlpha=.36*(1-q);g.fillStyle='#f0c08c';g.beginPath();g.arc(p[0],p[1],(.1+q*.32)*p[2],0,7);g.fill()}g.globalAlpha=1}
 // how a man who looks along x shows himself to us: ±1 = pure profile to the right or left; toward = we see his face
 function sideOn(x,y,z,fx){const a=cam(x,y,z),b=cam(x+fx*.2,y,z),A=scr(a),B=scr(b),s=(B[0]-A[0])/(TV.F/a[2]*.2);return{s,toward:b[2]<a[2]}}
 // The portrait in the saddle: its belt sits on the horse, the legs are those of legParts, the free hand holds the reins.
@@ -4627,7 +4632,7 @@ const SEAT={y:.83,hand:[.41,1.75,.03]};
 function trenIsim(f,bob){const h=!TREN.goz&&at3(f.x,2.85+bob,f.z);if(h){g.fillStyle='#8fd0c4';g.strokeStyle='#2b1420';g.lineWidth=2;g.beginPath();g.moveTo(h[0]-8,h[1]-12);g.lineTo(h[0]+8,h[1]-12);g.lineTo(h[0],h[1]);g.closePath();g.stroke();g.fill()}}
 function trenRider(f,i){
   const p=at3(f.x,1.3,f.z);if(!p||p[3]<.9)return;if(p[0]<-2.4*p[2]||p[0]>W+2.4*p[2])return;
-  const ph=TREN.t*11.5+f.seat*2.1,bob=calm?0:Math.sin(ph*2)*.035,friend=TREN.side==='at';
+  const ph=trenAdim(f),bob=trenHop(ph),friend=TREN.side==='at';
   if(k3Yol===2){
     const c=TREN.horse[(f.seat+(f.team==='A'?0:1))%4],vr=f.hp>0,hazir=K3.atVar(c)||K3.atHazir(c,1);if(hazir){shadow3(f.x,f.z,.42,1.15);trenDust(f.x,f.z,ph)}
     // a rival turns his body to us, a friend to the train: more so the higher his gun is
@@ -4652,7 +4657,7 @@ function trenMate1(f){
 }
 // The neck and ears of your own horse, when you look ahead.
 function trenNeck(){
-  const p=cam(TV.x,TV.y-.62,TV.z+1.5);if(p[2]<.45)return;if(uc3At({x:TV.x,z:TV.z+.02,ph:TREN.t*11.5,bob:calm?0:Math.sin(TREN.t*11.5)*.035,c:'#5b3324',oran:1.3},null))return;const [x,y]=scr(p),s=TV.F/p[2]*.0033,n=calm?0:Math.sin(TREN.t*11.5)*7;if(x<-260||x>W+260)return;ESKI2?.boyun(x,y+n,s);
+  const p=cam(TV.x,TV.y-.62,TV.z+1.5);if(p[2]<.45)return;if(uc3At({x:TV.x,z:TV.z+.02,ph:trenAdim(TREN.P),bob:0,c:'#5b3324',oran:1.3},null))return;const [x,y]=scr(p),s=TV.F/p[2]*.0033,n=calm?0:Math.sin(trenAdim(TREN.P))*7;if(x<-260||x>W+260)return;ESKI2?.boyun(x,y+n,s);
 }
 // Inside the wagon: the room round you, its walls open where the windows are.
 function trenRoom(){

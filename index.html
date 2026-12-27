@@ -2159,7 +2159,7 @@ function k3Bilgi(l){
   return{ten:it(l,'skin')[2],sac:i('hair'),sacC:HAIR[i('hair')],kas:i('kas'),kasC:'#2b1420',sakal:i('beard'),puro:i('puro'),kadin:i('body'),wep:i('wep'),gun:i('gun'),
     palto:r(c),tk,pap:pap?[f[2],f[3],f[4]===2]:null,fular:pap?['',99]:r(f),puan:f[4]===2,sapka:r(it(l,'hat')),pan:r(v('pants')),ayak:r(it(l,'boots')),kemer:r(v('belt'))}}
 function k3Yukle(){
-  if(k3Yol||!UC3)return;if(uc3Dus>2){k3Yol=3;return}k3Yol=1;const b=$('big3');import('./karakter3d.js?v=3').then(m=>{m.arac(K3KIT());m.kur(b,()=>!$('wear').hidden&&!b.hidden&&st==='menu',()=>{k3Yol=3;b.hidden=true;$('big').style.visibility=''});K3=m;k3Yol=2;m.hafif(uc3Kad);uc3Iz(1);if(!$('wear').hidden&&k3Son)k3Goster(k3Son)}).catch(()=>{k3Yol=3})
+  if(k3Yol||!UC3)return;if(uc3Dus>2){k3Yol=3;return}k3Yol=1;const b=$('big3');import('./karakter3d.js?v=4').then(m=>{m.arac(K3KIT());m.kur(b,()=>!$('wear').hidden&&!b.hidden&&st==='menu',()=>{k3Yol=3;b.hidden=true;$('big').style.visibility=''});K3=m;k3Yol=2;m.hafif(uc3Kad);uc3Iz(1);if(!$('wear').hidden&&k3Son)k3Goster(k3Son)}).catch(()=>{k3Yol=3})
 }
 // ---- The solid people in every scene. Where a person is drawn, his solid model is set in the same pose, seen straight on in the
 // measures of the drawing, and laid on the canvas; hit zones, wounds, stars and shadows stay where they were. Until a model is
@@ -2172,15 +2172,19 @@ uc3Kad=Math.min(2,uc3Dus);addEventListener('pagehide',()=>uc3Iz(0));document.add
 let uc3Dok=0;addEventListener('pointerdown',()=>uc3Dok=performance.now(),true);addEventListener('pointermove',()=>uc3Dok=performance.now(),true);
 const uc3K=L=>L.join()+',',uc3Bak=(L,hep)=>{ // is the model of this look there? builds one piece of it at a time
   if(!UC3||k3Yol!==2)return false;const k=uc3K(L);if(K3.hazirmi(k)||hep)return K3.hazirla(k,k3Bilgi(L),hep);
-  if(performance.now()-uc3T<34)return false;try{return K3.hazirla(k,k3Bilgi(L))}catch(e){k3Yol=3;return false}finally{uc3T=performance.now()}
+  const n=performance.now();if(n-uc3T<34||st==='menu'&&n-Math.max(rowMoved,uc3Dok)<350)return false;try{return K3.hazirla(k,k3Bilgi(L))}catch(e){k3Yol=3;return false}finally{uc3T=performance.now()}
 };
 // pictures that are painted once wait here until the model of their look is there
-const uc3Is=[],UC3AT=['#7a4630','#33262e','#d9c2a0','#a8703c','#5b3324','#8a8090'];
+const uc3Is=[],UC3AT=['#5b3324','#7a4630','#8a8090','#a8703c','#33262e','#d9c2a0'];
 function uc3Sonra(look,ciz){if(UC3&&k3Yol<3&&uc3Is.length<16)uc3Is.push([look,ciz])}
 function uc3Kur(){ // now and then, between two frames of the menu
-  if(k3Yol!==2||st!=='menu'||document.hidden||!UC3||performance.now()-uc3Dok<700||performance.now()-uc3T<70)return;if(!uc3Is.length){const c=UC3AT.find(c=>!K3.atVar(c));if(c){uc3T=performance.now();try{K3.atHazir(c)}catch(e){k3Yol=3}}return}const [l,ciz]=uc3Is[0];if(!UC3){uc3Is.length=0;return}
+  if(k3Yol!==2||st!=='menu'||document.hidden||!UC3||performance.now()-Math.max(uc3Dok,rowMoved)<700||performance.now()-uc3T<30)return;if(!uc3Is.length){const n=performance.now(),at=L=>L.find(c=>!K3.atVar(c));uc3T=n;try{for(let i=0;i<9&&performance.now()-n<6;i++){const c=at(UC3AT.slice(0,4)),l=!c&&uc3On(),d=c||!l&&at(UC3AT);if(l){if(K3.hazirla(uc3K(l),k3Bilgi(l)))break}else if(d){if(K3.atHazir(d))break}else break}}catch(e){k3Yol=3}return}const [l,ciz]=uc3Is[0];if(!UC3){uc3Is.length=0;return}
   if(uc3Bak(l)){uc3Is.shift();const y=uc3Is.filter(x=>uc3K(x[0])===uc3K(l));for(const x of y)uc3Is.splice(uc3Is.indexOf(x),1);for(const c of[ciz,...y.map(x=>x[1])])try{c()}catch{}}
 }
+// who will ride the train next is known beforehand, so that they stand ready when it starts: the people of the lobby, or the next five bots
+const HAVUZ=[...FOES].sort(()=>Math.random()-.5);
+function uc3On(){if(uc3Kad)return null;const L=[P.look,...(TQ?TQ.who.filter(Boolean).map(w=>w.k):[]),...HAVUZ.slice(0,5).map(f=>f.look)];return L.slice(0,8).find(l=>!K3.hazirmi(uc3K(l)))}
+function havuzAl(L){for(const f of L){const i=HAVUZ.indexOf(f);if(i>=0)HAVUZ.push(...HAVUZ.splice(i,1))}}
 // a phone that cannot keep up: first without shadows, then coarser, at last the drawings again
 function uc3Hafif(){const n=performance.now();if(!UC3||n-uc3N>400||k3Yol!==2)return false;if(n-uc3T<1600)return true;if(++uc3Kad>2){k3Yol=3;$('big3').hidden=true;$('big').style.visibility=''}else K3.hafif(uc3Kad);return true}
 function uc3(f,ox,oy,u,dir=0){
@@ -2188,8 +2192,8 @@ function uc3(f,ox,oy,u,dir=0){
   const yan=dir!==0,geri=!yan&&f.geri,wp=L[7]||0,T=g.getTransform(),K=yan?f.kem||(f.run!=null?kemYuru(f.run/6.283,1):poz(f,1))||kemDur():(f.hung?null:f.onk||poz(f))||onDur(),a=(f.up||0)*(K.dus?0:Math.max(0,1-(f.fall||0)*4));
   const [breath,lid]=f.live&&!f.fall&&!calm?life(f):[0,0],dus=!!K.dus||K.ky<30,ters=geri||dir<0,B=dus?[-138,-12,62,134]:[-50,-9,50,134],kutu=ters?[-B[2],B[1],-B[0],B[3]]:B;let r;
   // in town nobody hurries: each person is modelled anew some 20 times a second, not all in the same frame
-  const simdi=performance.now(),px=Math.hypot(T.a,T.b)*u,ck=f.uc3c,cok=st!=='menu'&&uc3Son>2&&!(f.flash>0)&&!(f.hurt>0)&&!dus,yavas=st==='menu'&&f.live&&!f.fall||cok;
-  if(yavas&&ck&&ck.L===uc3K(L)&&(cok?Math.abs(ck.px/px-1)<.15:ck.px===px)&&ck.geri===geri&&ck.dir===dir&&ck.kn===uc3Kad&&(simdi-ck.t<(uc3Kad?90:60)||simdi-ck.t<120&&uc3Kare>=(st==='menu'?1:2)))r=ck.r;
+  const simdi=performance.now(),px=Math.hypot(T.a,T.b)*u,ck=f.uc3c,yatti=K.dus&&K.t>2.2,cok=st!=='menu'&&(uc3Son>2||TREN)&&!(f.flash>0)&&!(f.hurt>0)&&(!dus||yatti),yavas=st==='menu'&&f.live&&!f.fall||cok;
+  if(yavas&&ck&&ck.L===uc3K(L)&&(cok?Math.abs(ck.px/px-1)<.15:ck.px===px)&&ck.geri===geri&&ck.dir===dir&&ck.kn===uc3Kad&&(cok&&TREN?!uc3Hak(f,simdi-ck.t,yatti?600:px<1.6?110:60):simdi-ck.t<(cok&&yatti?600:cok&&px<1.6?110:uc3Kad?90:60)||simdi-ck.t<120&&uc3Kare>=(st==='menu'||TREN?1:2)||cok&&simdi-ck.t<(uc3Kare>=2?700:330)&&uc3Kare>=1))r=ck.r;
   else try{uc3Kare++;r=K3.resim(uc3K(L),null,{K,yan,dir,geri,a,run:f.run!=null,flash:f.flash||0,beyaz:f.hurt>.5,wp,breath,lid,el:elKipir(f),px:Math.hypot(T.a,T.b)*u,kutu,golge:st==='menu'||uc3Son<2,sapkaKal:f.dusS<0||[99,9,15].includes(it(L,'hat')[3])});if(r&&yavas){const cv=ck?.r.c||document.createElement('canvas');if(cv.width!==r.w||cv.height!==r.h){cv.width=r.w;cv.height=r.h}else cv.getContext('2d').clearRect(0,0,r.w,r.h);cv.getContext('2d').drawImage(r.c,0,r.sy,r.w,r.h,0,0,r.w,r.h);r={...r,c:cv,sy:0};f.uc3c={r,L:uc3K(L),px,geri,dir,kn:uc3Kad,t:simdi}}}catch(e){k3Yol=3;console.warn('uc3',e)}
   if(!r)return false;f.uc=1;uc3N=simdi;
   if(!yan&&!f.hung){const c=Math.cos(K.yat),n=Math.sin(K.yat);g.fillStyle='#4a182a55';g.beginPath();g.ellipse(ox+(geri?-1:1)*(K.px*(1-c)+K.kx*c-(K.ky+8)*n)*u,oy,(24+22*n)*u,3.500*u,0,0,7);g.fill()}
@@ -2202,15 +2206,19 @@ function uc3(f,ox,oy,u,dir=0){
   return true;
 }
 // a horse and who sits on it, seen from our eye in true perspective. f null: the horse alone. Says where the muzzle and the cigar are
+// in the train one picture a frame is painted anew, and it is always the oldest one's turn; the rest follow with the picture they have
+let uc3Sec=null,uc3En=null,uc3EnY=0,uc3Dt=16,uc3Dn=0;
+function uc3Sirala(){const n=performance.now();uc3Dt+=(Math.min(200,n-uc3Dn)-uc3Dt)*.15;uc3Dn=n;uc3Sec=uc3En;uc3En=null;uc3EnY=0}
+function uc3Hak(o,y,lim){if(y<Math.max(lim,Math.min(170,uc3Dt*2.2)))return false;if(y>uc3EnY){uc3EnY=y;uc3En=o}return uc3Sec===o||!uc3Sec&&uc3Kare<1}
 function uc3At(o,f){
   if(!UC3||k3Yol!==2)return null;const say=performance.now();if(!K3.atVar(o.c)){if(say-uc3T<34)return null;uc3T=say;try{K3.atHazir(o.c)}catch(e){k3Yol=3;console.warn('uc3',e);return null}return null}
   let kisi=null;if(f){if(!uc3Bak(f.look,f.hep))return null;const wp=f.look[7]||0,K=poz({...f,fall:0,walk:0,git:null})||onDur(),[breath,lid]=calm?[0,0]:life(f);kisi={k:uc3K(f.look),yon:o.kisiYon,p:{K,yan:false,dir:0,a:f.up||0,flash:f.flash||0,beyaz:f.hurt>.5,wp,breath,lid,sapkaKal:true}}}
   // riders are modelled in turn; in between, the last picture follows its horse
   const T=g.getTransform(),bg=f||o.ana,ck=bg&&bg.uc3a,A=bg&&at3(o.x,1.3,o.z),im=f?(f.flash>0)+','+(f.hurt>.5)+uc3K(f.look):'';let r;
-  if(ck&&A&&ck.r.tam&&ck.im===im&&!(f&&f.flash>0)&&ck.kn===uc3Kad){const y=say-ck.t,k=A[2]/ck.A[2];if(Math.abs(k-1)<.15&&(y<(uc3Kad?75:45)||y<130&&uc3Kare>=2)){
+  if(ck&&A&&ck.im===im&&!(f&&f.flash>0)&&ck.kn===uc3Kad){const y=say-ck.t,k=A[2]/ck.A[2];const e=ck.r.kes,sx=v=>A[0]+(v-ck.A[0])*k,sy=v=>A[1]+(v-ck.A[1])*k;if(Math.abs(k-1)<.15&&!(e[0]&&sx(ck.r.x0)>0||e[1]&&sy(ck.r.y0)>0||e[2]&&sx(ck.r.x1)<W||e[3]&&sy(ck.r.y1)<H)&&!uc3Hak(bg,y,uc3Kad?80:50)){
     const q=ck.r,X=v=>A[0]+(v-ck.A[0])*k,Y=v=>A[1]+(v-ck.A[1])*k,x0=X(q.x0),y0=Y(q.y0);uc3N=say;g.drawImage(q.c,0,0,q.w,q.h,x0,y0,(q.x1-q.x0)*k,(q.y1-q.y0)*k);return{...q,x0,y0,namlu:q.namlu&&[X(q.namlu[0]),Y(q.namlu[1])],puro:q.puro&&[X(q.puro[0]),Y(q.puro[1])]}}}
-  try{uc3Kare++;r=K3.atli({E:TV,W,H,oran:Math.hypot(T.a,T.b),kisi,...o})}catch(e){k3Yol=3;console.warn('uc3',e)}
-  if(!r)return null;uc3N=say;if(bg&&A&&r.tam){const cv=ck?.r.c||document.createElement('canvas');if(cv.width!==r.w||cv.height!==r.h){cv.width=r.w;cv.height=r.h}else cv.getContext('2d').clearRect(0,0,r.w,r.h);cv.getContext('2d').drawImage(r.c,0,r.sy,r.w,r.h,0,0,r.w,r.h);bg.uc3a={r:{...r,c:cv,sy:0},A,im,t:say,kn:uc3Kad}}if(!r.bos)g.drawImage(r.c,0,r.sy,r.w,r.h,r.x0,r.y0,r.x1-r.x0,r.y1-r.y0);return r;
+  try{uc3Kare++;r=K3.atli({E:TV,W,H,oran:Math.min(Math.hypot(T.a,T.b),TREN?.goz?1.35:9),kisi,...o})}catch(e){k3Yol=3;console.warn('uc3',e)}
+  if(!r)return null;uc3N=say;if(bg&&A&&!r.bos){const cv=ck?.r.c||document.createElement('canvas');if(cv.width!==r.w||cv.height!==r.h){cv.width=r.w;cv.height=r.h}else cv.getContext('2d').clearRect(0,0,r.w,r.h);cv.getContext('2d').drawImage(r.c,0,r.sy,r.w,r.h,0,0,r.w,r.h);bg.uc3a={r:{...r,c:cv,sy:0},A,im,t:say,kn:uc3Kad}}if(!r.bos)g.drawImage(r.c,0,r.sy,r.w,r.h,r.x0,r.y0,r.x1-r.x0,r.y1-r.y0);return r;
 }
 // behind the wardrobe the street is painted now and then, and not at all while the man is being turned
 let arkaT=0;const arkaDur=now=>{if(st!=='menu'||tab!=='wear'&&tab!=='shop'||k3Yol!==2||$('big3').hidden)return false;if(now-arkaT<(K3.cevriliyor()?2500:80))return true;arkaT=now;return false};
@@ -3101,7 +3109,7 @@ const SOKAK={'#7a4326':'#7a4630','#a8683a':'#a8703c'},atRes=new Map();let atResT
 function sokakAt(c0){
   if(!UC3||k3Yol!==2)return false;const c=SOKAK[c0]||c0,now=performance.now();if(!K3.atVar(c)){if(st!=='menu'&&now-uc3T>34){uc3T=now;try{K3.atHazir(c)}catch(e){k3Yol=3}}return false}
   const T=g.getTransform(),m=Math.min(260,Math.ceil(Math.hypot(T.a,T.b)*43/20)*20),w=Math.ceil(3.5*m),h=Math.ceil(2.4*m),kos=GIT!=null;let r=atRes.get(c);
-  if(!r||kos||r.m!==m||r.kos||!calm&&now-atResT>110&&now-r.t>300){
+  if(!r||kos||r.m!==m||r.kos||!calm&&now-atResT>110&&now-r.t>300&&now-rowMoved>300){
     let q;try{q=K3.atli({E:{x:-40,y:1.17,z:0,sa:1,ca:0,sp:0,cp:1,F:m*40},W:w,H:h,oran:1,x:0,z:-.07,c,sakin:!kos,guc:KOS>1?1:.55,ph:kos?GIT*2.6/KOS:calm?0:now/520+c.length,bob:kos?Math.sin(GIT*5.2/KOS)*.03:0})}catch(e){k3Yol=3;console.warn('uc3',e)}if(!q)return false;
     if(!r)atRes.set(c,r={cv:document.createElement('canvas')});r.cv.width=w;r.cv.height=h;r.cv.getContext('2d').drawImage(q.c,0,q.sy,q.w,q.h,q.x0,q.y0,q.x1-q.x0,q.y1-q.y0);r.m=m;r.t=atResT=now;r.kos=kos;uc3N=now}
   g.fillStyle='#6e303855';g.beginPath();g.ellipse(59,-1,50,4,0,0,7);g.fill();g.save();g.scale(1,-1);g.drawImage(r.cv,59-75.25,-2.37*43+1,150.5,103.2);g.restore();return true;
@@ -4717,7 +4725,7 @@ function frame(now){
   const ms=now-last,dt=Math.min(.05,ms/1000);last=now;requestAnimationFrame(frame);fpsSay(now); // asked for first: an error in one picture must never stop the game
   if(saatDur)return;
   if(ms<250&&!document.hidden){slow+=ms;if(++seen60===45){if(slow/45>25&&uc3Hafif());else if(slow/45>23&&sharp>1){sharp=Math.max(1,Math.min(sharp,devicePixelRatio||1)-.35);size()}slow=seen60=0}}
-  step(performance.now(),dt);canliYay(performance.now());uc3Son=uc3Kare;uc3Kare=0;if(!arkaDur(now))draw(now);living();uc3Kur();yeniKare();if(st!==chatSt){if(chatSt==='menu')keskin=sharp;else if(st==='menu'){slow=seen60=0;if(keskin>sharp){sharp=keskin;size()}}chatSt=st;chatBtn()}
+  step(performance.now(),dt);canliYay(performance.now());uc3Sirala();uc3Son=uc3Kare;uc3Kare=0;if(!arkaDur(now))draw(now);living();uc3Kur();yeniKare();if(st!==chatSt){if(chatSt==='menu')keskin=sharp;else if(st==='menu'){slow=seen60=0;if(keskin>sharp){sharp=keskin;size()}}chatSt=st;chatBtn()}
 }
 
 // ---- The same people from the side, drawn as carefully as from the front. Units as in figure(): soles at 0, belt at 45,
@@ -5028,7 +5036,7 @@ const TCARS=[ // from the rear to the engine; w = middles of the windows
   {z:[-29,-18.6],c:'#5d4a2c',w:[-26.6,-24,-21.4]},{z:[-17.6,-6.6],c:'#7a4a2c',w:[-15.9,-13.8,-10.4,-8.3]},
   {z:[-5.6,5.6],c:'#8f3a30',gold:1,w:[-4.7,-3.05,3.05,4.7]},{z:[6.6,17.6],c:'#7a4a2c',w:[8.3,10.4,13.8,15.9]},{z:[18.6,23.4],c:'#3a2a34',coal:1,w:[]},{z:[24,35],c:'#2f2a38',engine:1,w:[]}];
 function trenBegin(side,net){
-  leave();leaveDuo();const w=WEAPON[P.look[7]||0],mx=abHp(P.st),L=[...FOES].sort(()=>Math.random()-.5);
+  leave();leaveDuo();const w=WEAPON[P.look[7]||0],mx=abHp(P.st),L=[...HAVUZ];
   me={hp:mx,max:mx,q:abQuick(P.st),w,ammo:w.mag,cocked:true,cockAt:0,last:-1e9};want=0;meHang=meToz=-1e9;
   foe={name:'Kasa',hp:1,max:1,x:0,flash:0,hurt:0,fall:0,look:FOES[0].look,w:WEAPON[0]};
   hurtT=-1e9;dyT=0;shots=hits=drawMs=kick=flash=relT=0;fx=[];early=reloading=pulled=false;rp=ejT=thm=0;yaw=pitch=mYaw=mPitch=start=upAt=0;set=false;
@@ -5038,7 +5046,7 @@ function trenBegin(side,net){
   // six people in one world, you among them. Where each of them is follows from the seed, the seat, the life and the clock
   // alone, so every phone that knows these four sees everybody in the same place.
   if(net)netCast(net,man);else for(const s of[0,1,2])for(const team of['A','B']){const mineSeat=s===1&&(team==='A')===at,f=man(s+(team==='A'?0:3),team,s);if(mineSeat){Object.assign(f,{look:P.look,me:1,name:nameOf()});TREN.P=f}else TREN[team].push(f)}
-  for(const f of[...TREN.A,...TREN.B,TREN.P])trenPlace(f);
+  havuzAl(FOES.filter(f=>[...TREN.A,...TREN.B].some(q=>q.look===f.look)));for(const f of[...TREN.A,...TREN.B,TREN.P])trenPlace(f);
   size();go('fight');show('hud');$('hud').classList.add('tren');$('fn').textContent='Kasa';$('ammo').className='w'+WEAPON.indexOf(w);
   for(let i=21;i--;){const t=i*.13+.05;TREN.smoke.push({x:9,y:5.15+4.2*Math.log(1+t/2),z:33.95-t*TR.speed*.8,t,i:TREN.pn=(TREN.pn||0)+1})} // it has been smoking for a while
   tip('');hud();trenBar();snd.bell();
@@ -5588,7 +5596,7 @@ function trenMate1(f){
 }
 // The neck and ears of your own horse, when you look ahead.
 function trenNeck(){
-  const p=cam(TV.x,TV.y-.62,TV.z+1.5);if(p[2]<.45)return;if(uc3At({x:TV.x,z:TV.z+.02,ph:TREN.t*11.5,bob:calm?0:Math.sin(TREN.t*11.5)*.035,c:'#5b3324'},null))return;const [x,y]=scr(p),s=TV.F/p[2]*.0033,n=calm?0:Math.sin(TREN.t*11.5)*7;if(x<-260||x>W+260)return;
+  const p=cam(TV.x,TV.y-.62,TV.z+1.5);if(p[2]<.45)return;if(uc3At({x:TV.x,z:TV.z+.02,ph:TREN.t*11.5,bob:calm?0:Math.sin(TREN.t*11.5)*.035,c:'#5b3324',oran:1.3},null))return;const [x,y]=scr(p),s=TV.F/p[2]*.0033,n=calm?0:Math.sin(TREN.t*11.5)*7;if(x<-260||x>W+260)return;
   g.save();g.translate(x,y+n);g.scale(s,s);g.translate(27,-640);const c='#5b3324';
   g.fillStyle=c;g.beginPath();g.moveTo(-190,1300);g.lineTo(-58,752);g.lineTo(-46,690);g.lineTo(-10,690);g.lineTo(22,752);g.lineTo(150,1300);g.closePath();g.fill();
   g.beginPath();g.moveTo(-54,706);g.bezierCurveTo(-60,668,-58,636,-46,618);g.lineTo(-52,588);g.lineTo(-34,608);g.lineTo(-18,608);g.lineTo(0,588);g.lineTo(-4,618);g.bezierCurveTo(8,640,6,672,0,708);g.closePath();g.fill();
@@ -5632,7 +5640,7 @@ function trenScene1(now){
     near(60,trenTrack);for(const C of TCARS){const m=clamp(TV.z,...C.z);near(Math.min(58,dist(8.9,m)+Math.abs((C.z[0]+C.z[1])/2-TV.z)*.02),()=>trenCar(C))}
     for(const q of T.smoke)near(dist(9,q.z),()=>trenPuff(q));
   }
-  T.A.forEach((f,i)=>near(dist(f.x,f.z),()=>trenRider(f,i)));if(T.ben)near(dist(T.ben.x,T.ben.z),()=>trenRider({...T.ben,hp:100,up:0},2));
+  T.A.forEach((f,i)=>near(dist(f.x,f.z),()=>trenRider(f,i)));if(T.ben)near(dist(T.ben.x,T.ben.z),()=>trenRider(T.benK=Object.assign(T.benK||{},T.ben,{hp:100,up:0}),2));
   if(T.dy&&T.side==='at')near(dist(T.P.x,T.P.z),()=>trenRider({...T.P,hp:0},2)); // his horse runs on without him
   for(const f of[...T.A,...T.B])if(f.body)near(dist(f.body.x,f.body.z),()=>{const q=f.body.fall||0,p=at3(f.body.x,SEAT.y*(1-q),f.body.z);if(p&&p[0]>-200&&p[0]<W+200)figure({look:f.look,fall:q,cuts:f.body.cuts,dus:.72+.88*q,dusS:-1},p[0],p[1],p[2]*.1)});
   L.sort((a,b)=>b[0]-a[0]);for(const q of L)q[1]();
@@ -5923,7 +5931,7 @@ function tqHost(q,now,ps,by,X){
     const men=G.seats.filter(Boolean).length,ok=ps.every(p=>p.sameTab||X(p).sy),t=Date.now();
     if(men===q.N)G.e=Math.min(G.e,t);
     if(t>=G.e&&(ok||t>G.e+3000)){
-      const F=[...FOES.keys()].sort(()=>Math.random()-.5);G.seats=G.seats.map(s=>s||'b'+F.pop());G.b=G.seats.map(s=>isB(s)?(q.son?newSA():q.ba?newTA():newA()):null);
+      const F=HAVUZ.map(f=>FOES.indexOf(f)).reverse();G.seats=G.seats.map(s=>s||'b'+F.pop());G.b=G.seats.map(s=>isB(s)?(q.son?newSA():q.ba?newTA():newA()):null);
       G.sd=Math.floor(Math.random()*1e9);G.at=t+(men>1?3200:1200);G.run=1;ch=true;
     }
     if(ch)here();

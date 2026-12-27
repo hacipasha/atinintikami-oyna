@@ -5590,14 +5590,14 @@ function tqTick(){
 // who is here, who leads, the common clock, the seats and what everyone did
 function tqSync(q){
   const now=performance.now(),all=q.room.peers(),mine=all.find(p=>p.sameTab);
-  if(!q.room.connected()){q.lostAt||=now;if(now-q.lostAt>6000)tqLost();return}
+  if(!q.room.connected()){q.lostAt||=now;q.noHost=now+2500;if(now-q.lostAt>6000)tqLost();return}
   q.lostAt=0;if(!mine)return;q.id=mine.peer;
   // everybody writes at least every two or three seconds: who has been silent for longer has gone, even without a goodbye
   const heard=p=>{const f=q.fresh.get(p.peer);if(!f||f.o!==p.presence){q.fresh.set(p.peer,{o:p.presence,t:now});return true}return now-f.t<(onClaude?15000:5500)};
   const ps=all.filter(p=>p.sameTab||p.kind==='viewer'&&p.presence.v===4&&heard(p)),X=p=>p.sameTab?q.my:p.presence,small=L=>L.reduce((a,b)=>!a||b.peer<a.peer?b:a,null);
   const lead=small(ps.filter(p=>X(p).hs));
   if(lead){q.noHost=0;if(q.host&&!lead.sameTab){q.host=false;q.my.hs=0;q.dirty=true;here()}}
-  else{q.noHost||=now;if(now-q.noHost>1500&&q.lead&&small(ps).sameTab){q.G.at-=q.G.at?q.off:0;q.G.e-=q.G.e?q.off:0;for(const m of q.G.m||[])for(const f of['t0','at','te'])m[f]-=m[f]?q.off:0;q.off=0;if(!q.G.e)q.G.e=q.end;q.host=true;q.my.hs=1;q.dirty=true;here()}}
+  else{q.noHost||=now;if(now-q.noHost>1500&&q.lead&&small(ps.filter(p=>!X(p).hd))?.sameTab){q.G.at-=q.G.at?q.off:0;q.G.e-=q.G.e?q.off:0;for(const m of q.G.m||[])for(const f of['t0','at','te'])m[f]-=m[f]&&m[f]<TK.yok?q.off:0;q.off=0;q.ai=null;if(!q.G.e)q.G.e=q.end;q.host=true;q.my.hs=1;q.dirty=true;here()}}
   if(!q.host&&lead){q.G=readTG(X(lead).H,q.N);if(q.lead!==lead.peer){q.lead=lead.peer;q.n=0;q.rtt=1e9;q.probe=0}}
   if(q.host){q.lead=q.id;
     for(const p of ps){const t=num(p.presence.p,0,1e15);if(!p.sameTab&&t&&q.seen[p.peer]!==t){q.seen[p.peer]=t;q.my.q=[...q.my.q.filter(a=>a[0]!==p.peer),[p.peer,t,Date.now()]].slice(-6);q.dirty=true;tqSend(q,true)}}
@@ -5663,7 +5663,7 @@ function tqMatch(now,dt){
     const w=safe<=0?1:0,L=[0,1,2].map(i=>i+(w?0:3)).filter(i=>!isB(G.seats[i])),pt=i=>q.S[i].sf+q.kills[i]*KILL,sum=L.reduce((v,i)=>v+pt(i),0),g=Array(6).fill(0);
     const pot=G.seats.filter(s=>s&&!isB(s)).length>1?POT:BPOT;let rest=pot;for(const i of L){g[i]=Math.floor(sum?pot*pt(i)/sum:pot/L.length);rest-=g[i]}if(L.length)g[[...L].sort((a,b)=>pt(b)-pt(a))[0]]+=rest;
     G.res={w,g};q.dirty=true;tqSend(q,true)}
-  if(G.res)trenEnd(G.res.w?'A':'B');else if(T.t>TR.time+6)trenEnd('B');
+  if(G.res)trenEnd(G.res.w?'A':'B');else if(T.t>TR.time+9)trenEnd('B');
 }
 // your comeback: exactly when the others expect it
 function netRise(){const q=TREN.net,A=q.my.A;A.t0=A.td+TR.back;A.l++;A.td=-1;A.by=-1;q.got={};q.dirty=true;return A.t0}
@@ -5858,7 +5858,7 @@ function turHost(q,now,by){
 // a bot draws and shoots as he does in a duel with bots
 function turBot(q,s,o,m,key,c,now){
   const G=q.G,B=G.b[s],f=turK(s,q).bot,O=turS(o,key,q),w=WEAPON[f.look[7]||0];if(c<m.at)return false;
-  const a=(q.ai||={})[s]||={next:m.at+f.react*rnd(.85,1.2)+f.gap*.25,n:0,rp:0,hang:0,tz:0,toz:-1e9};if(O.rp>a.rp){a.rp=O.rp;a.hang=now}if(O.tz>a.tz){a.tz=O.tz;a.toz=now}
+  const a=(q.ai||={})[s]||={next:m.at+f.react*rnd(.85,1.2)+f.gap*.25,n:0,rl:0,rp:0,hang:0,tz:0,toz:-1e9};if(O.rp>a.rp){a.rp=O.rp;a.hang=now}if(O.tz>a.tz){a.tz=O.tz;a.toz=now}
   if(B.ea||O.ea||O.d>=turHp(s,q)||B.d>=turHp(o,q))return false;let ch=false;
   if(!B.up&&c>a.next-450){B.up=1;B.dr=Math.round(c-m.at);ch=true}
   if(B.rl&&c>a.rl){B.rl=0;ch=true}
@@ -5979,7 +5979,7 @@ function turCiz(now){
 function turWire(){evSec(1);
   $('evt1').onclick=()=>evSec(1);$('evt2').onclick=()=>evSec(2);$('evt3').onclick=()=>evSec(3);$('evt4').onclick=()=>evSec(4);for(let n=5;n<10;n++)$('evt'+n).onclick=()=>evSec(n);dostWire();
   $('turi').onclick=()=>{const L=TUR?turSuren():[];if(!L.length)return;const M=TUR.q.G.m,insan=i=>[M[i].a,M[i].b].filter(s=>!isB(TUR.q.G.seats[s])).length,i=L.sort((a,b)=>insan(b)-insan(a)||(a===7)-(b===7)||a-b)[0],m=M[i];turIzle(i,isB(TUR.q.G.seats[m.a])&&!isB(TUR.q.G.seats[m.b])?m.b:m.a)};
-  $('turc').onclick=()=>{if(!TUR)return;if(TUR.bitti||turElendi()||TUR.cik)return menu();TUR.cik=performance.now();turUi()};
+  $('turc').onclick=()=>{if(!TUR)return;{const M=TUR.q.G.m;if(!TUR.bitti&&TUR.q.seat>=0&&M?.[6].w===TUR.q.seat&&M[7].w>=0)return turSon()}if(TUR.bitti||turElendi()||TUR.cik)return menu();TUR.cik=performance.now();turUi()};
   $('tury').onclick=()=>{const b=!!TUR?.q.bot;audio();menu();tqSeek('tur','',b)};
   $('izd').onclick=()=>{if(CAN)canliBit('');else if(SON)menu();else if(TUR?.iz)turAgac()};for(const n of[0,1])$('iz'+n).onclick=e=>{const z=TUR?.iz,s=+e.currentTarget.dataset.s;if(SON&&!CAN&&SON.izle&&s!==SON.view)return sonIzle(s);if(z&&s!==z.s&&!z.bit)turIzle(z.i,s)};
   $('tur').onclick=e=>{if(e.target!==$('tur')||!TUR?.goz)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,o=TUR.goz.find(o=>Math.hypot(x-o[1],y-o[2])<34);if(o)turIzle(o[0],TUR.q.G.m[o[0]].a)};
@@ -6037,7 +6037,7 @@ function sonHost(q,now,by){
   G.seats.forEach((s,i)=>{if(isB(s)||by.has(s)){delete q.gone[i];return}q.gone[i]||=now;if(now-q.gone[i]>5000&&q.S[i].td<0){G.b[i]={...q.S[i],td:Math.max(0,t)};G.seats[i]='b'+Math.floor(rnd(0,FOES.length));q.S[i]=G.b[i];ch=true}});
   const hp=i=>sonHp(q,i),alive=i=>q.S[i].td<0;
   if(t>0)G.seats.forEach((s,i)=>{
-    if(!isB(s))return;const B=q.S[i];if(B.td>=0)return;const f=FOES[+s.slice(1)]||FOES[0],a=(q.ai||={})[i]||={next:t+rnd(.8,2.4),pick:0,got:0,fell:new Set()},w=WEAPON[f.look[7]||0],me_={...sonAt(q,i,t)};
+    if(!isB(s))return;const B=q.S[i];if(B.td>=0)return;const f=FOES[+s.slice(1)]||FOES[0],a=(q.ai||={})[i]||={next:t+rnd(.8,2.4),pick:0,got:0,rl:0,fell:new Set(q.S.map((o,j)=>o.td>=0&&o.by===i?j:-1))},w=WEAPON[f.look[7]||0],me_={...sonAt(q,i,t)};
     let sum=0,by_=-1,top=0;q.S.forEach((o,j)=>{sum+=o.d[i];if((a[j]||0)<o.d[i]){if(o.d[i]-(a[j]||0)>top){top=o.d[i]-(a[j]||0);by_=j}a[j]=o.d[i]}});
     if(by_>=0){a.last=by_;if(Math.random()<.45)B.tg=by_}
     if(hp(i)<=0){B.td=t;B.by=by_>=0?by_:a.last??-1;ch=true;return}
@@ -6321,7 +6321,7 @@ function kacKisi(f,x,y,u){const t=(performance.now()-f.kac)/1000,d=f.kacY??=Math
 // t the train, s last man standing, b waiting between two duels. The picture here is built from that alone.
 let CAN=null;const YAY={room:null,wait:false,sent:0,free:0,f:new Map(),was:''};
 const NEREDE={d:'Düelloda',i:'İkiye ikide',t:'Altın Treni’nde',u:'Turnuvada',s:'Hodri Meydan’da',r:'Rulet Masası’nda',w:'Birini izliyor'};
-const hangi=()=>CAN?'w':TREN?'t':TUR?'u':SON?SON.rul?'r':'s':duo&&st!=='duo'?'i':['holster','wait','signal','fight','won','lost'].includes(st)?'d':0;
+const hangi=()=>CAN?'w':st==='end'?0:TREN?'t':TUR?'u':SON?SON.rul?'r':'s':duo&&st!=='duo'?'i':['holster','wait','signal','fight','won','lost'].includes(st)?'d':0;
 const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
 function yayKare(){
   const B={k:hand(),h:[Math.round(me?.hp??0),me?.max||100],am:me?.ammo??0,rl:+reloading,sh:YAY.sh||0,y:[r1(mYaw),r1(mPitch)],st,as:+(performance.now()-meHang<HANG.ms),no:YAY.no||0};
@@ -6372,7 +6372,7 @@ function canliStep(now,dt){
 function canliAl(V,now){
   const Z=CAN,m=['d','t','s','b','e','k'].includes(V.m)?V.m:'e';
   if(m==='k'){Z.bekle=true;$('izb').textContent=Z.name+' kaçtı!';Z.bit||=now+2600;Z.bitx=Z.name+' savaştan kaçtı.';return}
-  if(m==='e'){if(!Z.m)return;$('izb').textContent=V.r===1?Z.name+' kazandı!':V.r===2?Z.name+' kaybetti':'Savaş bitti';Z.bit||=now+3500;Z.bitx=Z.name+' için savaş bitti.';return}
+  if(m==='e'){if(!Z.m){if(now-Z.t0>6000){Z.bit||=now;Z.bitx=Z.name+' için savaş bitti.'}return}$('izb').textContent=V.r===1?Z.name+' kazandı!':V.r===2?Z.name+' kaybetti':'Savaş bitti';Z.bit||=now+3500;Z.bitx=Z.name+' için savaş bitti.';return}
   Z.bit=0;
   if(m==='b'){Z.bekle=true;Z.m='b';if(TREN?.canli)TREN=null;if(SON?.canli)SON=null;foe=null;$('hud').classList.add('bos');$('izb').textContent='Yeni düello bekleniyor';return}
   if(!Array.isArray(V.y)||!Array.isArray(V.h)||m==='d'&&!Array.isArray(V.F)||m!=='d'&&!Array.isArray(V.L))return;
@@ -6460,7 +6460,7 @@ function move(e){if(mode==='mouse'&&st==='fight'&&e.pointerType==='mouse'){mYaw=
 addEventListener('pointerdown',press);addEventListener('pointermove',move);
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('resize',size);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&(TUR?.q||SON?.q)?.host&&!(TUR?.q||SON?.q).solo){const q=(TUR||SON).q;q.host=false;q.my.hs=0;tqSend(q,true)}if(document.hidden&&TQ&&!TREN&&!TUR&&!SON){tqStop();toast('Oyundan çıkınca arama iptal oldu.')}if(document.hidden&&(st==='won'||st==='lost')&&!TUR&&!TREN&&!SON&&!YM&&!CAN){if(!duo)results();else if(duo.over)duoEnd()}here();music();if(document.hidden&&!['menu','end','lobby','duo','tur'].includes(st)&&!TUR?.iz&&st!=='kac'&&!(SON&&st==='watch'&&!CAN))menu()});
+document.addEventListener('visibilitychange',()=>{if(TQ?.my){const q=TQ;q.my.hd=+document.hidden;q.dirty=true;if(document.hidden)tqSend(q,true);else if(q.G.seats.some(s=>s&&!isB(s)&&s!==q.id))q.noHost=performance.now()+6000}if(document.hidden&&(TUR?.q||SON?.q)?.host&&!(TUR?.q||SON?.q).solo){const q=(TUR||SON).q;q.host=false;q.my.hs=0;tqSend(q,true)}if(document.hidden&&TQ&&!TREN&&!TUR&&!SON){tqStop();toast('Oyundan çıkınca arama iptal oldu.')}if(document.hidden&&(st==='won'||st==='lost')&&!TUR&&!TREN&&!SON&&!YM&&!CAN){if(!duo)results();else if(duo.over)duoEnd()}here();music();if(document.hidden&&!['menu','end','lobby','duo','tur'].includes(st)&&!TUR?.iz&&st!=='kac'&&!(SON&&st==='watch'&&!CAN))menu()});
 function friend(t){if(t)$('fnote').textContent=t;hows();show('friend')}
 // Runs a duel start once the sensor is on, from the player's own tap.
 let waking=false;

@@ -855,6 +855,7 @@ const USTTE=[2,3,4,5,6,7,8,9,14]; // neckwear that goes over a suit
 const takimO=(cut,K)=>{const o=TAKIM[cut];return K.tie===4||K.tie===8||K.leg===-1?{...o,...(K.tie===4||K.tie===8?{kra:0,pap:0}:{}),...(K.leg===-1?{pa:K.cloth}:{})}:o}; // a bow tie or tie of his own takes the place of the suit's
 // Nothing worn there. Fixed numbers after the winter clothes, because looks are saved by number: what is new later goes behind them.
 for(const [q,n,...v] of[['hat',24,'#000000',99],['scarf',30,'#000000',99],['coat',49,'#f6e3c0',-1],['belt',14,'#000000',98],['pants',18,'#b4493d',-1],['boots',14,'#d9ccb4',-1]])PART[q].i[n]=['Yok',0,...v];
+PART.scarf.i.push(['Siyah papyon',160,'#1b1922',4,1],['Siyah puantiyeli papyon',180,'#1b1922',4,2]); // 31, 32. The last number: a tied bow without hanging ends, 1 plain satin, 2 dotted
 PART.kas={t:'Kaş',i:[['Klasik',0],['Düz kalın',0],['Çatık',0],['Yara izli',0],['Birleşik',0]]};
 const KEYS=Object.keys(PART); // saved looks depend on this order: add new parts at the end
 // Gear is owned, not worn, so it stays out of KEYS and of the saved look. Item = [name, price, what it does].
@@ -3394,6 +3395,20 @@ function kasOn({F,S},n){const c='#2b1420';
 function kasYan({F,S},n){const c='#2b1420';
   if(n===3){F(c,'M1.7 89.2L3.3 88.95L3 87.8L1.8 88.1Z M4.1 88.8L5.9 88.5L5.9 87.2L3.8 87.65Z');return S('#c0705a',.35,'M3.9 89.9L3.2 86.9')}
   F(c,n===2?'M1.2 89.8L5.8 88.3L5.95 86.9L3 88.2Z':n===4?'M1.6 89.2L4 89.1L6 88.4L6 87.2L4 88L1.6 88.2Z':'M1.7 89.1L5.9 88.7L5.9 87.4L1.8 88.1Z')}
+// ---- The black bow ties (n 1 plain, 2 dotted), from the front and in profile
+function papOn({F,S,D},neck,n){const w=n===2?5.1:4.5,h=n===2?2.3:1.9,k=n===2?.9:.8;
+  F('#fffaf0','M-5.2 78.8 L0 75 L5.2 78.8 L4.6 73.2 L0 72.6 L-4.6 73.2Z');S('#c9b99a',.3,'M-5.2 78.8 L-4.6 73.2 L-1 73.6 M5.2 78.8 L4.6 73.2 L1 73.6');
+  for(const m of[-1,1]){const q=`M${m*.6} ${74.5+k}Q${m*w*.45} ${74.5+k*1.15} ${m*(w-.8)} ${74.5+h}Q${m*w} ${74.5+h} ${m*w} ${73.7+h}Q${m*(w-.5)} 74.5 ${m*w} ${75.3-h}Q${m*w} ${74.5-h} ${m*(w-.8)} ${74.5-h}Q${m*w*.45} ${74.5-k*1.15} ${m*.6} ${74.5-k}Z`;
+    F(m<0?mix(neck,'#ffffff',n===2?.05:.1):neck,q);S('#00000088',.25,q);
+    if(n===2)for(const [x,y] of[[2,74.9],[3.1,73.8],[3.3,75.6],[4.3,74.7],[4.3,73],[4.4,76.3]])D('#fbf4e6',.26,m*x,y);else S('#a9a4bc88',.25,`M${m*1.3} 74.7L${m*2.7} 75.1M${m*1.3} 74.3L${m*2.6} 73.9`)}
+  const q='M-.8 75.5Q0 75.8 .8 75.5Q1.05 74.5 .8 73.5Q0 73.2 -.8 73.5Q-1.05 74.5 -.8 75.5Z';F(neck,q);S('#00000088',.25,q);if(n===2)D('#fbf4e6',.22,0,74.5)}
+function papYan({F,S,D},neck,n){ // seen end-on: one wing points at the viewer, so only its narrow folded edge shows, upright at the front of the collar. n 0: the silk one, with its hanging ends
+  const h=n===2?2.1:1.8,y=74.3,dk='#00000088',Y=v=>(y+v).toFixed(2),
+    q=`M5.5 ${Y(h)}Q6.3 ${Y(h+.35)} 7 ${Y(h-.1)}Q7.3 ${Y(h*.5)} 7 ${Y(0)}Q7.3 ${Y(-h*.5)} 7 ${Y(.1-h)}Q6.3 ${Y(-h-.35)} 5.5 ${Y(-h)}Q5.1 ${Y(-h*.5)} 5.4 ${Y(0)}Q5.1 ${Y(h*.5)} 5.5 ${Y(h)}Z`,
+    ic=`M6.2 ${Y(h-.35)}Q6.75 ${Y(h*.45)} 6.45 ${Y(0)}Q6.75 ${Y(-h*.45)} 6.2 ${Y(.35-h)}Q5.95 ${Y(-h*.45)} 6.05 ${Y(0)}Q5.95 ${Y(h*.45)} 6.2 ${Y(h-.35)}Z`;
+  if(!n){const u='M5.8 73.4Q5.6 70 5.9 66.4L7.1 67.2Q7.1 70.4 6.8 73.4Z';F(mix(neck,'#000000',.15),u);S('#00000055',.25,u)}
+  F(mix(neck,'#ffffff',n?.1:0),q);S(dk,.25,q);F(mix(neck,'#000000',.4),ic);
+  if(n===2)D('#fbf4e6',.2,5.65,y+1.4,5.7,y+.4,5.65,y-.7,5.75,y-1.7,6.9,y+1,6.9,y-1.1);else S(n?'#a9a4bc88':'#ffffff55',.22,`M5.65 ${Y(h-.5)}Q5.4 ${Y(h*.45)} 5.65 ${Y(.25)}`)}
 // ---- The hair styles from 9 on. sacOn: beside the face from the front; sacArka: behind the shoulders; sacYan: in profile; sacUst: what only a bare head shows.
 const kisaSac=(hair,c,skin)=>hair===9?mix(c,skin,.28):c; // cropped so short that the skin comes through
 function orguTac({E,S},c,P){const h=mix(c,'#ffe0b0',.22);P.forEach(([x,y],i)=>{E(mix(c,'#1d0c15',.25),x,y,1.75,1.6);E(i%2?h:c,x,y+.12,1.5,1.25)});S('#00000040',.4,P.slice(1).map(([x,y],i)=>`M${(x+P[i][0])/2-.2} ${(y+P[i][1])/2+1.1}L${(x+P[i][0])/2+.2} ${(y+P[i][1])/2-1}`).join(''))}
@@ -3803,7 +3818,7 @@ function figure(f,ox,oy,kk){
     const A1='M-5.8 76 L-1 75 L-1.8 52 L-7.4 52.8Z',A2='M1.2 75 L5.6 76 L6.6 60 L1.8 59.4Z',C='M-7.8 80 Q0 76 7.8 80 Q8.8 76.4 6.6 73.4 Q0 69.8 -6.6 73.4 Q-8.8 76.4 -7.8 80Z';
     for(const [q,y0,x0,x1] of[[A2,59.6,2,6.4],[A1,52.4,-7.2,-2]]){F(neck,q);if(tie===2)inside(q,()=>S('#f6e3c0',1.7,[72,66.6,61.2,55.8].map(y=>`M-9 ${y}L9 ${y}`).join('')));else inside(q,()=>S('#8f5a1c',.55,[74,71,68,65,62,59,56,53].map(y=>[-7,-4.6,-2.2,1,3.4,5.8].map(x=>`M${x-1} ${y+1}L${x} ${y}L${x+1} ${y+1}`).join('')).join('')));fringe(tie===2?'#f6e3c0':neck,x0,y0,x1,y0,5,3.2)}
     F(neck,C);inside(C,()=>S(tie===2?'#f6e3c0':'#8f5a1c',tie===2?1.6:.6,tie===2?'M-5.4 82 L-4.4 70 M0 82 L0 69 M5.4 82 L4.4 70':[-6.4,-4.2,-2,.2,2.4,4.6,6.8].map(x=>`M${x-1} 78.6L${x} 77L${x+1} 78.6M${x-1} 75.6L${x} 74L${x+1} 75.6M${x-1} 72.6L${x} 71L${x+1} 72.6`).join('')));F(SHADE,'M3 78 Q6 78.8 7.8 80 Q8.8 76.4 6.6 73.4 Q4.4 72 2 71.6Z')}
-  if(tie===4){F('#fff4e0','M-5.4 78.6 L0 74.6 L5.4 78.6 L4.4 73.4 L0 72.8 L-4.4 73.4Z');F(neck,'M-.8 74.6 L-6.6 77.2 L-6.2 71.4 L-.8 73.2Z M.8 74.6 L6.6 77.2 L6.2 71.4 L.8 73.2Z');F(neck,'M-.8 73 L-3.6 65.6 L-1.4 66.4Z M.8 73 L3.6 65.6 L1.4 66.4Z');E(neck,0,74,1.5,1.6);S('#ffffff40',.5,'M-5.4 76 L-2 74.4 M5.4 76 L2 74.4')}
+  const ozp=tie===4&&it(L,'scarf')[4];if(ozp)papOn(K0,neck,ozp);else if(tie===4){F('#fff4e0','M-5.4 78.6 L0 74.6 L5.4 78.6 L4.4 73.4 L0 72.8 L-4.4 73.4Z');F(neck,'M-.8 74.6 L-6.6 77.2 L-6.2 71.4 L-.8 73.2Z M.8 74.6 L6.6 77.2 L6.2 71.4 L.8 73.2Z');F(neck,'M-.8 73 L-3.6 65.6 L-1.4 66.4Z M.8 73 L3.6 65.6 L1.4 66.4Z');E(neck,0,74,1.5,1.6);S('#ffffff40',.5,'M-5.4 76 L-2 74.4 M5.4 76 L2 74.4')}
   if(tie===5){fur(neck,'#c4a488',-9,78,-3,71.6,5,2.7);fur(neck,'#c4a488',9,78,3,71.6,5,2.7);fur(neck,'#c4a488',-4,71.6,4,71.6,4,2.4);D(GOLD,1.1,0,71)}
   if(tie===6){const C='M-7 83.8 Q-3 84.6 0 83.4 Q3 84.6 7 83.8 Q8 79 7.4 76 L.6 66 Q0 65.4 -.6 66 L-7.4 76 Q-8 79 -7 83.8Z';F(neck,C);inside(C,()=>{S('#e8dcc0',.5,'M-7 82.4 Q-3 83.2 0 82 Q3 83.2 7 82.4 M-6 74.6 L0 66.6 L6 74.6');D('#e8dcc0',.6,-4,79.4,0,78.6,4,79.4,-2,75.4,2,75.4,0,71.6)});F(SHADE,'M2 83.8 Q5 84.4 7 83.8 Q8 79 7.4 76 L.6 66Z')}
 
@@ -4414,7 +4429,7 @@ function sideFigure(f,ox,oy,u,dir,ride,gunNear=dir>0){
   if(cut===4){F(GOLD,'M-3.600 78.6 Q0 79.8 4 78 L4.6 75.4 Q0 74 -4.4 75.6Z');S('#d99a34',.8,[-3.6,-2,-.4,1.2,2.8,4.2].map(x=>`M${x} 75.4L${x*1.1} 71.4`).join(''))}
   // ---- head
   F(skin,fem?'M-3.6 82 L1.6 80 L1.9 74.6 L-4 75.4Z':'M-4.6 82 L1.8 79.6 L2.6 74.4 L-5 75.4Z');F('#2b142050',fem?'M-2.6 80.4 L1.6 79.4 L1.9 75 Q0 77.6 -3 78.6Z':'M-3 80.6 L1.8 79.2 L2.5 74.6 Q0 77.6 -3.6 78.6Z');
-  if(cut>29)takimYakaSide(kit,TAKIM[cut],coat);else if(tie===99||tie===11||tie===12){g.save();g.translate(-.4,-1.7);takimYakaSide(kit,{gom:'#fff6e6',ipek:cut===8||cut===12||cut===-1?'#f3e2c2':0},coat);g.restore()}
+  if(cut>29)takimYakaSide(kit,TAKIM[cut],coat);else if(tie===99||tie===11||tie===12||tie===4){g.save();g.translate(-.4,-1.7);takimYakaSide(kit,{gom:'#fff6e6',ipek:cut===8||cut===12||cut===-1?'#f3e2c2':0},coat);g.restore()}
   const fall=()=>{if(hair>8)sacYan(kit,hair,dark,skin,1);if(hair===1||hair===3){F(dark,'M-7 91 L0 91 Q-2 86 -2.4 81 Q-3 72 -5.6 63 Q-9.6 61 -12 65 Q-10.4 72 -10 80 Q-9.4 87 -7 91Z');S('#ffffff22',.5,'M-7 88 Q-8.6 78 -9 66 M-4.6 86 Q-5.6 76 -7 65')}
   if(hair===4||hair===7){F(dark,'M-7 91 L0 91 Q-2 86 -2 81 Q-1.4 77 -3.4 73 Q-2 69 -4.600 63 Q-8 59.6 -12.6 63 Q-14 67 -11.4 71 Q-13.6 75 -10.6 79 Q-11 87 -7 91Z');S(hair===7?'#fff0b866':'#ffffff26',.55,'M-6.6 88 Q-9.6 82 -7.6 77 Q-10.4 72 -8 65 M-4 85 Q-6 79 -4.6 74 Q-7 69 -6 64')}
   };fall();
@@ -4450,8 +4465,8 @@ function sideFigure(f,ox,oy,u,dir,ride,gunNear=dir>0){
     F(neck,loop);inside(loop,()=>{pat();F(SHADE,'M-9 84 L-2 84 L-2 68 L-9 68Z')});S('#00000040',.55,'M-5.6 76.6 Q0 73.4 6 74.6')}
   if(tie===5)fur(neck,'#c4a488',-6,77,5.6,74.6,5,3.1);
   if([4,8,11,12,13].includes(tie)){
-    if(tie!==11&&tie!==12)F('#fff4e0','M-5.4 79.4 Q-1 77 3.6 79 L5.8 73.6 L3.4 72.4 Q-1 72 -5.6 74.4Z');
-    if(tie===4){F(neck,'M4.4 74.6 L8.6 77.4 L8.8 71.8 L4.8 73Z M4.8 73 L3.6 65.4 L6.6 66.4Z');E(neck,4.8,74,1.300,1.5)}
+    if(tie!==11&&tie!==12&&tie!==4)F('#fff4e0','M-5.4 79.4 Q-1 77 3.6 79 L5.8 73.6 L3.4 72.4 Q-1 72 -5.6 74.4Z');
+    if(tie===4)papYan(kit,neck,it(L,'scarf')[4]||0);
     if(tie===8){S(neck,.9,'M-4 76 Q2 74 6 71 L6.6 59.6');E('#d8d2e0',6,70.8,1.5,2.8);E('#2f8f8a',6.3,70.8,.9,2)}
     if(tie===11){S(neck,1.1,'M-5 77.4 Q2 74 7.4 63.6');E('#a86a2c',7.8,60.6,1.5,3.6);E(neck,8,60.8,1.1,3.2)}
     if(tie===12){S(neck,.9,'M-5 77.4 Q2 74 7.6 66');for(const [x,y,l] of[[2.6,72.6,3.4],[4.8,70.4,3.8],[7,67.4,4.8]])F('#fbf1dc',`M${x-.9} ${y}L${x+.9} ${y}Q${x+1} ${y-l*.6} ${x+.4} ${y-l}Q${x-.8} ${y-l*.6} ${x-.9} ${y}Z`);D('#b3261e',.7,3.8,71.6,6,69.2)}
@@ -4981,7 +4996,8 @@ function manParts(f,x,y,z,fx,fz,rein,skirt){
   if(fem)A(c('#b03a44'),.03,[R(.118,-.02,.665,.012),R(.126,0,.664,.014),R(.118,.02,.665,.012)]);if(!fem&&l[2]){const n=l[2];if(n===2)A(hair,.02,[R(.03,-.1,.71,.022),R(.06,-.075,.645,.036),R(.09,0,.6,.045),R(.06,.075,.645,.036),R(.03,.1,.71,.022)]);A(hair,.04,[R(.09,n===3?-.095:-.055,n===3?.685:.66,.008),R(.125,-.03,.672,.016),R(.135,0,.678,.014),R(.125,.03,.672,.016),R(.09,n===3?.095:.055,n===3?.685:.66,.008)])}
   // what is round the neck
   if(nn===99&&cutN<30)ring(c('#fff6e6'),.04,.53,.066,.024);
-  if(nn===99||cutN>29&&(nn===4||nn===8));else if(nn===5)ring(nk,.05,.49,.105,.068);else if([2,3,7,9].includes(nn)){const q=ring(nk,.04,.525,.062,.052);ink(q,()=>{inkS(nn===7?'#2b1420':'#f6e3c0',1.1,nn===2?'M-20 82L-14 72M-12 86L-6 72M-4 88L2 72M4 88L10 72M12 88L18 72':[-9,-6,-3,0,3,6,9].map(x=>`M${x} 90L${x} 68`).join('')+[74,77,80,83].map(y=>`M-20 ${y}L20 ${y}`).join(''))});A(nk,.05,[R(-.1,.05,.5,.04),R(-.165,.06,.34,.05),R(-.165,.06,.22,.042)])}
+  if(nn===4&&N[4]&&cutN<30){ring(c('#fff6e6'),.04,.53,.066,.024);for(const s of[-1,1]){A(nk,.09,[R(.12,s*.01,.51,.01),R(.116,s*.045,.51,.021)]);if(N[4]===2&&!wh)dot('#fbf4e6',.13,.13,s*.05,.516,.005)}A(mix(nk,'#ffffff',.12),.1,[R(.126,0,.51,.012)])}
+  else if(nn===99||cutN>29&&(nn===4||nn===8));else if(nn===5)ring(nk,.05,.49,.105,.068);else if([2,3,7,9].includes(nn)){const q=ring(nk,.04,.525,.062,.052);ink(q,()=>{inkS(nn===7?'#2b1420':'#f6e3c0',1.1,nn===2?'M-20 82L-14 72M-12 86L-6 72M-4 88L2 72M4 88L10 72M12 88L18 72':[-9,-6,-3,0,3,6,9].map(x=>`M${x} 90L${x} 68`).join('')+[74,77,80,83].map(y=>`M-20 ${y}L20 ${y}`).join(''))});A(nk,.05,[R(-.1,.05,.5,.04),R(-.165,.06,.34,.05),R(-.165,.06,.22,.042)])}
   else if(nn===14){ink(A(nk,.08,[R(-.01,-.22,.4,.075),R(-.04,-.1,.48,.085),R(-.04,.1,.48,.085),R(-.01,.22,.4,.075)],[R(-.1,.0,.45,.075),R(-.14,0,.32,.05)]),()=>inkS('#f6e3c0',.8,'M-22 70 Q0 80 22 70'))}
   else if([4,8,11,12].includes(nn)){A(cream,.03,[R(.005,-.03,.52,.074),R(.01,.03,.53,.074)]);ring(nk,.04,.525,.082,.011)}
   else{const q=A(nk,.03,[R(.005,-.03,.52,.082),R(.015,.03,.54,.082)]);if(nn===1||nn===10)ink(q,()=>{for(let i=0;i<14;i++)inkD('#ffe9c4',.7,-8+i*4%17,75+i*3%9)});A(nk,.05,[R(-.08,0,.53,.03),R(-.13,-.045,.46,.022)],[R(-.08,0,.53,.03),R(-.13,.045,.47,.022)]);if(nn===6)A(nk,.05,[R(.06,-.09,.67,.03),R(.11,0,.66,.05),R(.06,.09,.67,.03)])}

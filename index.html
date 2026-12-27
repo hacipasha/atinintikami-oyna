@@ -1950,11 +1950,27 @@ function sprite(cv,f,h){
 }
 // Standing people breathe: their pictures are repainted in turn, one a frame, and only those in view.
 const LIVE=new Map();let turn=0;
+// The solid picture of everybody who has stood in the street is kept, also for the next visit: it stands in while his model is away.
+const RESIM=new Map(),RESV='4';let resDb=null;
+try{const q=indexedDB.open('duel-resim',1);q.onupgradeneeded=()=>q.result.createObjectStore('r');q.onsuccess=()=>{resDb=q.result;try{const t=resDb.transaction('r','readwrite').objectStore('r'),L=[];t.openCursor().onsuccess=e=>{const c=e.target.result;
+  if(c){if(c.value.v===RESV&&L.length<60)L.push([c.key,c.value]);else c.delete();c.continue();return}
+  for(const[k,v]of L)createImageBitmap(v.b).then(c=>{if(!RESIM.has(k)||RESIM.get(k).ev)RESIM.set(k,{...v,c,b:null});resBoya()}).catch(()=>{})}}catch{}}}catch{}
+// everybody in the street whose picture has come in meanwhile gets it at once
+function resBoya(){if(st!=='menu'&&st!=='duo'||document.hidden||!UC3||k3Yol>2||uc3Dus>2||performance.now()-rowMoved<120)return;for(const[c,l]of LIVE)if(!l.uc&&!l.f.rast&&c.isConnected&&c.clientWidth&&RESIM.has(uc3K(l.f.look)))portrait(c)}
+// the people of the house come with the game, one sheet with all of them (made by araclar/kisiler.js; RESO.k tells whether it still fits their looks)
+const RESO={k:3723261403,w:166,hh:250,kk:12.040816326530612,d:2,n:8},resOz=()=>{let h=7;for(const c of FOES.map(f=>uc3K(f.look)).join(';'))h=(h*31+c.charCodeAt(0))>>>0;return h};
+function resGetir(){if(!UC3||uc3Dus>2||!RESO.n||RESO.k!==resOz())return;const i=new Image;i.onload=()=>{const a=RESO.w*RESO.d,b=RESO.hh*RESO.d;FOES.forEach((f,j)=>{const k=uc3K(f.look);if(RESIM.has(k))return;const c=document.createElement('canvas');c.width=a;c.height=b;c.getContext('2d').drawImage(i,j%RESO.n*a,Math.floor(j/RESO.n)*b,a,b,0,0,a,b);RESIM.set(k,{c,w:RESO.w,hh:RESO.hh,kk:RESO.kk,ev:1})});resBoya()};i.src='kisiler3d.webp?v='+RESV}
+function resSakla(look,cv,w,hh,kk){
+  const k=uc3K(look),v=RESIM.get(k);if(v&&v.kk>=kk*.98)return;const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);
+  RESIM.delete(k);RESIM.set(k,{c,w,hh,kk});if(RESIM.size>100)RESIM.delete(RESIM.keys().next().value);
+  if(resDb)c.toBlob(b=>{if(b)try{resDb.transaction('r','readwrite').objectStore('r').put({v:RESV,b,w,hh,kk},k)}catch{}},'image/webp',.92);
+}
 function portrait(cv){
   const lv=LIVE.get(cv);if(lv.uc&&!lv.f.rast&&UC3&&k3Yol===2&&!uc3Bak(lv.f.look))return;
   const {f,w,hh,d,h}=LIVE.get(cv),old=g;g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,hh);
   const kk=Math.min(hh-14,h||999)/19.6,o=calm?null:oyunda(cv,kk*.18);
-  try{const f2=o?{...f,onk:o.K}:f;f2.uc=0;figure(f2,w/2,hh-8,kk);lv.uc=f2.uc;if(f.rast){g.globalCompositeOperation='source-in';g.fillStyle='#17141a';g.fillRect(0,0,w,hh);g.globalCompositeOperation='source-over'}}finally{g=old}
+  try{const f2=o?{...f,onk:o.K}:f;f2.uc=0;const v=UC3&&k3Yol<3&&uc3Dus<3&&!f.rast&&!(k3Yol===2&&K3.hazirmi(uc3K(f.look)))&&RESIM.get(uc3K(f.look));
+    if(v){const s=kk/v.kk;g.drawImage(v.c,w/2-v.w/2*s,hh-8-(v.hh-8)*s,v.w*s,v.hh*s);if(k3Yol===2)uc3Bak(f.look);f2.uc=1}else{figure(f2,w/2,hh-8,kk);if(f2.uc&&!o&&!f.rast&&cv.parentNode?.parentNode?.id==='row')resSakla(f.look,cv,w,hh,kk)}lv.uc=f2.uc;if(f.rast){g.globalCompositeOperation='source-in';g.fillStyle='#17141a';g.fillRect(0,0,w,hh);g.globalCompositeOperation='source-over'}}finally{g=old}
 }
 // ---- What the people of the town do with their bodies: talk, laugh, dance, greet, drink and walk, on the same skeleton as in the duel.
 // OYUN: canvas -> {k, t0, ms} or, for a walk, {k:'yol', px to go, dir: -1 or 1 sideways, 0 towards us or away}; they always face us
@@ -2178,7 +2194,13 @@ const uc3K=L=>L.join()+',',uc3Bak=(L,hep)=>{ // is the model of this look there?
 const uc3Is=[],UC3AT=['#5b3324','#7a4630','#8a8090','#a8703c','#33262e','#d9c2a0'];
 function uc3Sonra(look,ciz){if(UC3&&k3Yol<3&&uc3Is.length<16)uc3Is.push([look,ciz])}
 function uc3Kur(){ // now and then, between two frames of the menu
-  if(k3Yol!==2||st!=='menu'||document.hidden||!UC3||performance.now()-Math.max(uc3Dok,rowMoved)<700||performance.now()-uc3T<30)return;if(!uc3Is.length){const n=performance.now(),at=L=>L.find(c=>!K3.atVar(c));uc3T=n;try{for(let i=0;i<9&&performance.now()-n<6;i++){const c=at(UC3AT.slice(0,4)),l=!c&&uc3On(),d=c||!l&&at(UC3AT);if(l){if(K3.hazirla(uc3K(l),k3Bilgi(l)))break}else if(d){if(K3.atHazir(d))break}else break}}catch(e){k3Yol=3}return}const [l,ciz]=uc3Is[0];if(!UC3){uc3Is.length=0;return}
+  if(k3Yol!==2||st!=='menu'||document.hidden||!UC3||performance.now()-Math.max(uc3Dok,rowMoved)<700||performance.now()-uc3T<30)return;
+  // first everybody in the street, those in view and those further along, before anyone comes to see them
+  const sk=[...LIVE].filter(([c,l])=>!l.uc&&!l.f.rast&&c.isConnected&&c.parentNode?.parentNode?.id==='row'&&c.clientWidth);
+  if(sk.length){const x=$('row').scrollLeft+W/2,uz=c=>Math.abs(c.parentNode.offsetLeft+c.clientWidth/2-x);sk.sort((a,b)=>uz(a[0])-uz(b[0]));const[c,l]=sk[0],k=uc3K(l.f.look),n=performance.now();
+    if(RESIM.has(k)&&!K3.hazirmi(k)||K3.hazirmi(k)){portrait(c);uc3T=n;return}
+    uc3T=n;try{for(let i=0;i<9&&performance.now()-n<8;i++)if(K3.hazirla(k,k3Bilgi(l.f.look)))break}catch(e){k3Yol=3}return}
+  if(!uc3Is.length){const n=performance.now(),at=L=>L.find(c=>!K3.atVar(c));uc3T=n;try{for(let i=0;i<9&&performance.now()-n<6;i++){const c=at(UC3AT.slice(0,4)),l=!c&&uc3On(),d=c||!l&&at(UC3AT);if(l){if(K3.hazirla(uc3K(l),k3Bilgi(l)))break}else if(d){if(K3.atHazir(d))break}else break}}catch(e){k3Yol=3}return}const [l,ciz]=uc3Is[0];if(!UC3){uc3Is.length=0;return}
   if(uc3Bak(l)){uc3Is.shift();const y=uc3Is.filter(x=>uc3K(x[0])===uc3K(l));for(const x of y)uc3Is.splice(uc3Is.indexOf(x),1);for(const c of[ciz,...y.map(x=>x[1])])try{c()}catch{}}
 }
 // who will ride the train next is known beforehand, so that they stand ready when it starts: the people of the lobby, or the next five bots
@@ -8196,7 +8218,7 @@ AFIS.hay=q=>{dol_(q,lg_(q,0,0,0,800,'#0c0f2c','#243a66',[.5,'#1e5a70'],[.72,'#3f
   mz(60,800,3.1,0);mz(590,806,3.2,1);
   for(let i=0;i<9;i++){const x=z()*640,y=600+z()*180,G=q.createRadialGradient(0,0,0,0,0,150);G.addColorStop(0,'#c8fff644');G.addColorStop(1,'#c8fff600');q.save();q.translate(x,y);q.scale(1.5,.3);q.fillStyle=G;q.fillRect(-150,-150,300,300);q.restore()}};
 
-menu();size();
+menu();size();resGetir();setInterval(resBoya,200);
 // ==== Dugmeler
 $('ygor').onclick=()=>{audio();gorevAc()};$('ygaz').onclick=()=>{audio();gazeteAc()};$('yckr').onclick=()=>{audio();carkAc()};$('ypx').onclick=ypKapat;
 $('ymx').onclick=()=>{if(YM?.bitti)return;menu()};addEventListener('keydown',e=>{if(e.key==='Escape')ypKapat()});

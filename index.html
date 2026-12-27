@@ -1689,7 +1689,7 @@ let toastT=0;
 function toast(t,bas){const e=$('toast');e.classList.toggle('bas',!!bas);e.onclick=bas?()=>{toast('');bas()}:null;$('toast').textContent=t;$('toast').hidden=!t;clearTimeout(toastT);if(t)toastT=setTimeout(()=>$('toast').hidden=true,5200)}
 const NOTE={set textContent(t){toast(t)}};
 const nameOf=()=>P.n||'Silahşor';
-function menu(){const yarim=['wait','signal','fight'].includes(st)&&OPEN.get();OLUM=null;olumOlur_=false;if(yarim){OPEN.clear();const v=rankedLoss(n0(yarim.o));save();toast('Dereceli düelloyu yarıda bıraktın, '+v+' puan gitti.')}
+function menu(){const yarim=['wait','signal','fight'].includes(st)&&OPEN.get();OLUM=null;olumOlur_=false;RGB=0;if(yarim){OPEN.clear();const v=rankedLoss(n0(yarim.o));save();toast('Dereceli düelloyu yarıda bıraktın, '+v+' puan gitti.')}
   ymOut();KAC=null;RKB=null;canliOut();trenOut();turOut();sonOut();leave();leaveDuo();st='menu';yaw=pitch=0;show('menu');tabs();here()}
 let faceKey='';
 function face(){const q=P.look.join();if(q===faceKey||!$('face').clientWidth)return;faceKey=q;bust($('face'),P.look,54,59)}
@@ -1772,7 +1772,7 @@ function powers(){
   }
   if(card?.bot!=null){$('cg').disabled=e<1;$('cg').textContent=e<1?'Enerji '+t:'Düello'}
   if(TREN)return;
-  const A=$('again'),ev_=!!(TREN||SON||YM),no=!net&&!duo&&!ev_&&e<1;A.disabled=no;A.textContent=ev_?'Tekrar oyna':no?'Enerji '+t+' sonra':net?.rk||net?.rg||RKB?'Yeni rakip ara':'Tekrar düello';
+  const A=$('again'),ev_=!!(TREN||SON||YM),no=!net&&!duo&&!ev_&&e<1;A.disabled=no;A.textContent=ev_?'Tekrar oyna':no?'Enerji '+t+' sonra':net?.rk||net?.rg||RKB||RGB?'Yeni rakip ara':'Tekrar düello';
 }
 setInterval(()=>{if(st==='menu'||st==='end')powers()},1000);
 // Presence in the shared lobby: name, look, numbers, busy flag, and an open challenge.
@@ -2255,8 +2255,8 @@ function seekBot(){
   SEEK.on=false;SEEK.son=foeI=i;card=null;invite=null;leave();RKB={o:botRp(FOES[i]),done:0};toast('Rakibin '+FOES[i].name+' (bot), '+RANKS[rankOf(RKB.o)][0]+'.');begin();here();
 }
 setInterval(seekStep,500);
-// ---- Rastgele: the silhouette left of you in town. Whoever taps it waits for somebody else who tapped it: an unranked duel, never
-// with a bot. All phones sort the waiting by their label, which is a new chance number at every visit; one and two meet, three and four...
+// ---- Rastgele: the silhouette left of you in town. Whoever taps it waits for somebody else who tapped it: an unranked duel.
+// After five seconds with nobody there a bot comes instead (rgBot), which costs energy like any duel with a bot. All phones sort the waiting by their label, which is a new chance number at every visit; one and two meet, three and four...
 const RG={on:false,t0:0,skip:new Map(),used:new Set(),n:0},RGL=[11,25,1,29,8,13,2,33,5,30]; // whose outlines pass by meanwhile
 function rgAra(){
   if(RG.on)return rgDur();
@@ -2275,9 +2275,15 @@ function rgStep(){
   RG.n++;rgYaz();
   const now=Date.now(),go=(c,code,host)=>{RG.on=false;RG.used.add(c.peer+code);card=null;invite=null;rgYaz();for(const i of['evs','set','tows','dost'])$(i).hidden=true;engOpen=false;here();toast('');joinRoom(code,host?{peer:c.peer,name:c.name}:null,null,c)};
   const call=crowd.find(c=>c.crg&&c.to===meId&&c.code&&!RG.used.has(c.peer+c.code));if(call)return go(call,call.code,false);
-  if(now-RG.t0<1500||document.hidden||!meId)return;
+  if(now-RG.t0<1500||document.hidden)return;const bek=now-RG.t0,bot=t=>{if(bek>t&&energy()>=1)rgBot()};if(!meId)return bot(5000);
   const L=[{peer:meId},...crowd.filter(c=>c.rn&&!c.mine&&!c.busy&&!c.to&&!(RG.skip.get(c.peer)>now))].sort((a,b)=>a.peer<b.peer?-1:1),i=L.findIndex(c=>c.peer===meId);
-  if(i%2===0&&L[i+1])go(L[i+1],newCode(),true);
+  if(i%2===0&&L[i+1])return go(L[i+1],newCode(),true);
+  bot(i%2?15000:5000); // with a partner whose call is on its way it holds on a little longer
+}
+let RGB=0,rgSon=-1; // the duel now is against such a bot; the last one, so that the same does not come twice
+function rgBot(){
+  const v=Math.floor(level(P.xp)),L=FOES.map((f,i)=>[Math.abs(f.lv-v),i]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]).filter(i=>i!==rgSon&&i!==kelleI()).slice(0,8),i=L[Math.floor(Math.random()*L.length)];
+  RG.on=false;rgSon=foeI=i;card=null;invite=null;for(const q of['evs','set','tows','dost'])$(q).hidden=true;engOpen=false;rgYaz();leave();RKB=null;RGB=1;toast('Rakibin '+FOES[i].name+' (bot).');begin();here();
 }
 setInterval(rgStep,500);
 setTimeout(()=>{const q=OPEN.get();if(!q)return;OPEN.clear();if(st!=='menu')return;const v=rankedLoss(n0(q.o));save();toast('Dereceli düelloyu yarıda bıraktın, '+v+' puan gitti.')},2500);
@@ -6726,7 +6732,7 @@ $('mk').onclick=()=>enter(newCode());
 $('jn').onclick=()=>{const c=$('code').value.trim();if(/^\d{5}$/.test(c))withMode(()=>joinDuo(c));else if(/^\d{4}$/.test(c))enter(c);else $('fnote').textContent='Kod 4 ya da 5 rakamdan oluşur.'};
 $('code').onkeydown=e=>{if(e.key==='Enter')$('jn').click()};
 $('mc').onclick=()=>{const b=$('mc');navigator.clipboard.writeText(LINK+'#duel-'+net.code).then(()=>b.textContent='Kopyalandı',()=>b.textContent='Kopyalanamadı, kodu söyle').then(()=>setTimeout(()=>b.textContent='Bağlantıyı kopyala',1800))};
-$('mx').onclick=()=>{OPEN.clear();menu()};$('back').onclick=menu;$('tside').onclick=()=>{audio();if(TREN)trenGo(TREN.side==='at'?'tren':'at')};tqWire();$('again').onclick=()=>{audio();if(YM)return YM.E?bkTekrar():ymGo(YM.tur);if(TREN)return trenGo(TREN.side);if(SON)return sonAgain();if(net?.rg){menu();go2('town');return rgAra()}if(net?.rk||RKB){menu();go2('ranked');return seek()}if(duo){dyT=0;eyes=null;duo.key='';st='duo';show('duo');duoLobby()}else begin()};
+$('mx').onclick=()=>{OPEN.clear();menu()};$('back').onclick=menu;$('tside').onclick=()=>{audio();if(TREN)trenGo(TREN.side==='at'?'tren':'at')};tqWire();$('again').onclick=()=>{audio();if(YM)return YM.E?bkTekrar():ymGo(YM.tur);if(TREN)return trenGo(TREN.side);if(SON)return sonAgain();if(net?.rg||RGB){menu();go2('town');return rgAra()}if(net?.rk||RKB){menu();go2('ranked');return seek()}if(duo){dyT=0;eyes=null;duo.key='';st='duo';show('duo');duoLobby()}else begin()};
 
 // ---- Sign-in. The page itself keeps no passwords: window.hesap (the account server's script) does the work.
 // hesap = {user(), signUp(mail,pw,name), signIn(mail,pw), google(), apple(), reset(mail), claim(name), signOut()}.

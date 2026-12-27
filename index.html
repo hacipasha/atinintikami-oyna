@@ -71,6 +71,7 @@ button.alt{background:#4a2433;box-shadow:0 4px 0 #1d0c15}
 #row .nm{display:flex;justify-content:center;align-items:center;gap:4px;margin:0;padding:0;background:none!important;box-shadow:none}#row .nm u{text-decoration:none;overflow:hidden;text-overflow:ellipsis}#row .nm svg{flex:none;width:21px;height:21px;margin:-3px 0}
 #row span small{display:block;font-size:13px;font-weight:500;color:#ffd9a5}
 #row .me span{background:var(--gold);color:var(--ink);box-shadow:0 3px 0 #a86a2c}#row .me small{color:#5a2c36}
+#row .rast span{background:#17141a}#row .rast small{color:#d6d0d8}#row .rast.ara span{background:var(--gold);color:var(--ink)}#row .rast.ara small{color:#5a2c36}#row .rast em{pointer-events:none}#row .rast em b{font-size:17px}
 #row .on span{background:#2f6f78;box-shadow:0 3px 0 #173b42}
 #row em{position:absolute;left:14px;right:14px;top:52%;padding:3px 0;background:#ffe0ae;color:var(--ink);font:700 14px/1.3 Bitter,Georgia,serif;border-radius:3px;transform:rotate(-5deg)}
 /* wooden sign hung from the neck of a player who is busy */
@@ -363,6 +364,8 @@ body:has(#login:not([hidden])) #cb{display:none}
 #ymb{position:absolute;left:0;right:0;top:27%;text-align:center;pointer-events:none}#ymb b{display:block;font:400 clamp(44px,14vw,76px)/1 Bevan,Georgia,serif;color:#ffe9c4;text-shadow:0 4px 0 #2b1420,0 0 14px #2b1420,0 0 3px #2b1420}#ymb span{display:inline-block;margin-top:8px;padding:4px 14px;border-radius:6px;background:#2b1420d9;font-weight:700}#ymb span:empty{display:none}
 #hud:has(#ymh:not([hidden])) #ammo{margin-top:calc(86px + env(safe-area-inset-top))}#hud:has(#ymh:not([hidden])) :is(#gear,#gpick){display:none}#ymb.baskin{top:41%}#ymb.cek{top:15%}.koyu .bars,.koyu #sonu{color:#ffe9c4;text-shadow:0 1px 3px #2b1420,0 0 2px #2b1420}
 #gain:has(.yst){display:flex;align-items:center;justify-content:space-between}.yst{display:flex;gap:6px;margin-left:auto}#gain:not(:has(.earn)) .yst{margin:0 auto}.yst svg{width:46px;height:46px;fill:#4a2433;stroke:#1d0c15;stroke-width:1}.yst .on svg{fill:#ffc65c}
+#dik{position:fixed;inset:0;z-index:9500;display:grid;place-content:center;justify-items:center;gap:18px;background:#2b1420;color:#ffe9c4;font:400 24px/1.2 Bevan,Georgia,serif;touch-action:none}#dik[hidden]{display:none}
+#dik svg{width:92px;height:92px;animation:dik 2.4s ease-in-out infinite}@keyframes dik{0%,18%{transform:rotate(-90deg)}55%,100%{transform:none}}@media(prefers-reduced-motion:reduce){#dik svg{animation:none}}
 #acilis{position:fixed;inset:0;z-index:9000;background:#3a0f1c}#acilis canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .dnl{display:grid;gap:8px}.dnl label{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;background:#4a2433;border-radius:10px;padding:10px 14px}.dnl label b{display:block}.dnl label small{font-size:13px;color:#e8c3a6}.dnl input{width:26px;height:26px;accent-color:#ffc65c}.dnh{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.dnh button{min-height:44px;padding:6px 4px;font-size:13px;background:#4a2433;box-shadow:none}.dnh button[aria-pressed=true]{background:#ffc65c;color:#2b1420}
 
@@ -580,6 +583,7 @@ g0:[140,390,420,510,"data:image/webp;base64,UklGRoyQAABXRUJQVlA4WAoAAAAwAAAAmwMA
   <div class="sheet" id="inv" role="alertdialog" aria-labelledby="iv" hidden><h2 id="iv"></h2><p id="it"></p><div class="two"><button id="ino" class="alt">Reddet</button><button id="iyes">Kabul et</button></div></div>
 </div>
 
+<div id="dik" role="alert" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="3" width="22" height="42" rx="4" fill="#ffc65c" stroke="#1d0c15" stroke-width="2"/><rect x="16" y="8" width="16" height="29" fill="#5a2c36"/><circle cx="24" cy="41" r="1.800" fill="#1d0c15"/></svg>Telefonu dik tut</div>
 <div class="ui" id="friend" hidden>
   <div class="sheet">
     <h2>Kodla özel düello</h2>
@@ -1728,7 +1732,7 @@ function powers(){
   }
   if(card?.bot!=null){$('cg').disabled=e<1;$('cg').textContent=e<1?'Enerji '+t:'Düello'}
   if(TREN)return;
-  const A=$('again'),ev_=!!(TREN||SON||YM),no=!net&&!duo&&!ev_&&e<1;A.disabled=no;A.textContent=ev_?'Tekrar oyna':no?'Enerji '+t+' sonra':net?.rk||RKB?'Yeni rakip ara':'Tekrar düello';
+  const A=$('again'),ev_=!!(TREN||SON||YM),no=!net&&!duo&&!ev_&&e<1;A.disabled=no;A.textContent=ev_?'Tekrar oyna':no?'Enerji '+t+' sonra':net?.rk||net?.rg||RKB?'Yeni rakip ara':'Tekrar düello';
 }
 setInterval(()=>{if(st==='menu'||st==='end')powers()},1000);
 // Presence in the shared lobby: name, look, numbers, busy flag, and an open challenge.
@@ -1736,16 +1740,16 @@ setInterval(()=>{if(st==='menu'||st==='end')powers()},1000);
 const INN={x:0,y:0,s:null,e:null};
 function here(extra){
   if(!lobby)return;
-  lobby.presence({v:1,n:nameOf(),k:P.look,x:P.xp,bo:P.bounty,be:P.best,w:P.w,l:P.l,rp:P.rp,rk:SEEK.on?P.rp:null,busy:document.hidden||gate?2:st==='menu'?TQ||BQ?3:0:st==='lobby'||st==='duo'?3:st==='end'?4:1,t:myTown,tw:myInfo?{n:myInfo.n,h:myInfo.h,o:myInfo.o||''}:null,ow:myOwn||null,b:tab==='inn'?{...INN}:null,...dostHere(),...extra}).catch(()=>{});
+  lobby.presence({v:1,n:nameOf(),k:P.look,x:P.xp,bo:P.bounty,be:P.best,w:P.w,l:P.l,rp:P.rp,rk:SEEK.on?P.rp:null,rn:RG.on?1:null,busy:document.hidden||gate?2:st==='menu'?TQ||BQ?3:0:st==='lobby'||st==='duo'?3:st==='end'?4:1,t:myTown,tw:myInfo?{n:myInfo.n,h:myInfo.h,o:myInfo.o||''}:null,ow:myOwn||null,b:tab==='inn'?{...INN}:null,...dostHere(),...extra}).catch(()=>{});
 }
 function town(all){
   const mine=all.find(p=>p.sameTab);
   crowd=all.filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence.v===1).map(p=>{
     const x=p.presence,c=x.ch&&typeof x.ch==='object'?x.ch:{};
-    return{peer:p.peer,mine:p.isMe,name:typeof x.n==='string'&&x.n.trim().slice(0,12)||'Silahşor',look:okLook(x.k),xp:n0(x.x),bo:bountyOf(x.bo),be:n0(x.be),w:n0(x.w),l:n0(x.l),busy:n0(x.busy),rp:x.rp==null?null:n0(x.rp),rk:x.rk==null?null:n0(x.rk),crk:!!c.rk,to:c.to,code:/^\d{4,5}$/.test(c.code)?c.code:'',no:x.no,tr:readTR(x.tr),ti:readTI(x.ti)||readBI(x.tx)||readBK(x.tb),tv:readBS(x.tv),tz:readBS(x.tz),ty:readBS(x.ty),fx:codes(x.fx),md:typeof x.md==='string'?x.md.slice(0,1):'',wz:typeof x.wz==='string'?x.wz:'',fc:codes([x.fc])[0]||'',fq:codes(x.fq),fa:codes(x.fa),b:innRead(x.b),ow:typeof x.ow==='string'&&TKEY.test(x.ow)?x.ow:'',t:(townInfo(townT(x.t),x.tw),townT(x.t))};
+    return{peer:p.peer,mine:p.isMe,name:typeof x.n==='string'&&x.n.trim().slice(0,12)||'Silahşor',look:okLook(x.k),xp:n0(x.x),bo:bountyOf(x.bo),be:n0(x.be),w:n0(x.w),l:n0(x.l),busy:n0(x.busy),rp:x.rp==null?null:n0(x.rp),rk:x.rk==null?null:n0(x.rk),crk:!!c.rk,rn:!!x.rn,crg:!!c.rg,to:c.to,code:/^\d{4,5}$/.test(c.code)?c.code:'',no:x.no,tr:readTR(x.tr),ti:readTI(x.ti)||readBI(x.tx)||readBK(x.tb),tv:readBS(x.tv),tz:readBS(x.tz),ty:readBS(x.ty),fx:codes(x.fx),md:typeof x.md==='string'?x.md.slice(0,1):'',wz:typeof x.wz==='string'?x.wz:'',fc:codes([x.fc])[0]||'',fq:codes(x.fq),fa:codes(x.fa),b:innRead(x.b),ow:typeof x.ow==='string'&&TKEY.test(x.ow)?x.ow:'',t:(townInfo(townT(x.t),x.tw),townT(x.t))};
   });
   meId=mine?.peer||'';
-  const q=!TQ&&mine&&crowd.find(c=>c.to===mine.peer&&c.code&&!c.crk&&!refused.has(c.peer+c.code));
+  const q=!TQ&&mine&&crowd.find(c=>c.to===mine.peer&&c.code&&!c.crk&&!c.crg&&!refused.has(c.peer+c.code));
   invite=q||null;
   for(const p of all)if(!p.isMe&&p.kind==='viewer'&&p.presence.v===1)hear('g',p.peer,typeof p.presence.n==='string'&&p.presence.n.trim().slice(0,12)||'Silahşor',okLook(p.presence.k),p.presence.c);
   if(net?.call){const c=crowd.find(c=>c.peer===net.call.peer);
@@ -1870,7 +1874,7 @@ const LIVE=new Map();let turn=0;
 function portrait(cv){
   const {f,w,hh,d,h}=LIVE.get(cv),old=g;g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,hh);
   const kk=Math.min(hh-14,h||999)/19.6,o=calm?null:oyunda(cv,kk*.18);
-  try{figure(o?{...f,onk:o.K}:f,w/2,hh-8,kk)}finally{g=old}
+  try{figure(o?{...f,onk:o.K}:f,w/2,hh-8,kk);if(f.rast){g.globalCompositeOperation='source-in';g.fillStyle='#17141a';g.fillRect(0,0,w,hh);g.globalCompositeOperation='source-over'}}finally{g=old}
 }
 // ---- What the people of the town do with their bodies: talk, laugh, dance, greet, drink and walk, on the same skeleton as in the duel.
 // OYUN: canvas -> {k, t0, ms} or, for a walk, {k:'yol', px to go, dir: -1 or 1 sideways, 0 towards us or away}; they always face us
@@ -1919,14 +1923,15 @@ function living(){
 }
 function row(){
   if(!$('row').clientWidth)return; // hidden behind the sign-in screen: draw it when it shows
-  const L=people(),key=JSON.stringify(L.map(p=>[p.name,p.look,p.sub,p.busy,p.peer,p.rp==null?-1:rankOf(p.rp)]))+innerHeight+innerWidth;
+  const L=[{rast:1,name:'Rakip bul',sub:'Derecesiz',look:FOES[RGL[0]].look},...people()],key=JSON.stringify(L.map(p=>[p.name,p.look,p.sub,p.busy,p.peer,p.rp==null?-1:rankOf(p.rp)]))+innerHeight+innerWidth;
   if(key===rowKey)return;rowKey=key;
   const R=$('row'),x=R.scrollLeft,ilk=!ROWEL.size,yeni=[],kal=new Set(),olcu=innerHeight+'x'+innerWidth;if(olcu!==rowSize){rowSize=olcu;ROWEL.clear()}
   const N=L.map((p,i)=>{
-    const id=p.me?'me':p.bot!=null?'b'+p.bot:p.peer,ky=JSON.stringify([p.name,p.look,p.sub,p.busy,p.rp==null?-1:rankOf(p.rp)]),v=ROWEL.get(id);kal.add(id);
+    const id=p.rast?'rast':p.me?'me':p.bot!=null?'b'+p.bot:p.peer,ky=JSON.stringify([p.name,p.look,p.sub,p.busy,p.rp==null?-1:rankOf(p.rp)]),v=ROWEL.get(id);kal.add(id);
     if(v?.ky===ky){v.b.onclick=()=>rowTap(p);return v.b}
     const b=document.createElement('button'),c=document.createElement('canvas'),t=document.createElement('span'),m=document.createElement('small');
-    b.className=p.me?'me':p.on?'on':'';const q=document.createElement('div');const z=document.createElement('u');z.textContent=p.name;q.append(z);q.className='nm';m.textContent=p.sub;t.append(q);if(p.rp!=null)q.insertAdjacentHTML('beforeend',medal(rankOf(p.rp)));t.append(m);b.append(c,t);
+    b.className=p.rast?'rast':p.me?'me':p.on?'on':'';const q=document.createElement('div');const z=document.createElement('u');z.textContent=p.name;q.append(z);q.className='nm';m.textContent=p.sub;t.append(q);if(p.rp!=null)q.insertAdjacentHTML('beforeend',medal(rankOf(p.rp)));t.append(m);b.append(c,t);
+    if(p.rast){const e=document.createElement('em');e.className='sign';e.append(document.createElement('b'));b.append(e)}
     if(p.busy){const e=document.createElement('em');const w=BUSY[p.busy]||BUSY[1];
       if(taken(p)){const h=document.createElement('b'),i=document.createElement('i');e.className='sign';h.textContent='MEŞGUL';i.textContent=w;e.append(h,i)}else e.textContent=w;
       b.append(e)}
@@ -1937,9 +1942,9 @@ function row(){
   for(let i=L.length;i<CAP;i++){const s=document.createElement('div');s.className='place';N.push(s)}
   // each in his place; who stays is not touched
   N.forEach((e,i)=>{if(R.children[i]!==e)R.insertBefore(e,R.children[i]||null)});while(R.children.length>N.length)R.lastChild.remove();
-  R.scrollLeft=x;for(const [c,p] of yeni)sprite(c,p);
+  R.scrollLeft=x;for(const [c,p] of yeni)sprite(c,p);rgYaz();
 }
-function rowTap(p){if(p.me)go2('wear');else if(p.bot!=null&&p.busy)toast(p.name+' şu an düelloda, birazdan döner.');else pickOne(p)}
+function rowTap(p){if(p.rast){audio();rgAra()}else if(p.me)go2('wear');else if(p.bot!=null&&p.busy)toast(p.name+' şu an düelloda, birazdan döner.');else pickOne(p)}
 let bigKey='';
 function cardFig(){
   const c=card&&!$('card').hidden?card:null,v=$('cbig');v.hidden=!c;if(!c){bigKey='';return}
@@ -2210,6 +2215,30 @@ function seekBot(){
   SEEK.on=false;SEEK.son=foeI=i;card=null;invite=null;leave();RKB={o:botRp(FOES[i]),done:0};toast('Rakibin '+FOES[i].name+' (bot), '+RANKS[rankOf(RKB.o)][0]+'.');begin();here();
 }
 setInterval(seekStep,500);
+// ---- Rastgele: the silhouette left of you in town. Whoever taps it waits for somebody else who tapped it: an unranked duel, never
+// with a bot. All phones sort the waiting by their label, which is a new chance number at every visit; one and two meet, three and four...
+const RG={on:false,t0:0,skip:new Map(),used:new Set(),n:0},RGL=[11,25,1,29,8,13,2,33,5,30]; // whose outlines pass by meanwhile
+function rgAra(){
+  if(RG.on)return rgDur();
+  withMode(()=>{if(st!=='menu'||tab!=='town')return;if(!lobby){toast('Rastgele rakip için internet bağlantısı gerekiyor.');return}unseek();RG.on=true;RG.t0=Date.now();RG.n=0;here();rgStep()});
+}
+function rgDur(){if(!RG.on)return;RG.on=false;if(lobby)here();rgYaz()}
+function rgYaz(){
+  const b=ROWEL.get('rast')?.b;if(!b)return;const s=Math.floor((Date.now()-RG.t0)/1000),c=b.querySelector('canvas'),v=LIVE.get(c),yaz=(q,t)=>{q=b.querySelector(q);if(q.textContent!==t)q.textContent=t};
+  b.classList.toggle('ara',RG.on);yaz('em b',RG.on?'Aranıyor':'Rastgele');yaz('u',RG.on?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'Rakip bul');yaz('small',RG.on?'Vazgeç':'Derecesiz');b.setAttribute('aria-label',RG.on?'Rastgele rakip aranıyor, vazgeç':'Rastgele bir oyuncuyla derecesiz düello');
+  const l=FOES[RGL[RG.on&&!calm?RG.n%RGL.length:0]].look;if(v&&v.f.look!==l){v.f.look=l;if(c.clientWidth)portrait(c)}
+}
+function rgStep(){
+  if(!RG.on)return;if(st!=='menu'||tab!=='town'||TQ||BQ||SEEK.on)return rgDur();
+  if(!lobby){rgDur();toast('Bağlantı koptu.');return}
+  RG.n++;rgYaz();
+  const now=Date.now(),go=(c,code,host)=>{RG.on=false;RG.used.add(c.peer+code);card=null;invite=null;rgYaz();here();toast('');joinRoom(code,host?{peer:c.peer,name:c.name}:null,null,c)};
+  const call=crowd.find(c=>c.crg&&c.to===meId&&c.code&&!RG.used.has(c.peer+c.code));if(call)return go(call,call.code,false);
+  if(now-RG.t0<1500||document.hidden||!meId)return;
+  const L=[{peer:meId},...crowd.filter(c=>c.rn&&!c.mine&&!c.busy&&!c.to&&!(RG.skip.get(c.peer)>now))].sort((a,b)=>a.peer<b.peer?-1:1),i=L.findIndex(c=>c.peer===meId);
+  if(i%2===0&&L[i+1])go(L[i+1],newCode(),true);
+}
+setInterval(rgStep,500);
 setTimeout(()=>{const q=OPEN.get();if(!q)return;OPEN.clear();if(st!=='menu')return;const v=rankedLoss(n0(q.o));save();toast('Dereceli düelloyu yarıda bıraktın, '+v+' puan gitti.')},2500);
 setTimeout(()=>{if(st==='menu'&&!gate)season()},5000);
 // Rank medals: each rank has its own sign, so it can be told apart even beside a name.
@@ -2278,7 +2307,7 @@ function read(p){
   return o;
 }
 let joinN=0;
-async function joinRoom(code,call,rk){
+async function joinRoom(code,call,rk,rg){ // rg: somebody met by chance, unranked
   const note=NOTE,id=++joinN,from=st;toast('Bağlanıyor');
   const slow=new Promise(r=>setTimeout(r,12000));
   const hall=await Promise.race([roomReady,slow]);
@@ -2287,11 +2316,12 @@ async function joinRoom(code,call,rk){
     const room=await hall.join('duel-'+code);
     if(id!==joinN||st!==from||net){room.leave();return}
     toast('');
-    net={room,code,call,rk:rk&&{peer:rk.peer,name:rk.name},opp:null,o:{...FRESH,r:0},my:{v:1,a:P.st,n:nameOf(),k:P.look,bo:P.bounty,r:0,o:'',sy:0,rk:rk?1:0,pt:P.rp,yr:[],...FRESH},yr:[],host:false,off:0,rtt:1e9,n:0,seen:0,probe:0,lostAt:0};
+    net={room,code,call:rg?null:call,rk:rk&&{peer:rk.peer,name:rk.name},rg:rg&&{peer:rg.peer,name:rg.name},opp:null,o:{...FRESH,r:0},my:{v:1,a:P.st,n:nameOf(),k:P.look,bo:P.bounty,r:0,o:'',sy:0,rk:rk?1:0,pt:P.rp,yr:[],...FRESH},yr:[],host:false,off:0,rtt:1e9,n:0,seen:0,probe:0,lostAt:0};
     const me0=net,fail=()=>{if(net===me0){menu();toast('Bağlantı kesildi. Yeniden katılmayı dene.')}};
     room.onPeers(c=>{if(net===me0)onPeers(c.peers)},fail);
     send({});lobbyWait();
-    if(call){here({ch:{to:call.peer,code,rk:rk?1:0}});if(!rk)setTimeout(()=>{if(net===me0&&st==='lobby'&&!net.opp){menu();toast(call.name+' cevap vermedi.')}},45000)}
+    if(call){here({ch:{to:call.peer,code,rk:rk?1:0,rg:rg?1:0}});if(!rk&&!rg)setTimeout(()=>{if(net===me0&&st==='lobby'&&!net.opp){menu();toast(call.name+' cevap vermedi.')}},45000)}
+    if(rg)setTimeout(()=>{if(net!==me0||st!=='lobby'||net.opp)return;menu();RG.skip.set(rg.peer,Date.now()+12000);rgAra()},9000);
     if(rk)setTimeout(()=>{if(net!==me0||st!=='lobby'||net.opp)return;menu();go2('ranked');Object.assign(SEEK,{on:true,t0:Date.now()});SEEK.skip.set(rk.peer,Date.now()+12000);here()},9000); // the other one is gone: look on
   }catch(e){note.textContent=e?.code==='not_permitted'?'Bu hesapla odaya girilemiyor.':'Odaya bağlanılamadı. Birazdan yeniden dene.'}
 }
@@ -2299,7 +2329,7 @@ function leave(){joinN++;if(!net)return;const n=net;net=null;here({ch:null});n.r
 function lobbyWait(text){
   go('lobby');net.opp=null;net.host=false;net.off=0;net.rtt=1e9;net.n=0;net.o={...FRESH,r:0};
   net.yr=[];send({...FRESH,yr:[],o:'',sy:0,b:null});
-  const c=net.call||net.rk;say(c?c.name:net.code,text||(net.rk?'Rakip bulundu, düello başlıyor.':c?'Çağrın gitti, cevabı bekleniyor.':'Bu kodu arkadaşına gönder. O katılınca düello başlar.'));$('mc').hidden=!!c;here();
+  const c=net.call||net.rk||net.rg;say(c?c.name:net.code,text||(net.rk||net.rg?'Rakip bulundu, düello başlıyor.':c?'Çağrın gitti, cevabı bekleniyor.':'Bu kodu arkadaşına gönder. O katılınca düello başlar.'));$('mc').hidden=!!c;here();
 }
 function onPeers(all){
   const mine=all.find(p=>p.sameTab),others=all.filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence.v===1);
@@ -2356,11 +2386,11 @@ function netStep(now){
   if(!net.room.connected()&&!net.lostAt)net.lostAt=now;
   if(net.room.connected()&&net.lostAt&&net.room.peers().some(p=>p.peer===net.opp?.peer))net.lostAt=0;
   if(st==='lobby'){if(net.opp){begin()}return}
-  if(net.lostAt&&now-net.lostAt>4000&&net.rk){
+  if(net.lostAt&&now-net.lostAt>4000&&(net.rk||net.rg)){
     if(st==='end'||st==='won'||st==='lost')return;
     net.lostAt=0;const run=['wait','signal','fight'].includes(st),on=net.room.connected();
     if(run&&on){net.left=1;go('fight');show('hud');$('fn').textContent=foe.name;return finish(true)} // walked out of it: the duel is yours
-    OPEN.clear();menu();go2('ranked');toast(on?'Rakip ayrıldı. Yeniden arayabilirsin.':'Bağlantın koptu, bu düello sayılmadı.');return
+    OPEN.clear();const rk=net.rk;menu();go2(rk?'ranked':'town');toast(on?'Rakip ayrıldı. Yeniden arayabilirsin.':'Bağlantın koptu, bu düello sayılmadı.');return
   }
   if(net.left&&(st==='won'||st==='end'))return; // he ran: the result stays on the screen
   if(net.lostAt&&now-net.lostAt>4000&&!['won','lost','end'].includes(st)){net.lostAt=0;if(net.call){const n=foe.name;menu();toast(n+' ile bağlantı koptu.');return}lobbyWait('Rakibin bağlantısı koptu. Geri gelirse düello yeniden başlar.');return}
@@ -4464,8 +4494,18 @@ function size(){
   k=clamp(Math.min(W/33,H/50),7,20)*(YM?YM.z:TREN||SON?.8:1);
 }
 let last=performance.now();
+// The game is played upright only. A phone turned on its side sees a sign instead; against bots the clock stands still meanwhile.
+// The screen itself is asked, not the shape of the window: with the keyboard open an upright window is wide too.
+const saat0=performance.now.bind(performance);let saatKay=0,saatDur=0;performance.now=()=>(saatDur||saat0())-saatKay;
+const yanMi=()=>innerWidth>innerHeight&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600&&(screen.orientation?.type?screen.orientation.type.startsWith('landscape'):Math.abs(window.orientation||0)===90);
+function dikBak(){
+  const y=yanMi();if($('dik').hidden===!y)return;$('dik').hidden=!y;
+  if(y){if(!net&&!duo&&!TQ&&!BQ&&!CAN)saatDur=saat0()}else if(saatDur){saatKay+=saat0()-saatDur;saatDur=0}
+}
+screen.orientation?.addEventListener?.('change',dikBak);for(const e of['orientationchange','resize'])addEventListener(e,dikBak);setTimeout(dikBak,0);
 function frame(now){
   const ms=now-last,dt=Math.min(.05,ms/1000);last=now;requestAnimationFrame(frame); // asked for first: an error in one picture must never stop the game
+  if(saatDur)return;
   if(ms<250&&!document.hidden){slow+=ms;if(++seen60===45){if(slow/45>23&&sharp>1){sharp=Math.max(1,Math.min(sharp,devicePixelRatio||1)-.35);size()}slow=seen60=0}}
   step(performance.now(),dt);canliYay(performance.now());draw(now);living();yeniKare();if(st!==chatSt){if(chatSt==='menu')keskin=sharp;else if(st==='menu'){slow=seen60=0;if(keskin>sharp){sharp=keskin;size()}}chatSt=st;chatBtn()}
 }
@@ -6622,7 +6662,7 @@ $('mk').onclick=()=>enter(newCode());
 $('jn').onclick=()=>{const c=$('code').value.trim();if(/^\d{5}$/.test(c))withMode(()=>joinDuo(c));else if(/^\d{4}$/.test(c))enter(c);else $('fnote').textContent='Kod 4 ya da 5 rakamdan oluşur.'};
 $('code').onkeydown=e=>{if(e.key==='Enter')$('jn').click()};
 $('mc').onclick=()=>{const b=$('mc');navigator.clipboard.writeText(LINK+'#duel-'+net.code).then(()=>b.textContent='Kopyalandı',()=>b.textContent='Kopyalanamadı, kodu söyle').then(()=>setTimeout(()=>b.textContent='Bağlantıyı kopyala',1800))};
-$('mx').onclick=()=>{OPEN.clear();menu()};$('back').onclick=menu;$('tside').onclick=()=>{audio();if(TREN)trenGo(TREN.side==='at'?'tren':'at')};tqWire();$('again').onclick=()=>{audio();if(YM)return YM.E?bkTekrar():ymGo(YM.tur);if(TREN)return trenGo(TREN.side);if(SON)return sonAgain();if(net?.rk||RKB){menu();go2('ranked');return seek()}if(duo){dyT=0;eyes=null;duo.key='';st='duo';show('duo');duoLobby()}else begin()};
+$('mx').onclick=()=>{OPEN.clear();menu()};$('back').onclick=menu;$('tside').onclick=()=>{audio();if(TREN)trenGo(TREN.side==='at'?'tren':'at')};tqWire();$('again').onclick=()=>{audio();if(YM)return YM.E?bkTekrar():ymGo(YM.tur);if(TREN)return trenGo(TREN.side);if(SON)return sonAgain();if(net?.rg){menu();go2('town');return rgAra()}if(net?.rk||RKB){menu();go2('ranked');return seek()}if(duo){dyT=0;eyes=null;duo.key='';st='duo';show('duo');duoLobby()}else begin()};
 
 // ---- Sign-in. The page itself keeps no passwords: window.hesap (the account server's script) does the work.
 // hesap = {user(), signUp(mail,pw,name), signIn(mail,pw), google(), apple(), reset(mail), claim(name), signOut()}.

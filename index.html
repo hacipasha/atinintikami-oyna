@@ -1026,7 +1026,7 @@ const roomReady=(async()=>{try{
 }catch{return null}})();
 
 // ---- Sound ----
-let ac=null,crackBuf=null;
+let ac=null,crackBuf=null,sesYok=false; // sesYok: the first sound engine has been thrown away
 // The near-miss crack the player chose (sound 2 of six), 16-bit stereo WAV.
 // What the player switched off in the settings. Effects pass through fxOut, so one gain mutes them all.
 const OPT={fx:true,vib:true,vol:50};let fxOut=null;
@@ -1034,7 +1034,7 @@ try{OPT.fx=localStorage.getItem('duel-fx')!=='off';OPT.vib=localStorage.getItem(
 const tuneVol=()=>OPT.vol/100*.84; // the middle is how loud the band always was
 function audio(){
   try{
-    if(!ac){ac=window.PERDE?.ac||new (window.AudioContext||window.webkitAudioContext)();fxOut=ac.createGain();fxOut.gain.value=OPT.fx?1:0;fxOut.connect(ac.destination);ac.addEventListener('statechange',()=>{if(ac.state==='running')music()})}
+    if(!ac){ac=!sesYok&&window.PERDE?.ac||new (window.AudioContext||window.webkitAudioContext)();fxOut=ac.createGain();fxOut.gain.value=OPT.fx?1:0;fxOut.connect(ac.destination);ac.addEventListener('statechange',()=>{if(ac.state==='running')music()})}
     if(ac.state!=='running')ac.resume().catch(()=>{});
     if(crackBuf===null){crackBuf=undefined;const b=atob(CRACK),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);ac.decodeAudioData(u.buffer).then(x=>crackBuf=x,()=>{})}
   }catch{}
@@ -1219,7 +1219,7 @@ if(SONG.on)setTimeout(song,600);
 const wantTune=()=>SONG.on&&PERDE.bitti&&!document.hidden&&(!$('menu').hidden||!$('friend').hidden);
 async function music(){
   if(!wantTune()){
-    if(tune){const q=tune;tune=null;q.v.gain.cancelScheduledValues(ac.currentTime);q.v.gain.setTargetAtTime(0,ac.currentTime,.09);q.s.stop(ac.currentTime+.6)}
+    if(tune){const q=tune;tune=null;q.v.gain.cancelScheduledValues(ac.currentTime);q.v.gain.setTargetAtTime(0,ac.currentTime,.09);q.s.stop(ac.currentTime+(document.hidden?0:.6))}
     return;
   }
   if(!ac||ac.state!=='running'||tune)return;
@@ -1231,7 +1231,19 @@ async function music(){
 // The sound starts by itself as the curtain opens. Where the browser forbids that, the first touch anywhere starts it.
 const sesUyan=()=>{if(PERDE.bitti&&(ac?.state!=='running'||!tune&&wantTune())){audio();music()}};
 addEventListener('perde',sesUyan);for(const e of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(e,sesUyan,true);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac)sesUyan()});
+// Back from another app the engine can claim to run and stay silent (iPhone) or stand still. The clock tells; on an iPhone
+// not even that, so there the first touch after coming back builds a new one. It has to be built inside a touch.
+let sesDon=false,sesSon=null;
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1;
+function sesYeni(){const q=ac;sesYok=true;ac=fxOut=tune=TSES=null;sesDon=false;sesSon=null;q.close?.().catch(()=>{});audio();music()}
+function sesBak(){
+  if(!ac||!PERDE.bitti)return;const n=performance.now(),t=ac.currentTime,o=sesSon;
+  if(sesDon&&IOS)return sesYeni();
+  if(!o||o.a!==ac||o.t!==t){sesSon={a:ac,t,n};sesDon=false;return}
+  if(n-o.n>600)sesYeni();
+}
+for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,sesBak,true);
+document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden){sesDon=true;ac.suspend().catch(()=>{})}else{sesSon=null;ac.resume().catch(()=>{});sesUyan()}});
 
 // ---- Motion: turn device angles into where the back of the phone points ----
 function onOri(e){

@@ -1667,11 +1667,12 @@ function show(id){for(const i of['login','menu','friend','duo','msg','hud','end'
 function say(h,p){$('msg').classList.remove('vsg');$('mh').textContent=h;$('mp').textContent=p;show('msg')}
 function go(s){st=s;tSt=performance.now()}
 function begin(){
+  yrN++;
   const f=net?{...FRIEND,prize:net.opp.bo,name:net.opp.n,look:net.opp.k}:{...FOES[foeI],xp:FOES[foeI].prize,prize:botBo(foeI)};
   const w=WEAPON[P.look[7]||0];
   const mx=abHp(P.st),fx0=net?net.opp.a:null;
   me={hp:mx,max:mx,q:abQuick(P.st),w,ammo:w.mag,cocked:true,cockAt:0,last:-1e9};want=0;meHang=meToz=-1e9;
-  foe={...f,speed:f.speed*abPace(fx0),hp:abHp(fx0),max:abHp(fx0),x:rnd(6,13)*(Math.random()<.5?-1:1),to:0,up:0,flash:0,fall:0,w:WEAPON[f.look[7]||0],next:0,n:0,walk:0,hurt:0};
+  foe={...f,speed:f.speed*abPace(fx0),hp:abHp(fx0),max:abHp(fx0),x:rnd(6,12)*(Math.random()<.5?-1:1),to:0,up:0,flash:0,fall:0,w:WEAPON[f.look[7]||0],next:0,n:0,walk:0,hurt:0};
   foe.to=foe.x;
   hurtT=-1e9;dyT=0;shots=hits=drawMs=kick=flash=relT=0;fx=[];early=reloading=pulled=false;rp=ejT=thm=0;
   yaw=pitch=mYaw=mPitch=0;
@@ -1688,7 +1689,7 @@ function drawGun(now,isEarly){
   early=isEarly;
   if(isEarly){spend();me.hp=0;bell=now;foe.next=Infinity;drawMs=0;hurt()}
   else drawMs=now-bell;
-  aimFrom([foe]);
+  aimFrom();
   if(net)send({up:1,ea:isEarly?1:0,dr:Math.round(drawMs)});if(TUR)turYolla({up:1,ea:isEarly?1:0,dr:Math.round(drawMs)});
   go('fight');show('hud');$('fn').textContent=foe.name;$('ammo').className='w'+WEAPON.indexOf(me.w);
   tip('');hud();
@@ -2975,16 +2976,10 @@ function aimLim(y){if(YM)return clamp(y,-YK[YM.tur].lim,YK[YM.tur].lim);
   if(L.length)y=clamp(y,Math.min(...L)-R,Math.max(...L)+R);
   return clamp(y,-LEASH.side,LEASH.side);
 }
-// With the sensor the muzzle always starts beside a rival, left or right by chance, never on one:
-// 8 to 10 degrees off, so he is still on the screen. The phone's own direction counts from there.
+// With the sensor the aim starts where the draw screen looked, so a rival stays exactly where he stood. The phone's own direction counts from there.
 let start=0,upAt=0,pref=0,pWas=0,pAt=0,set=false;
 const CHEST=.5; // where the aim starts in height, in degrees: a rival's chest
-function aimFrom(foes){
-  yaw=pitch=mYaw=mPitch=start=upAt=0;set=false;if(mode!=='motion'||!raw)return;
-  const L=foes.filter(f=>f.hp>0),all=L.flatMap(f=>[-1,1].map(q=>aimLim(f.x+q*rnd(8,10)))),room=x=>Math.min(...L.map(f=>Math.abs(f.x-x))),ok=all.filter(x=>room(x)>=5.9);
-  if(!all.length)return;
-  yaw=mYaw=start=ok.length?ok[Math.floor(Math.random()*ok.length)]:all.sort((a,b)=>room(b)-room(a))[0];
-}
+function aimFrom(){yaw=pitch=mYaw=mPitch=start=upAt=0;set=false}
 function aimStep(now,dt,m){
   if(m){
     // However the phone is held when the gun is out, that is level: nobody holds it bolt upright.
@@ -3289,7 +3284,7 @@ function duoBar(i,name){const d=document.createElement('div'),s=document.createE
 function duoBars(){document.querySelectorAll('#bars2 [data-i]').forEach(d=>{const h=duo.hp[+d.dataset.i];d.querySelector('b').style.width=h/abHp(seatAb(+d.dataset.i))*100+'%';d.classList.toggle('down',h<=0)})}
 function duoDraw(now,isEarly){
   early=isEarly;if(isEarly){if(!duo.free)spend();drawMs=0;hurt()}else drawMs=now-bell;
-  aimFrom(duo.foes);
+  aimFrom();
   dsend({up:1,ea:isEarly?1:0,dr:Math.round(drawMs)});
   go('fight');show('hud');$('ammo').className='w'+WEAPON.indexOf(me.w);
   tip('');hud();
@@ -3461,6 +3456,7 @@ function olumAdim(now){ // true while it runs
 const D_yara=(D,once,son)=>{D.once=once;D.son=son;const n=son.length,x=n?son.reduce((a,v)=>a+v.x,0)/n:0,y=n?son.reduce((a,v)=>a+v.y,0)/n:58;D.nx=x*.18*FAR;D.ny=(y*.18-10)*FAR}; // where he aimed, in degrees
 function olumDelik(D,v){const m=D.w.pellets?.8:1.3;(D.m.cuts||=[]).push({x:v.x,y:v.y,part:v.part,m,at:performance.now()-Math.max(0,D.R[0][0]-v.t),run:Math.min(v.part==='head'?rnd(6,9):rnd(12,19)*m,v.y-3),q:rnd(0,6)})}
 let olumOlur_=false,olumIz=[];
+function nisCiz(x,y,R,ok,on){for(const [c,w] of[['#2b1420',4],[on?'#ff5a3c':ok?'#fff6df':'#b79c94',2]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();if(R)for(let q=0;q<4;q++){const a=q*Math.PI/2+.3;g.moveTo(x+Math.cos(a)*R,y+Math.sin(a)*R);g.arc(x,y,R,a,a+Math.PI/2-.6)}for(const [a,b] of[[1,0],[-1,0],[0,1],[0,-1]]){g.moveTo(x+a*6.5,y+b*6.5);g.lineTo(x+a*16,y+b*16)}g.stroke()}}
 function olumCiz(now){
   const D=OLUM,t=(now-D.t)/1000,m=D.m,R=D.R,T0=R[0][0],T1=R[R.length-1][0],an=T0+(T1-T0)*clamp(t/OK.ates,0,1),i=Math.max(1,R.findIndex(v=>v[0]>=an)),a=R[i-1],b=R[i],u=clamp((an-a[0])/(b[0]-a[0]||1),0,1);
   // he walked to the right of us, so we were off to his left
@@ -3479,6 +3475,7 @@ function olumCiz(now){
       const v=e**.75,X=W/2+W*.09*(1-v),Y=H/2+H*.13*(1-v),r_=15*(1-v)+3;
       for(let n=1;n<7;n++){const w=Math.max(0,v-n*.07),x_=W/2+W*.09*(1-w),y_=H/2+H*.13*(1-w);g.strokeStyle=`rgba(255,246,223,${.42*(1-n/7)})`;g.lineWidth=1.5;g.beginPath();g.ellipse(x_,y_,(15*(1-w)+3)*(1+n*.32),(15*(1-w)+3)*(1+n*.32),0,0,7);g.stroke()}
       const B=g.createRadialGradient(X-r_*.3,Y-r_*.3,r_*.1,X,Y,r_);B.addColorStop(0,'#ffe9a8');B.addColorStop(.6,'#d0913a');B.addColorStop(1,'#6b3c1c');g.fillStyle=B;g.beginPath();g.arc(X,Y,r_,0,7);g.fill();g.strokeStyle='#2b1420';g.lineWidth=2;g.stroke()}
+    if(h<.25){k*=1+yakin*.8;const on=p<0&&hitPart(yaw,pitch,m),R=D.w.spread?D.w.spread*k:0;k=G0[2];g.globalAlpha=h>0?1-h/.25:1;nisCiz(W/2,H/2,R,p<0,on);g.globalAlpha=1} // his crosshair
     if(h>0&&h<.5){g.globalAlpha=(1-h/.5)*.55;g.fillStyle='#ffe9c4';g.fillRect(0,0,W,H*(h<.05));g.globalAlpha=1;for(let n=0;n<12;n++){const o=n*.524+seed(n),d=(30+seed(n+9)*70)*Math.sqrt(h/.5);g.globalAlpha=1-h/.5;g.fillStyle='#a81a26';g.beginPath();g.arc(W/2+Math.cos(o)*d,H/2+Math.sin(o)*d*.8+h*h*120,2+seed(n+20)*4,0,7);g.fill()}g.globalAlpha=1}
   }finally{[yaw,pitch,k,me,eyes,foe,kick,flash,st,sx,sy,reloading]=G0}
   // old film: brown light, black bars, whose eyes these are
@@ -4338,7 +4335,7 @@ function draw(now){
   if((st==='fight'||st==='won'||st==='lost'||st==='watch')&&!TUR?.iz?.bekle&&!CAN?.bekle&&!(SON?.rul&&rulEl(SON)!==SON.view)&&!YM?.E?.yer&&!girer()){const a=TREN&&!calm?1-ease(GIR,GIR+.4,TREN.t):0;if(a){g.save();g.translate(W*.1*a,H*.5*a);gun();g.restore()}else gun()}
   if((st==='fight'||st==='watch')&&!TUR?.iz?.bekle&&!CAN?.bekle&&!reloading&&!TREN?.down&&!girer()&&!YM?.E?.yer){
     const x=W/2,y=H/2,ok=me.cocked,on=ok&&(YM?ymNis():TREN?!!trenAim():SON?SON.rul?SON.nis!==-1:!!sonAim()?.m:CAN?!!CAN.F?.some(f=>f.hp>0&&!tozda(f)&&hitPart(yaw,pitch,f)):duo?duo.foes.some(f=>f.hp>0&&!tozda(f)&&hitPart(yaw,pitch,f)):!tozda(foe)&&hitPart()),R=me.w.spread?me.w.spread*k:0;
-    for(const [c,w] of[['#2b1420',4],[on?'#ff5a3c':ok?'#fff6df':'#b79c94',2]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();if(R)for(let q=0;q<4;q++){const a=q*Math.PI/2+.3;g.moveTo(x+Math.cos(a)*R,y+Math.sin(a)*R);g.arc(x,y,R,a,a+Math.PI/2-.6)}for(const [a,b] of[[1,0],[-1,0],[0,1],[0,-1]]){g.moveTo(x+a*6.5,y+b*6.5);g.lineTo(x+a*16,y+b*16)}g.stroke()}
+    nisCiz(x,y,R,ok,on);
     // Ring fills while the character gets the weapon ready.
     if(!ok&&me.cockAt){const q=clamp((now-me.last)/(me.cockAt-me.last),0,1);g.strokeStyle='#ffc65c';g.lineWidth=4;g.beginPath();g.arc(x,y,25,-Math.PI/2,-Math.PI/2+q*Math.PI*2);g.stroke()}
   }
@@ -5480,7 +5477,7 @@ function turOut(){if(!TUR)return;turOde();const t=TUR;TUR=null;eyes=null;$('izl'
 function turAgac(){const t=TUR;eyes=null;t.iz=null;dyT=0;fx=[];meHang=meToz=-1e9;reloading=false;foe=null;t.q.my.w=-1;t.q.dirty=true;$('izl').hidden=$('tsur').hidden=true;$('hud').classList.remove('izle');$('bars1').firstElementChild.firstChild.data='Sen';t.key='';go('tur');show('tur');tip('');turUi()}
 // my duel now, or -1
 const turBenim=()=>{const q=TUR.q;return q.seat<0||!q.G.m?-1:q.G.m.findIndex(m=>m.w<0&&(m.a===q.seat||m.b===q.seat))};
-function turFoe(i,q=TUR.q){const k_=turK(i,q),h=turHp(i,q);return{name:k_.n,look:k_.look,w:WEAPON[k_.look[7]||0],speed:(k_.bot?k_.bot.speed:FRIEND.speed)*abPace(k_.a),hp:h,max:h,x:rnd(6,13)*(Math.random()<.5?-1:1),to:0,up:0,flash:0,fall:0,walk:0,hurt:0,n:0,next:Infinity,slot:i,bot:!!k_.bot}}
+function turFoe(i,q=TUR.q){const k_=turK(i,q),h=turHp(i,q);return{name:k_.n,look:k_.look,w:WEAPON[k_.look[7]||0],speed:(k_.bot?k_.bot.speed:FRIEND.speed)*abPace(k_.a),hp:h,max:h,x:rnd(6,12)*(Math.random()<.5?-1:1),to:0,up:0,flash:0,fall:0,walk:0,hurt:0,n:0,next:Infinity,slot:i,bot:!!k_.bot}}
 function turMe(look,a){const w=WEAPON[look[7]||0],mx=abHp(a);me={hp:mx,max:mx,q:abQuick(a),w,ammo:w.mag,cocked:true,cockAt:0,last:-1e9};want=0;meHang=meToz=hurtT=-1e9;dyT=0;shots=hits=drawMs=kick=flash=relT=0;fx=[];early=reloading=pulled=false;rp=ejT=thm=0;yaw=pitch=mYaw=mPitch=0}
 function turDuel(i){
   const t=TUR,q=t.q,m=q.G.m[i],o=m.a===q.seat?m.b:m.a;eyes=null;t.iz=null;$('izl').hidden=true;$('hud').classList.remove('izle');$('bars1').firstElementChild.firstChild.data='Sen';
@@ -5960,7 +5957,7 @@ function yayKare(){
   if(TUR&&st==='tur')return{m:'b',x:$('turp').textContent.slice(0,90)};
   const F=duo?duo.foes:foe?[foe]:[];if(!F.length||!['holster','wait','signal','fight','won','lost','watch'].includes(st))return{m:'b',x:''};
   if(duo)B.h=[Math.round(duo.hp[duo.view]??100),abHp(seatAb(duo.view))];
-  return{...B,m:'d',F:F.map(f=>[f.name,f.look,r1(f.x),Math.round(Math.max(0,f.hp)),f.max||100,r1(f.up),r1(f.fall),YAY.f.get(f)?.n||0,+!!hung(f),f.kac?1:0,+tozda(f)])};
+  return{...B,m:'d',yr:Math.max(0,YERL.indexOf(yerNe()||'kasaba')),F:F.map(f=>[f.name,f.look,r1(f.x),Math.round(Math.max(0,f.hp)),f.max||100,r1(f.up),r1(f.fall),YAY.f.get(f)?.n||0,+!!hung(f),f.kac?1:0,+tozda(f)])};
 }
 function canliYay(now){
   // shots of everybody are counted as they flash
@@ -6336,7 +6333,7 @@ function ymGo(tur,E){
   hurtT=-1e9;dyT=0;shots=hits=drawMs=kick=flash=relT=0;fx=[];early=reloading=pulled=false;rp=ejT=thm=0;
   YM={tur,z:YK[tur].z,t:-3,puan:0,kombo:0,enK:0,L:[],kir:[],yazi:[],n:0,sayi:0,sars:0,E};
   ({sise:siseKur,baskin:baskinKur,cek:cekKur,hay:hayKur,uclu:ucKur})[tur]();
-  size();go('fight');aimFrom([]);show('hud');$('bars1').hidden=true;$('ymh').hidden=false;$('ymh').className=$('ymb').className=tur==='cek'?'baskin cek':tur==='hay'||tur==='uclu'?'baskin':tur;$('ymt').className='';$('ammo').className='w'+WEAPON.indexOf(me.w);tip('');hud();ymHud(true);if(tur==='uclu')ucBasla();
+  size();go('fight');aimFrom();show('hud');$('bars1').hidden=true;$('ymh').hidden=false;$('ymh').className=$('ymb').className=tur==='cek'?'baskin cek':tur==='hay'||tur==='uclu'?'baskin':tur;$('ymt').className='';$('ammo').className='w'+WEAPON.indexOf(me.w);tip('');hud();ymHud(true);if(tur==='uclu')ucBasla();
 }
 function ymOut(){bkDur();if(!YM)return;if(YM.E)bkBirak(YM.E);YM=null;$('bkc').hidden=$('bkk').hidden=true;$('ymh').hidden=true;$('bars1').hidden=false;$('ymb').hidden=true;dyT=0;size()}
 function ymHud(z){
@@ -6433,7 +6430,7 @@ function ucAdim(now,dt){
   if(st==='lost'){if(now-dyT>1500)for(const f of F)f.up=Math.max(0,f.up-dt*1.6);if(now>endAt)ymBitir(false)}
 }
 function ucCek(now,erken){
-  const N=YM;early=erken;drawMs=erken?0:Math.round(now-bell);aimFrom(N.F);go('fight');show('hud');tip('');hud();ymHud();
+  const N=YM;early=erken;drawMs=erken?0:Math.round(now-bell);aimFrom();go('fight');show('hud');tip('');hud();ymHud();
   if(erken){me.hp=0;hurt();for(const f of N.F){f.hedef=null;f.up=f.flash=1}snd.shot(true,N.F[0].w);setTimeout(()=>{if(YM===N)snd.shot(true,N.F[1].w)},140);ucOl(N.F[0],now)}
 }
 function ucOl(f,now){const N=YM;me.hp=0;N.sira=ucSag().length+1;for(const q of N.F)q.hedef=null;hud();ymHud();tip('');st='lost';OLUM=null;foe=f;const y=N.F.map(q=>[q,q.fall]);die();for(const [q,v] of y)q.fall=v}
@@ -6823,14 +6820,19 @@ function hvYagis(now){
   g.restore();
 }
 
-// ==== Duello yerleri. Kasaba sokaginin yerine cizilir, yalniz goruntu. Ortak saatten 10 dakikada bir degisir: herkes ayni yeri gorur.
+// ==== Duello yerleri. Kasaba sokaginin yerine cizilir, yalniz goruntu. Her duelloda degisir: bota karsi bes yer karisik sirayla, biri tekrar gelmeden hepsi; insana karsi odanin koduyla el sayisindan, iki telefon ayni yeri gorur.
 const YERH={kasaba:'Kasaba',mezarlik:'Mezarlık',kanyon:'Kanyon',maden:'Maden kampı',orman:'Çam ormanı'},YERL=Object.keys(YERH);
-let YRZ=null,yrS=''; // YRZ: deneme sayfasinda elle secilen
+let YRZ=null,yrS='',yrA='',yrL=[],yrN=0; // YRZ: deneme sayfasinda elle secilen
 function yerNe(){
   if(YM?.tur==='hay'&&st!=='menu')return'mezarlik';if(YM?.tur==='uclu'&&st!=='menu')return'meydan';
   if(!YN.yer){yrS='';return''}
-  if(st==='menu'||!yrS)yrS=YERL[Math.floor(tohum('yer'+Math.floor(ortak()/6e5))()*YERL.length)];
   if(st==='menu'||st==='tur'||TREN||SON||YM&&YM.tur!=='cek')return'';
+  const N=YERL.length,a=CAN?'c'+CAN.V?.yr:net?'n'+net.code+'.'+net.my.r:duo?'d'+duo.code+'.'+(duo.G?.r||0):TUR?.q.G.m?'t'+(TUR.q.G.m[0]?.t0||0)+'.'+(TUR.iz?TUR.iz.key:TUR.oy):'y'+yrN;
+  if(a!==yrA||!yrS){const e=yrS;yrA=a;
+    if(CAN)yrS=YERL[clamp(CAN.V?.yr|0,0,N-1)];
+    else if(net||duo){const [,k_,r]=/^.(.*)\.(\d+)$/.exec(a);yrS=YERL[(Math.floor(tohum('yer'+k_)()*N)+ +r)%N]}
+    else if(TUR){const [m,o]=a.split('.');yrS=YERL[(Math.floor(tohum('yer'+m)()*N)+Math.floor(o/10)+o%10)%N]} // the next round and the next hand are always elsewhere
+    else{if(!yrL.length){yrL=[...YERL].sort(()=>Math.random()-.5);if(yrL[0]===e)yrL.push(yrL.shift())}yrS=yrL.shift()}}
   const y=YRZ||(YM?YERL[(YM.ri||0)%YERL.length]:yrS);return y==='kasaba'?'':y;
 }
 const yKar=()=>HV.h==='kar',KAR_='#f6f2fa';

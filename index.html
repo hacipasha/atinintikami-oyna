@@ -2480,7 +2480,7 @@ function k3Bilgi(l){
   const v=q=>giy(l,q),c=it(l,'coat'),f=v('scarf'),i=q=>l[KEYS.indexOf(q)]||0,tk=TAKIM[c[3]],r=x=>[x[2],x[3]],pap=tk&&f[3]===4;
   return{ten:it(l,'skin')[2],sac:i('hair'),sacC:HAIR[i('hair')],kas:i('kas'),kasC:'#2b1420',sakal:i('beard'),puro:i('puro'),kadin:i('body'),wep:i('wep'),gun:i('gun'),
     palto:r(c),tk,pap:pap?[f[2],f[3],f[4]===2]:null,fular:pap?['',99]:r(f),puan:f[4]===2,sapka:r(it(l,'hat')),pan:r(v('pants')),ayak:r(it(l,'boots')),kemer:r(v('belt'))}}
-const K3V=13;
+const K3V=14;
 // a second core of the phone sews the clothes: people, horses and the pictures of the shop are made there, so no picture of the game waits for them
 let isSon=0,isDen=0;
 function k3Isci(m){isSon=performance.now();isDen++;try{if(uc3Dus<2&&typeof Worker==='function'&&typeof OffscreenCanvas==='function')m.isci(new Worker('./is3d.js?v='+K3V,{type:'module'}),!uc3Dus)}catch{}}
@@ -2576,8 +2576,8 @@ function uc3At(o,f){
   if(k3Yol!==2)return null;const say=performance.now();if(!K3.atVar(o.c)){const hep=st!=='menu';if(!hep&&say-uc3T<34)return null;uc3T=say;try{K3.atHazir(o.c,hep)}catch(e){uc3Hata(e);return null}if(!hep)return null}
   let kisi=null;if(f){if(!uc3Bak(f.look,f.hep||st!=='menu'))return null;const wp=f.look[7]||0,K=poz({...f,fall:0,walk:0,git:null})||onDur(),[breath,lid]=calm?[0,0]:life(f);kisi={k:uc3K(f.look),yon:o.kisiYon,p:{K,yan:false,dir:0,a:f.up||0,flash:f.flash||0,beyaz:f.hurt>.5,wp,breath,lid,sapkaKal:true}}}
   // riders are modelled in turn; in between, the last picture follows its horse
-  const T=g.getTransform(),bg=f||o.ana,ck=bg&&(bg.uc3a?.r.c.ol?null:bg.uc3a),A=bg&&at3(o.x,1.3,o.z),im=f?(f.flash>0)+','+(f.hurt>.5)+uc3K(f.look):'';let r;
-  if(ck&&A&&ck.im===im&&!(f&&f.flash>0)&&ck.kn===uc3Kad){const y=say-ck.t,k=A[2]/ck.A[2];const e=ck.r.kes,sx=v=>A[0]+(v-ck.A[0])*k,sy=v=>A[1]+(v-ck.A[1])*k;if(Math.abs(k-1)<uc3Pay()&&!(e[0]&&sx(ck.r.x0)>0||e[1]&&sy(ck.r.y0)>0||e[2]&&sx(ck.r.x1)<W||e[3]&&sy(ck.r.y1)<H)&&!uc3Hak(bg,y,uc3Kad?66:32)){
+  const T=g.getTransform(),bg=f||o.ana,ck=bg&&(bg.uc3a?.r.c.ol?null:bg.uc3a),A=bg&&at3(...(o.cap||[o.x,1.3,o.z])),im=f?(f.flash>0)+','+(f.hurt>.5)+uc3K(f.look):'';let r;
+  if(ck&&A&&ck.im===im&&!(f&&f.flash>0)&&ck.kn===uc3Kad){const y=say-ck.t,k=A[2]/ck.A[2];const e=ck.r.kes,sx=v=>A[0]+(v-ck.A[0])*k,sy=v=>A[1]+(v-ck.A[1])*k;if(Math.abs(k-1)<uc3Pay()&&!(e[0]&&sx(ck.r.x0)>0||e[1]&&sy(ck.r.y0)>0||e[2]&&sx(ck.r.x1)<W||e[3]&&sy(ck.r.y1)<H)&&!(o.cap?y>48||y>30&&!uc3Kare:uc3Hak(bg,y,uc3Kad?66:32))){
     const q=ck.r,X=v=>A[0]+(v-ck.A[0])*k,Y=v=>A[1]+(v-ck.A[1])*k,x0=X(q.x0),y0=Y(q.y0);uc3N=say;g.drawImage(q.c,0,0,q.w,q.h,x0,y0,(q.x1-q.x0)*k,(q.y1-q.y0)*k);return{...q,x0,y0,namlu:q.namlu&&[X(q.namlu[0]),Y(q.namlu[1])],puro:q.puro&&[X(q.puro[0]),Y(q.puro[1])]}}}
   if(bg&&!ck&&uc3Bol())return null;
   try{uc3Kare++;r=K3.atli({E:TV,W,H,oran:Math.min(Math.hypot(T.a,T.b),!TREN||GL2?9:TREN.goz?1.2:(TREN.agir||=uc3Dt>19.5&&TREN.t>4)?1.25:9),kisi,...o})}catch(e){uc3Hata(e)}
@@ -4896,7 +4896,7 @@ function trenMate1(f){
 }
 // The neck and ears of your own horse, when you look ahead.
 function trenNeck(){
-  const p=cam(TV.x,TV.y-.62,TV.z+1.5);if(p[2]<.45)return;if(uc3At({x:TV.x,z:TV.z+.02,ph:trenAdim(TREN.P),bob:0,c:'#5b3324',oran:1.3},null))return;const [x,y]=scr(p),s=TV.F/p[2]*.0033,n=calm?0:Math.sin(trenAdim(TREN.P))*7;if(x<-260||x>W+260)return;ESKI2?.boyun(x,y+n,s);
+  const p=cam(TV.x,TV.y-.62,TV.z+1.5);if(p[2]<.45)return;if(uc3At({x:TV.x,z:TV.z+.02,ph:trenAdim(TREN.P),bob:0,c:'#5b3324',oran:1.3,ana:TREN.boyun||={},cap:[TV.x,TV.y-.62,TV.z+1.5]},null))return;const [x,y]=scr(p),s=TV.F/p[2]*.0033,n=calm?0:Math.sin(trenAdim(TREN.P))*7;if(x<-260||x>W+260)return;ESKI2?.boyun(x,y+n,s);
 }
 // Inside the wagon: the room round you, its walls open where the windows are.
 function trenRoom(){

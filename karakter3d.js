@@ -1113,17 +1113,32 @@ function dur(A,p){
 const silahKoyS=(A,W)=>{A.SM=SMd;silahKoy(A,W);A.adam.updateMatrixWorld(true)};
 // telefon arka planda ekran kartini geri alabilir: cizici ve modeller yeniden kurulur. Ust uste cok olursa birakilir
 // ortak baglam: oyunun ana tuvali ekran kartindaysa kisiler ayni baglamda dokuya cizilir, hicbir kopya islemciden gecmez
-let ORT=null;const HED=[];export function ortak(G){if(oz)return;ORT=G;const c=G.canvas;c.addEventListener('webglcontextrestored',()=>{HED.length=0;G.sifirla();bozuk=bozuk===2?2:0})}
+// Cok ornekli tampon buyuk yer tutar (pikseli 32 bayt): hepsinin tek bir ortak tezgahi var (MS), biten resim kisinin kendi sade dokusuna (HED, pikseli 4 bayt) indirilir
+let ORT=null;const HED=[],MS=[];let MRT=null;export function ortak(G){if(oz)return;ORT=G;const c=G.canvas;c.addEventListener('webglcontextrestored',()=>{for(const e of HED)if(e.t)e.t.ol=1;HED.length=MS.length=0;G.sifirla();bozuk=bozuk===2?2:0})}
+dene.havuz=()=>({doku:HED.map(e=>[e.TW,e.TH]),tezgah:MS.map(e=>[e.W,e.H])});
 export const ortakMi=()=>!!ORT;
-function hedef(w,h){const yu=v=>Math.ceil((v+3)/64)*64,TW=yu(w),TH=yu(h),n=ORT.no;let r=null;for(const e of HED)if((e.t.tut?e.t.k<n-90:e.t.k<n)&&e.TW===TW&&e.TH===TH){r=e;break}
-  if(!r){let eski=0;for(let i=HED.length;i--;){const e=HED[i];if(e.t.k<n-(e.t.tut?240:40)||++eski>26&&(e.t.tut?e.t.k<n-90:e.t.k<n)){e.t.ol=1;e.rt.dispose();HED.splice(i,1)}}
-    const rt=new T.WebGLRenderTarget(TW,TH,{samples:4,depthBuffer:true,stencilBuffer:false,generateMipmaps:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter,colorSpace:T.SRGBColorSpace});rt.texture.internalFormat='RGBA8';rt.isXRRenderTarget=true;rt.scissorTest=true;r={rt,TW,TH,t:null};HED.push(r)}
-  if(r.t)r.t.ol=1;return r.t={rt:r.rt,TW,TH,width:w,height:h,k:n,tut:0,ol:0,doku3:()=>oz.properties.get(r.rt.texture).__webglTexture}}
+const yu_=(v,a)=>Math.ceil(v/a)*a,MSB=1.9e6;
+function tezgah(w,h){const gl=ORT.gl,n=ORT.no,W=yu_(w,128),H=yu_(h,128),at=i=>{const e=MS[i];gl.deleteFramebuffer(e.f);gl.deleteRenderbuffer(e.c);gl.deleteRenderbuffer(e.d);MS.splice(i,1)};
+  for(let i=MS.length;i--;)if(MS[i].k<n-600)at(i);
+  const uy=MS.filter(e=>e.W>=w&&e.H>=h).sort((a,b)=>a.W*a.H-b.W*b.H)[0],top=MS.reduce((a,e)=>a+e.W*e.H,0);
+  if(uy&&(uy.W*uy.H<=W*H*1.8||top+W*H>MSB)){uy.k=n;return uy}
+  let TW=W,TH=H;while(MS.length&&MS.reduce((a,e)=>a+e.W*e.H,0)+TW*TH>MSB){let i=0;MS.forEach((e,j)=>{if(e.k<MS[i].k)i=j});TW=Math.max(TW,MS[i].W);TH=Math.max(TH,MS[i].H);at(i)} // yerine gectiginin de boyunu alir: iki buyuk resim birbirini kovalamaz
+  const e={W:TW,H:TH,k:n,f:gl.createFramebuffer(),c:gl.createRenderbuffer(),d:gl.createRenderbuffer()};gl.bindFramebuffer(gl.FRAMEBUFFER,e.f);
+  for(const[b,t,a]of[[e.c,gl.RGBA8,gl.COLOR_ATTACHMENT0],[e.d,gl.DEPTH_COMPONENT24,gl.DEPTH_ATTACHMENT]]){gl.bindRenderbuffer(gl.RENDERBUFFER,b);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,4,t,TW,TH);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,a,gl.RENDERBUFFER,b)}
+  MS.push(e);return e}
+function hedef(w,h){const gl=ORT.gl,n=ORT.no,bos=e=>e.t.tut?e.t.k<n-90:e.t.k<n,TW=yu_(w+3,128),TH=yu_(h+3,128);let r=null;
+  for(const e of HED)if(e.TW>=w+3&&e.TH>=h+3&&e.TW*e.TH<=TW*TH*1.6&&bos(e)&&(!r||e.TW*e.TH<r.TW*r.TH))r=e;
+  if(!r){let say=0;for(let i=HED.length;i--;){const e=HED[i];if(!bos(e))continue;if(e.t.k<n-(e.t.tut?240:40)||(say+=e.TW*e.TH)>3e6){e.t.ol=1;gl.deleteFramebuffer(e.f);gl.deleteTexture(e.d);HED.splice(i,1)}}
+    const d=gl.createTexture(),f=gl.createFramebuffer();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,d);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,TW,TH);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,d,0);r={d,f,TW,TH,t:null};HED.push(r)}
+  if(r.t)r.t.ol=1;const d=r.d;return r.t={f:r.f,TW:r.TW,TH:r.TH,width:w,height:h,k:n,tut:0,ol:0,doku3:()=>d}}
+const mrt=(m,w,h)=>{if(!MRT){MRT=new T.WebGLRenderTarget(4,4,{depthBuffer:true,stencilBuffer:false,generateMipmaps:false,colorSpace:T.SRGBColorSpace});MRT.texture.internalFormat='RGBA8';MRT.isXRRenderTarget=true;MRT.scissorTest=true}oz.setRenderTargetFramebuffer(MRT,m.f);MRT.viewport.set(0,0,w,h);MRT.scissor.set(0,0,w,h);return MRT};
 // w x h piksel cizer; sonuc: ya kendi tuvali (sy: alttan) ya da ortak baglamda bir doku
 function cizdir(kam,w,h){if(!ORT){oz.setViewport(0,0,w,h);oz.setScissor(0,0,w+3,h+3);oz.render(os,kam);return{c:oz.domElement,sy:oz.domElement.height-h,w,h}}
-  const t=hedef(w,h),rt=t.rt;ORT.ver();oz.resetState();oz.setClearColor(0,0);rt.viewport.set(0,0,w,h);rt.scissor.set(0,0,Math.min(w+3,t.TW),Math.min(h+3,t.TH));oz.setRenderTarget(rt);oz.render(os,kam);oz.setRenderTarget(null);return{c:t,sy:0,w,h}}
+  const gl=ORT.gl;ORT.ver();const t=hedef(w,h),X=Math.min(w+3,t.TW),Y=Math.min(h+3,t.TH),m=tezgah(X,Y);oz.resetState();oz.setClearColor(0,0);const rt=mrt(m,X,Y);rt.viewport.set(0,0,w,h);oz.setRenderTarget(rt);oz.render(os,kam);
+  gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,m.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,t.f);gl.blitFramebuffer(0,0,X,Y,0,0,X,Y,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT]);oz.resetState();oz.setRenderTarget(null);return{c:t,sy:0,w,h}}
 // dokudan duz tuvale: yalniz sayfalardaki tek resimler icin
-export function oku(r,cv){const{w,h}=r,b=new Uint8Array(w*h*4),c=cv||document.createElement('canvas');ORT.ver();oz.resetState();oz.readRenderTargetPixels(r.c.rt,0,0,w,h,b);c.width=w;c.height=h;const q=c.getContext('2d'),I=q.createImageData(w,h),d=I.data;for(let y=0;y<h;y++){let i=(h-1-y)*w*4,j=y*w*4;for(let x=0;x<w;x++,i+=4,j+=4){const a=b[i+3];if(!a)continue;const k=a===255?1:255/a;d[j]=b[i]*k;d[j+1]=b[i+1]*k;d[j+2]=b[i+2]*k;d[j+3]=a}}q.putImageData(I,0,0);return c}
+export function oku(r,cv){const{w,h}=r,b=new Uint8Array(w*h*4),c=cv||document.createElement('canvas');const gl=ORT.gl;ORT.ver();oz.resetState();gl.bindFramebuffer(gl.FRAMEBUFFER,r.c.f);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,b);oz.resetState();c.width=w;c.height=h;const q=c.getContext('2d'),I=q.createImageData(w,h),d=I.data;for(let y=0;y<h;y++){let i=(h-1-y)*w*4,j=y*w*4;for(let x=0;x<w;x++,i+=4,j+=4){const a=b[i+3];if(!a)continue;const k=a===255?1:255/a;d[j]=b[i]*k;d[j+1]=b[i+1]*k;d[j+2]=b[i+2]*k;d[j+3]=a}}q.putImageData(I,0,0);return c}
 const cizici=()=>{if(ORT){const c=ORT.canvas;ORT.ver();const oz=new T.WebGLRenderer({canvas:c,context:ORT.gl,alpha:true,antialias:true,powerPreference:'high-performance'});oz.setClearColor(0,0);oz.debug.checkShaderErrors=false;oz.shadowMap.enabled=true;oz.shadowMap.type=T.PCFShadowMap;c.addEventListener('webglcontextlost',e=>{e.preventDefault();if(benim(oz))yeniden()});return oz}
   const oz=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});oz.setClearColor(0,0);oz.debug.checkShaderErrors=false;oz.shadowMap.enabled=true;oz.shadowMap.type=T.PCFShadowMap;oz.setPixelRatio(1);oz.setSize(256,256,false);oz.setScissorTest(true);oz.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(benim(oz))yeniden()});return oz};
 const benim=c=>c===oz;
@@ -1151,7 +1166,7 @@ export function hazirla(k,D,hep){
 }
 // ekran karti programlari oyun beklemeden, arka planda hazirlanir; ilk cizim takilmaz
 let sira=Promise.resolve();
-function derle(o){return sira=sira.then(async()=>{try{if(bozuk||![...ODA.values()].some(v=>v.a.adam===o)&&![...AHIR.values()].some(v=>v.adam===o))return;if(!oz)kurO();if(!oz.compileAsync)return;os.add(o);for(const g of[true,false]){OG.castShadow=g;if(ORT){ORT.ver();oz.resetState();oz.setRenderTarget(hedef(8,8).rt)}const s=oz.compileAsync(o,ok,os);if(ORT)oz.setRenderTarget(null);await Promise.race([s,new Promise(r=>setTimeout(r,3000))])}
+function derle(o){return sira=sira.then(async()=>{try{if(bozuk||![...ODA.values()].some(v=>v.a.adam===o)&&![...AHIR.values()].some(v=>v.adam===o))return;if(!oz)kurO();if(!oz.compileAsync)return;os.add(o);for(const g of[true,false]){OG.castShadow=g;if(ORT){ORT.ver();oz.resetState();{const m=tezgah(8,8);oz.resetState();oz.setRenderTarget(mrt(m,8,8))}}const s=oz.compileAsync(o,ok,os);if(ORT)oz.setRenderTarget(null);await Promise.race([s,new Promise(r=>setTimeout(r,3000))])}
   if(o.parent===os&&!bozuk){for(const v of ODA.values())v.a.adam.visible=v.a.adam===o;for(const v of AHIR.values())v.adam.visible=v.adam===o;OG.castShadow=true;cizdir(ok,8,8)}}catch{}})}
 // tuval en son lazim olan kadar buyuk: buyuk kalirsa her kopya pahaliya gelir
 let tx=2,ty=2,tT=0;

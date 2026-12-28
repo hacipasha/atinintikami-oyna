@@ -84,8 +84,8 @@ button.alt{background:#6b3524;box-shadow:0 4px 0 #200e0a}
 @media(prefers-reduced-motion:reduce){#row em.sign{animation:none}}
 .sheet.fit{max-height:none;margin-top:0;flex:1;min-height:0;align-content:start}
 .stage{height:min(32vh,270px);flex:none}
-.stage canvas{position:static;display:block;width:220px;height:100%}
-#wear .stage{position:relative;align-self:stretch;width:100%}#wear .stage #big{margin:0 auto}#wear .stage #big3{position:absolute;inset:0;width:100%;height:100%;touch-action:none;pointer-events:auto;cursor:grab}#big3[hidden]{display:none!important}
+.stage canvas:not(#big3){position:static;display:block;width:220px;height:100%}
+#wear .stage,#prof .stage{position:relative;align-self:stretch;width:100%}#wear .stage #big,#big2{margin:0 auto}#big3{position:absolute;inset:0;width:100%;height:100%;touch-action:none;pointer-events:auto;cursor:grab}#big3[hidden]{display:none!important}
 .chips{position:relative;min-height:44px;display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;margin:0 -20px;padding:0 20px}
 .chips button{flex:none;min-height:44px;padding:8px 14px;background:#6b3524;box-shadow:none;font-size:15px}
 .chips button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
@@ -173,7 +173,7 @@ body:has(#menu:not([hidden])>#prof:not([hidden])) #cb:not(.up){top:78px;bottom:a
 @media(max-width:350px){.ab{grid-template-columns:26px minmax(0,1fr) 44px;gap:4px 8px;padding-left:8px}.ab svg{width:26px;height:26px}.ab b{font-size:15px;gap:4px}.ab button{width:44px;height:44px}}
 #cb.up{top:20px;bottom:auto;z-index:4}
 /* room for the chat button above the Çete tab */
-#row{padding-bottom:12px!important}#cb.hi:not(.up){bottom:130px}#prof .sheet{padding-bottom:12px}#prof .sheet::after{content:"";height:46px}#team .sheet{padding-bottom:14px}#team .join{padding-right:62px}@media(min-width:620px){#team .join{padding-right:0}}#mine{padding-right:74px!important}#rank .note{padding:14px 76px 26px}#list{padding-bottom:62px}
+#row{padding-bottom:12px!important}#cb.hi:not(.up){bottom:130px}#prof .sheet{padding-bottom:12px;opacity:.999}#prof .sheet::after{content:"";height:46px}#team .sheet{padding-bottom:14px}#team .join{padding-right:62px}@media(min-width:620px){#team .join{padding-right:0}}#mine{padding-right:74px!important}#rank .note{padding:14px 76px 26px}#list{padding-bottom:62px}
 #cb svg{width:25px;height:24px;fill:var(--gold);overflow:visible}#cb .d{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}
 #cb b,#cts b{position:absolute;top:-6px;right:-5px;min-width:22px;padding:3px 5px;border-radius:11px;background:var(--red);color:#fff6e6;font:700 13px/1.2 Bitter,Georgia,serif;text-align:center}
 #chat{position:fixed;z-index:6;left:0;right:0;bottom:0;margin:0 auto;width:min(100%,460px);height:min(64%,520px);display:flex;flex-direction:column;background:var(--ink);box-shadow:0 0 0 200vmax #2b142099;border-top:4px solid var(--gold)}
@@ -415,7 +415,7 @@ body:has(#ymh.cek:not([hidden])) #ammo{visibility:hidden}
 #tabs small{position:absolute;top:3px;left:calc(50% + 13px);margin:0;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#2f6b4c;color:#fff;font:700 11.5px/18px Bitter,Georgia,serif;text-shadow:none;white-space:nowrap}#tabs [data-t=town] small{left:50%;transform:translateX(-50%);background:var(--red)}
 #cb:not(.up){margin-bottom:20px}
 #wear{--oh:min(34vh,290px);--im:92px;--rf:31px;--ic:#35181a;--ta:#a35a33;--ti:#c67a45;--tk:#69321f}#wear:not(.shop){--ic:#2a1518;--ta:#7a4028;--ti:#9a5a38;--tk:#4a2119;--rf:42px}@media(max-height:720px){#wear{--im:76px;--oh:30vh}}
-#wear .oda{position:absolute;left:0;top:0;width:100%;height:calc(var(--oh) + 1px);overflow:visible;display:none;pointer-events:none}#wear.shop .oda.d,#wear:not(.shop) .oda.k{display:block}#wear .stage{height:var(--oh);z-index:1}
+#wear .oda{clip-path:inset(calc(-1*var(--ut,999px)) 0 0);position:absolute;left:0;top:0;width:100%;height:calc(var(--oh) + 1px);overflow:visible;display:none;pointer-events:none}#wear.shop .oda.d,#wear:not(.shop) .oda.k{display:block}#wear .stage{height:var(--oh);z-index:1}
 #wear .sheet{z-index:1;position:relative;width:100%;max-width:none;padding:0;gap:0;background:var(--ic);grid-template:auto minmax(0,1fr) 68px/minmax(0,1fr) auto;overflow:hidden}
 #wear .sheet::before{content:"";grid-area:3/1/4/3;background:linear-gradient(#2c1511 0 3px,#4a2119 3px)}#wear .chips,#wear .grid{grid-column:1/-1}
 #wear .chips{margin:0;padding:0 4px;gap:0;min-height:50px;background:linear-gradient(var(--ti) 0 5px,var(--ta) 5px 44px,var(--tk) 44px)}@media(min-width:900px){#wear .chips{justify-content:center}}
@@ -580,7 +580,7 @@ g0:[140,390,420,510,"data:image/webp;base64,UklGRoyQAABXRUJQVlA4WAoAAAAwAAAAmwMA
 <div class="ui" id="menu">
   <header id="top"><button id="who"><i><canvas id="face"></canvas><b id="tl"></b></i><em id="adk"><em><span id="tn"></span><svg id="tick" viewBox="0 0 24 24" aria-hidden="true"><path class="t" d="M12 1l2.900 2.200 3.600-.1 1 3.500 3 2-1.200 3.400 1.200 3.400-3 2-1 3.500-3.600-.1L12 23l-2.900-2.200-3.600.1-1-3.500-3-2L2.700 12 1.500 8.600l3-2 1-3.500 3.600.1z"/><path fill="none" stroke="#2b1420" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round" d="M7.500 12.300l3.200 3.200 5.900-6.500"/></svg></em><small id="prm">Premium</small></em></button><button class="pow" id="pw"><svg viewBox="0 0 17 22" aria-hidden="true"><path d="M10 0 0 13h6l-2 9L17 8h-7z"/></svg><span id="pn"></span><small id="pt"></small></button><span class="coin" id="gold" aria-label="Altın"></span></header>
   <main class="tab" id="town"><h1>Atın İntikamı</h1><button id="count" aria-haspopup="dialog">Kasabaya bağlanılıyor</button><div id="row"></div><div id="sol"><button id="ygor" aria-label="Görevler" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#1d0c15" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"><path fill="#f3d9a4" d="M10 8h26v32H10z"/><path fill="#d9b06a" d="M36 8q7 0 7 6h-7zM10 40q-6 0-6-6h26q0 6 6 6z"/><path fill="none" stroke="#2f6b4c" stroke-width="3.200" d="M14 16l2.500 2.500 4-5M14 26l2.500 2.500 4-5"/><path fill="none" stroke="#8a5a34" stroke-width="2.600" d="M25 17h7M25 27h7"/></g></svg><i hidden></i></button><button id="ygaz" aria-label="Kasaba Postası" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#1d0c15" stroke-width="2.200" stroke-linejoin="round"><path fill="#cdb585" d="M37 14h7v22q0 5-4 5z"/><path fill="#f6ead0" d="M4 7h34v34H9q-5 0-5-5z"/><path fill="#c9463a" stroke-width="1.600" d="M9 12h24v6H9z"/><path fill="#8a7a66" stroke-width="1.600" d="M9 23h11v12H9z"/><path fill="none" stroke="#6b5650" stroke-width="2.400" d="M24 24h9M24 29h9M24 34h9"/></g></svg><i hidden></i></button><button id="yckr" aria-label="Şans çarkı" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="19" fill="#8a4a2c" stroke="#1d0c15" stroke-width="2.200"/><path fill="#d8412f" d="M24 26L24 11A15 15 0 0 1 36.990 18.500Z" transform="rotate(0 24 26)"/><path fill="#ffe9c4" d="M24 26L24 11A15 15 0 0 1 36.990 18.500Z" transform="rotate(60 24 26)"/><path fill="#2f6f78" d="M24 26L24 11A15 15 0 0 1 36.990 18.500Z" transform="rotate(120 24 26)"/><path fill="#ffc65c" d="M24 26L24 11A15 15 0 0 1 36.990 18.500Z" transform="rotate(180 24 26)"/><path fill="#8f1f2e" d="M24 26L24 11A15 15 0 0 1 36.990 18.500Z" transform="rotate(240 24 26)"/><path fill="#8fd0c4" d="M24 26L24 11A15 15 0 0 1 36.990 18.500Z" transform="rotate(300 24 26)"/><circle cx="24" cy="26" r="4.500" fill="#ffc65c" stroke="#1d0c15" stroke-width="2"/><path fill="#ffe9c4" stroke="#1d0c15" stroke-width="2" stroke-linejoin="round" d="M24 16l-6-13h12z"/></svg><i hidden></i></button><button id="yden" aria-label="Yenilikler" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#ffc65c" stroke="#1d0c15" stroke-width="2.200" stroke-linejoin="round" d="M24 4l5.500 13L43 18.500 32.500 27.500 36 42 24 34 12 42l3.500-14.500L5 18.500 18.500 17z"/></svg></button></div><div id="side"><button id="gset" aria-label="Ayarlar"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#d9b48a" stroke="#1d0c15" stroke-width="2" stroke-linejoin="round"><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(0 24 24)"/><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(45 24 24)"/><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(90 24 24)"/><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(135 24 24)"/><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(180 24 24)"/><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(225 24 24)"/><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(270 24 24)"/><path d="M20.6 3h6.800l1.400 8h-9.600z" transform="rotate(315 24 24)"/></g><circle cx="24" cy="24" r="14.500" fill="#d9b48a" stroke="#1d0c15" stroke-width="2"/><g fill="#d9b48a"><path d="M21 8h6l.6 5h-7.200z" transform="rotate(0 24 24)"/><path d="M21 8h6l.6 5h-7.200z" transform="rotate(45 24 24)"/><path d="M21 8h6l.6 5h-7.200z" transform="rotate(90 24 24)"/><path d="M21 8h6l.6 5h-7.200z" transform="rotate(135 24 24)"/><path d="M21 8h6l.6 5h-7.200z" transform="rotate(180 24 24)"/><path d="M21 8h6l.6 5h-7.200z" transform="rotate(225 24 24)"/><path d="M21 8h6l.6 5h-7.200z" transform="rotate(270 24 24)"/><path d="M21 8h6l.6 5h-7.200z" transform="rotate(315 24 24)"/></g><circle cx="24" cy="24" r="6.500" fill="#2b1420" stroke="#1d0c15" stroke-width="2"/><path fill="none" stroke="#fff0d2" stroke-width="2.500" stroke-linecap="round" d="M14 22a10.500 10.500 0 0 1 7-7.600"/></svg></button><button id="grank" aria-label="Sıralama"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="#1d0c15" stroke-width="7" d="M13 11H6q0 12 10 13M35 11h7q0 12-10 13"/><path fill="none" stroke="#e39a2d" stroke-width="3.500" d="M13 11H6q0 12 10 13M35 11h7q0 12-10 13"/><g stroke="#1d0c15" stroke-width="2" stroke-linejoin="round"><path fill="#d98a2b" d="M21 28h6v8h-6z"/><path fill="#8a4a2c" d="M13 36h22v8H13z"/><path fill="#ffc65c" d="M11 5h26q0 25-13 26Q11 30 11 5z"/></g><path fill="#fff0c4" d="M14.500 8h4q0 11 4 18-8-4-8-18z"/><path fill="#a3281c" d="m25.500 10 1.900 4 4.400.5-3.200 3 .8 4.300-3.900-2.100-3.900 2.100.8-4.300-3.200-3 4.400-.5z"/><path fill="#ffc65c" d="M18 39h12v2H18z"/></svg></button><button id="gshop" aria-label="Dükkân"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#1d0c15" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path fill="#b8543a" d="M8 6h32v38H8z"/><path fill="#7a2f24" d="M5 4h38v5H5z"/><path fill="#ffe0a0" d="M12 11h24v8H12z"/><path fill="#c8342a" d="M6.0 22h7.2v4q0 3.9600000000000004 -3.6 3.9600000000000004t-3.6 -3.9600000000000004z"/><path fill="#fff0d2" d="M13.2 22h7.2v4q0 3.9600000000000004 -3.6 3.9600000000000004t-3.6 -3.9600000000000004z"/><path fill="#c8342a" d="M20.4 22h7.2v4q0 3.9600000000000004 -3.6 3.9600000000000004t-3.6 -3.9600000000000004z"/><path fill="#fff0d2" d="M27.6 22h7.2v4q0 3.9600000000000004 -3.6 3.9600000000000004t-3.6 -3.9600000000000004z"/><path fill="#c8342a" d="M34.8 22h7.2v4q0 3.9600000000000004 -3.6 3.9600000000000004t-3.6 -3.9600000000000004z"/><path fill="#4a1f1a" d="M19 31h10v13H19z"/><path fill="#ffc65c" d="M11 32h5v6h-5zM32 32h5v6h-5z"/><path fill="#8a4a2c" d="M4 43h40v3.500H4z"/></g><path d="M15 15h18" stroke="#6b2a1e" stroke-width="2.600" stroke-dasharray="3.500 1.600"/></svg></button><button id="gev" aria-label="Etkinlikler"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#1d0c15" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path fill="#f6e3c0" d="M6 9h36v33H6z"/><path fill="#c63526" d="M6 9h36v10H6z"/><path fill="#ffc65c" d="M24.00 21.00L26.41 27.28L33.13 27.63L27.90 31.87L29.64 38.37L24.00 34.70L18.36 38.37L20.10 31.87L14.87 27.63L21.59 27.28z"/><path fill="#d9b48a" d="M13 4h4v9h-4zM31 4h4v9h-4z"/></g><path fill="#a86a2c" opacity=".35" d="M38 20h3v21h-3z"/><path stroke="#fff3bd" stroke-width="1.6" stroke-linecap="round" fill="none" d="M20.500 28.200l2.200-.4"/></svg></button><button id="gder" aria-label="Dereceli"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#1d0c15" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffc65c" d="M24.00 4.00L30.47 15.10L43.02 17.82L34.46 27.40L35.76 40.18L24.00 35.00L12.24 40.18L13.54 27.40L4.98 17.82L17.53 15.10z"/><circle fill="#e09a34" cx="24.00" cy="4.00" r="3"/><circle fill="#e09a34" cx="43.02" cy="17.82" r="3"/><circle fill="#e09a34" cx="35.76" cy="40.18" r="3"/><circle fill="#e09a34" cx="12.24" cy="40.18" r="3"/><circle fill="#e09a34" cx="4.98" cy="17.82" r="3"/><circle cx="24" cy="24" r="8" fill="#d8412f"/></g><path fill="none" stroke="#ffe9c4" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" d="M20 26l4-4 4 4"/><path fill="none" stroke="#fff3bd" stroke-width="1.6" stroke-linecap="round" d="M21 12.500l2-5"/></svg></button><button id="gdost" aria-label="Arkadaşlar"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#1d0c15" stroke-width="2.2" stroke-linejoin="round"><path fill="#2f8f8a" d="M22 41v-5q0-8 10.500-8T43 36v5z"/><circle cx="32.500" cy="20" r="6.400" fill="#d9966a"/><path fill="#8a5a3c" d="M22.500 16.500h20q-2 3-5 3h-10q-3 0-5-3zM27 16.500q.5-7 5.500-7t5.500 7z"/><path fill="#d8412f" d="M4 43v-6q0-9 12-9t12 9v6z"/><circle cx="16" cy="19.500" r="7.400" fill="#f0c09a"/><path fill="#ffc65c" d="M3.500 15.500h25q-2.500 3.700-6.500 3.700H10q-4 0-6.500-3.700zM9 15.500q.8-9 7-9t7 9z"/></g></svg></button></div></main>
-  <main class="tab" id="wear" hidden><svg class="oda d" viewBox="0 0 390 290" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path fill="#6b3524" d="M-1500 -100H1900V290H-1500z"/><path stroke="#5a2a1d" stroke-width="700" stroke-dasharray="2.5 62.5" d="M-1500-60H1900"/><path fill="#3a1a18" d="M0 60h104v150H0z"/><path fill="#8a4a2c" d="M-20 52H112v10H-20zM102 52h10v158h-10zM-20 106H104v8H-20zM-20 160H104v8H-20zM-20 206H112v8H-20z"/><path fill="#a3302a" d="M4 82h30v24h-30z"/><path fill="#2b142033" d="M27 82h7v24h-7z"/><path fill="#ffe9c455" d="M4 82h30v4h-30z"/><path fill="#2e6b73" d="M36 82h24v24h-24z"/><path fill="#2b142033" d="M53 82h7v24h-7z"/><path fill="#ffe9c455" d="M36 82h24v4h-24z"/><path fill="#d99a3c" d="M62 82h30v24h-30z"/><path fill="#2b142033" d="M85 82h7v24h-7z"/><path fill="#ffe9c455" d="M62 82h30v4h-30z"/><path fill="#4a3a6a" d="M4 136h26v24h-26z"/><path fill="#2b142033" d="M23 136h7v24h-7z"/><path fill="#ffe9c455" d="M4 136h26v4h-26z"/><path fill="#d9c7a6" d="M32 136h34v24h-34z"/><path fill="#2b142033" d="M59 136h7v24h-7z"/><path fill="#ffe9c455" d="M32 136h34v4h-34z"/><path fill="#8f1f2e" d="M68 136h22v24h-22z"/><path fill="#2b142033" d="M83 136h7v24h-7z"/><path fill="#ffe9c455" d="M68 136h22v4h-22z"/><path fill="#4f7a4a" d="M4 182h34v24h-34z"/><path fill="#2b142033" d="M31 182h7v24h-7z"/><path fill="#ffe9c455" d="M4 182h34v4h-34z"/><path fill="#a5663f" d="M40 182h30v24h-30z"/><path fill="#2b142033" d="M63 182h7v24h-7z"/><path fill="#ffe9c455" d="M40 182h30v4h-30z"/><path fill="#2e4a6b" d="M72 182h20v24h-20z"/><path fill="#2b142033" d="M85 182h7v24h-7z"/><path fill="#ffe9c455" d="M72 182h20v4h-20z"/><path fill="#2f1620" d="M284 58h130v126H284z"/><path fill="#f3a45c" d="M293 67h110v108H293z"/><circle cx="352" cy="140" r="22" fill="#ffe0a0"/><path fill="#b0543c" d="m293 152 26-12 26 11 45-15v39h-97z"/><path stroke="#2f1620" stroke-width="7" d="M348 67v108M293 118h110"/><g fill="#ffd98a"><circle cx="252" cy="40" r="11"/></g><circle cx="252" cy="40" r="120" fill="#ffd98a1c"/><circle cx="252" cy="40" r="66" fill="#ffd98a26"/><path stroke="#24111b" stroke-width="4" d="M252-400V26"/><path fill="#d99a3c" d="m237 32 8-12h14l8 12z"/><path fill="#8a5233" d="M-1500 236H1900v80H-1500z"/><path stroke="#74422a" stroke-width="2.500" d="M-1500 256H1900M-60 236v20M110 236v20M300 236v20M30 256v40M215 256v40M370 256v40"/><path fill="#2b142033" d="M-1500 236H1900v9H-1500z"/><ellipse cx="195" cy="266" rx="92" ry="14" fill="#8f1f2e"/><ellipse cx="195" cy="266" rx="80" ry="10.500" fill="none" stroke="#d99a3c" stroke-width="2.500"/></svg><svg class="oda k" viewBox="0 0 390 290" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path fill="#2f5a60" d="M-1500-400H1900V290H-1500z"/><path stroke="#29505a" stroke-width="700" stroke-dasharray="13 26" d="M-1500-100H1900"/><path fill="#4a2119" d="M-1500 190H1900v46H-1500z"/><path fill="#8a4a2c" d="M-1500 184H1900v8H-1500z"/><path stroke="#3a1a18" stroke-width="42" stroke-dasharray="2.5 49.5" d="M-1500 215H1900"/><path fill="#2f1620" d="M14 44h96v112H14z"/><path fill="#243a63" d="M22 52h80v96H22z"/><circle cx="78" cy="78" r="12" fill="#e8e2d0"/><g fill="#fff6e6"><circle cx="36" cy="66" r="1.500"/><circle cx="52" cy="88" r="1.500"/><circle cx="92" cy="104" r="1.500"/><circle cx="38" cy="112" r="1.300"/></g><path fill="#1a2440" d="m22 130 24-12 22 10 34-14v34H22z"/><path stroke="#2f1620" stroke-width="6" d="M62 52v96M22 100h80"/><path fill="#a3302a" d="M4 36h30q2 70-20 126H4zM120 36H90q-2 70 20 126h10z"/><path fill="#7f2420" d="M12 36h6q0 70-8 126H4v-10q8-60 8-116zM104 36h6q2 60 10 116v10h-6q-8-56-10-126z"/><path fill="#d99a3c" d="M-4 30h132v7H-4z"/><path fill="#5a2a1d" d="M284 238V96q0-48 42-48t42 48v142z"/><path fill="#8fb3ab" d="M294 226V98q0-40 32-40t32 40v128z"/><path fill="#b5d3c8" d="m300 200 44-130 10 14-50 142h-10v-8z"/><path fill="#d99a3c" d="M320 42q6-12 12 0l-6 8z"/><path fill="#4a2119" d="M276 234h100v10H276z"/><circle cx="252" cy="40" r="120" fill="#ffd98a18"/><circle cx="252" cy="40" r="66" fill="#ffd98a22"/><circle cx="252" cy="40" r="11" fill="#ffd98a"/><path stroke="#14232b" stroke-width="4" d="M252-400V26"/><path fill="#d99a3c" d="m237 32 8-12h14l8 12z"/><path fill="#7a4630" d="M-1500 236H1900v80H-1500z"/><path stroke="#653824" stroke-width="2.500" d="M-1500 256H1900M-60 236v20M110 236v20M300 236v20M30 256v40M215 256v40M370 256v40"/><path fill="#2b142033" d="M-1500 236H1900v9H-1500z"/><ellipse cx="195" cy="266" rx="96" ry="14" fill="#2e4a6b"/><ellipse cx="195" cy="266" rx="84" ry="10.500" fill="none" stroke="#d9c7a6" stroke-width="2.500"/></svg><div class="stage"><canvas id="big"></canvas><canvas id="big3" hidden></canvas></div>
+  <main class="tab" id="wear" hidden><svg class="oda d" viewBox="0 0 390 290" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path fill="#6b3524" d="M-1500-400H1900V290H-1500z"/><path stroke="#5a2a1d" stroke-width="700" stroke-dasharray="2.5 62.5" d="M-1500-60H1900"/><path fill="#3a1a18" d="M0 60h104v150H0z"/><path fill="#8a4a2c" d="M-20 52H112v10H-20zM102 52h10v158h-10zM-20 106H104v8H-20zM-20 160H104v8H-20zM-20 206H112v8H-20z"/><path fill="#a3302a" d="M4 82h30v24h-30z"/><path fill="#2b142033" d="M27 82h7v24h-7z"/><path fill="#ffe9c455" d="M4 82h30v4h-30z"/><path fill="#2e6b73" d="M36 82h24v24h-24z"/><path fill="#2b142033" d="M53 82h7v24h-7z"/><path fill="#ffe9c455" d="M36 82h24v4h-24z"/><path fill="#d99a3c" d="M62 82h30v24h-30z"/><path fill="#2b142033" d="M85 82h7v24h-7z"/><path fill="#ffe9c455" d="M62 82h30v4h-30z"/><path fill="#4a3a6a" d="M4 136h26v24h-26z"/><path fill="#2b142033" d="M23 136h7v24h-7z"/><path fill="#ffe9c455" d="M4 136h26v4h-26z"/><path fill="#d9c7a6" d="M32 136h34v24h-34z"/><path fill="#2b142033" d="M59 136h7v24h-7z"/><path fill="#ffe9c455" d="M32 136h34v4h-34z"/><path fill="#8f1f2e" d="M68 136h22v24h-22z"/><path fill="#2b142033" d="M83 136h7v24h-7z"/><path fill="#ffe9c455" d="M68 136h22v4h-22z"/><path fill="#4f7a4a" d="M4 182h34v24h-34z"/><path fill="#2b142033" d="M31 182h7v24h-7z"/><path fill="#ffe9c455" d="M4 182h34v4h-34z"/><path fill="#a5663f" d="M40 182h30v24h-30z"/><path fill="#2b142033" d="M63 182h7v24h-7z"/><path fill="#ffe9c455" d="M40 182h30v4h-30z"/><path fill="#2e4a6b" d="M72 182h20v24h-20z"/><path fill="#2b142033" d="M85 182h7v24h-7z"/><path fill="#ffe9c455" d="M72 182h20v4h-20z"/><path fill="#2f1620" d="M284 58h130v126H284z"/><path fill="#f3a45c" d="M293 67h110v108H293z"/><circle cx="352" cy="140" r="22" fill="#ffe0a0"/><path fill="#b0543c" d="m293 152 26-12 26 11 45-15v39h-97z"/><path stroke="#2f1620" stroke-width="7" d="M348 67v108M293 118h110"/><g fill="#ffd98a"><circle cx="252" cy="40" r="11"/></g><circle cx="252" cy="40" r="120" fill="#ffd98a1c"/><circle cx="252" cy="40" r="66" fill="#ffd98a26"/><path stroke="#24111b" stroke-width="4" d="M252-400V26"/><path fill="#d99a3c" d="m237 32 8-12h14l8 12z"/><path fill="#8a5233" d="M-1500 236H1900v80H-1500z"/><path stroke="#74422a" stroke-width="2.500" d="M-1500 256H1900M-60 236v20M110 236v20M300 236v20M30 256v40M215 256v40M370 256v40"/><path fill="#2b142033" d="M-1500 236H1900v9H-1500z"/><ellipse cx="195" cy="266" rx="92" ry="14" fill="#8f1f2e"/><ellipse cx="195" cy="266" rx="80" ry="10.500" fill="none" stroke="#d99a3c" stroke-width="2.500"/></svg><svg class="oda k" viewBox="0 0 390 290" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path fill="#2f5a60" d="M-1500-400H1900V290H-1500z"/><path stroke="#29505a" stroke-width="700" stroke-dasharray="13 26" d="M-1500-100H1900"/><path fill="#4a2119" d="M-1500 190H1900v46H-1500z"/><path fill="#8a4a2c" d="M-1500 184H1900v8H-1500z"/><path stroke="#3a1a18" stroke-width="42" stroke-dasharray="2.5 49.5" d="M-1500 215H1900"/><path fill="#2f1620" d="M14 44h96v112H14z"/><path fill="#243a63" d="M22 52h80v96H22z"/><circle cx="78" cy="78" r="12" fill="#e8e2d0"/><g fill="#fff6e6"><circle cx="36" cy="66" r="1.500"/><circle cx="52" cy="88" r="1.500"/><circle cx="92" cy="104" r="1.500"/><circle cx="38" cy="112" r="1.300"/></g><path fill="#1a2440" d="m22 130 24-12 22 10 34-14v34H22z"/><path stroke="#2f1620" stroke-width="6" d="M62 52v96M22 100h80"/><path fill="#a3302a" d="M4 36h30q2 70-20 126H4zM120 36H90q-2 70 20 126h10z"/><path fill="#7f2420" d="M12 36h6q0 70-8 126H4v-10q8-60 8-116zM104 36h6q2 60 10 116v10h-6q-8-56-10-126z"/><path fill="#d99a3c" d="M-4 30h132v7H-4z"/><path fill="#5a2a1d" d="M284 238V96q0-48 42-48t42 48v142z"/><path fill="#8fb3ab" d="M294 226V98q0-40 32-40t32 40v128z"/><path fill="#b5d3c8" d="m300 200 44-130 10 14-50 142h-10v-8z"/><path fill="#d99a3c" d="M320 42q6-12 12 0l-6 8z"/><path fill="#4a2119" d="M276 234h100v10H276z"/><circle cx="252" cy="40" r="120" fill="#ffd98a18"/><circle cx="252" cy="40" r="66" fill="#ffd98a22"/><circle cx="252" cy="40" r="11" fill="#ffd98a"/><path stroke="#14232b" stroke-width="4" d="M252-400V26"/><path fill="#d99a3c" d="m237 32 8-12h14l8 12z"/><path fill="#7a4630" d="M-1500 236H1900v80H-1500z"/><path stroke="#653824" stroke-width="2.500" d="M-1500 256H1900M-60 236v20M110 236v20M300 236v20M30 256v40M215 256v40M370 256v40"/><path fill="#2b142033" d="M-1500 236H1900v9H-1500z"/><ellipse cx="195" cy="266" rx="96" ry="14" fill="#2e4a6b"/><ellipse cx="195" cy="266" rx="84" ry="10.500" fill="none" stroke="#d9c7a6" stroke-width="2.500"/></svg><div class="stage"><canvas id="big"></canvas><canvas id="big3" hidden></canvas></div>
     <div class="sheet fit"><div class="chips" id="parts" role="group" aria-label="Bölüm"></div><div class="grid" id="items"></div><button id="buy" hidden></button><p class="note" id="wn"></p></div></main>
   <main class="tab" id="prof" hidden><div class="stage"><canvas id="big2"></canvas></div>
     <div class="sheet fit">
@@ -2446,20 +2446,20 @@ function k3Bilgi(l){
   const v=q=>giy(l,q),c=it(l,'coat'),f=v('scarf'),i=q=>l[KEYS.indexOf(q)]||0,tk=TAKIM[c[3]],r=x=>[x[2],x[3]],pap=tk&&f[3]===4;
   return{ten:it(l,'skin')[2],sac:i('hair'),sacC:HAIR[i('hair')],kas:i('kas'),kasC:'#2b1420',sakal:i('beard'),puro:i('puro'),kadin:i('body'),wep:i('wep'),gun:i('gun'),
     palto:r(c),tk,pap:pap?[f[2],f[3],f[4]===2]:null,fular:pap?['',99]:r(f),puan:f[4]===2,sapka:r(it(l,'hat')),pan:r(v('pants')),ayak:r(it(l,'boots')),kemer:r(v('belt'))}}
-const K3V=12;
+const K3V=13;
 // a second core of the phone sews the clothes: people, horses and the pictures of the shop are made there, so no picture of the game waits for them
 let isSon=0,isDen=0;
 function k3Isci(m){isSon=performance.now();isDen++;try{if(uc3Dus<2&&typeof Worker==='function'&&typeof OffscreenCanvas==='function')m.isci(new Worker('./is3d.js?v='+K3V,{type:'module'}),!uc3Dus)}catch{}}
 function k3Yukle(){
   if(k3Yol)return;if(uc3Dus>4)return uc3Yok();k3Yol=1;const al=n=>import('./karakter3d.js?v='+K3V+(n?'&d='+n:'')).catch(e=>{if(n>3)throw e;return new Promise(r=>setTimeout(r,400*2**n)).then(()=>al(n+1))});
-  al(0).then(m=>{m.arac(K3KIT());m.kur($('big3'),()=>!$('wear').hidden&&!$('big3').hidden&&st==='menu',uc3Yok);if(GL2)m.ortak(GL2);K3=m;k3Yol=2;k3Isci(m);m.hafif(uc3Kad);uc3Iz(1);if(!$('wear').hidden&&k3Son)k3Goster(k3Son)}).catch(e=>{console.warn('uc3',e);uc3Yok()})
+  al(0).then(m=>{m.arac(K3KIT());m.kur($('big3'),()=>!$('big3').hidden&&!$('big3').closest('.tab').hidden&&st==='menu',uc3Yok);if(GL2)m.ortak(GL2);K3=m;k3Yol=2;k3Isci(m);m.hafif(uc3Kad);uc3Iz(1);if(k3Acik()&&k3Son)k3Goster(k3Son)}).catch(e=>{console.warn('uc3',e);uc3Yok()})
 }
 // ---- The solid people in every scene. Where a person is drawn, his solid model is set in the same pose, seen straight on in the
 // measures of the drawing, and laid on the canvas; hit zones, wounds, stars and shadows stay where they were. Until a model is
 // built, and wherever it cannot be, the drawing stands in. UC3 false: the game as it was, all drawn.
 // Everybody is a solid model. The people as they were drawn before live in eski2d.js and come only to a phone that cannot draw solid models at all.
 let ESKI2=null,uc3Er=0;
-function uc3Yok(){if(k3Yol===3)return;k3Yol=3;$('big3').hidden=true;$('big').style.visibility='';fetch('eski2d.js?v=1').then(r=>r.text()).then(t=>{ESKI2=eval(t);YUZ.clear();faceKey='';rowKey='';if(st==='menu'){face();for(const c of LIVE.keys())if(c.isConnected)portrait(c);tabs(true)}}).catch(e=>console.warn('eski',e))}
+function uc3Yok(){if(k3Yol===3)return;k3Yol=3;$('big3').hidden=true;$('big').style.visibility=$('big2').style.visibility='';fetch('eski2d.js?v=1').then(r=>r.text()).then(t=>{ESKI2=eval(t);YUZ.clear();faceKey='';rowKey='';if(st==='menu'){face();for(const c of LIVE.keys())if(c.isConnected)portrait(c);tabs(true)}}).catch(e=>console.warn('eski',e))}
 const uc3Hata=e=>{console.warn('uc3',e);if(++uc3Er>8)uc3Yok()};
 let uc3Kare=0,uc3T=0,uc3N=-1e9,uc3Kad=0;let uc3Son=0;
 // a page the phone threw out leaves this mark behind: next time the solid people start lighter, after three times they stay away for a day
@@ -2559,10 +2559,12 @@ function sokakArka(){
     const o=g,d=cv.height/H;g=ARKAS.getContext('2d',{alpha:false});g.setTransform(d,0,0,d,0,0);otsuz=true;try{scene()}finally{g=o;otsuz=false}sokK=[cv.width,cv.height,W,H,k,yaw,pitch,hvKey()]+'';sokT=n}
   g.drawImage(ARKAS,0,0,W,H);const full=yaw;yaw=HOME+(full-HOME)*.9;tumble();yaw=full;
 }
+const k3Acik=()=>tab==='prof'||!$('wear').hidden; // one solid man for the wardrobe, the shop and the profile: he goes to the page that is open
 function k3Goster(look){
-  k3Son=look;const b=$('big3'),d=$('big'),ciz=()=>{b.hidden=true;d.style.visibility=''};
+  const prof=tab==='prof',b=$('big3'),d=$(prof?'big2':'big');if(b.parentNode!==d.parentNode){b.hidden=true;d.after(b)}
+  k3Son=look;const ciz=()=>{b.hidden=true;d.style.visibility=''};
   k3Yukle();if(k3Yol!==2)return ciz();
-  let ok=false;try{const t=performance.now();do{ok=K3.giydir(k3Bilgi(look),{kaldir:part==='gun'||part==='wep'?1:0})}while(!ok&&performance.now()-t<12);if(!ok){if(b.hidden)ciz();return setTimeout(()=>{if(k3Son===look&&!$('wear').hidden)k3Goster(look)},16)}}catch(e){uc3Hata(e)}
+  let ok=false;try{const t=performance.now();do{ok=K3.giydir(k3Bilgi(look),{kaldir:!prof&&(part==='gun'||part==='wep')?1:0})}while(!ok&&performance.now()-t<12);if(!ok){if(b.hidden)ciz();return setTimeout(()=>{if(k3Son===look&&k3Acik()&&(tab==='prof')===prof)k3Goster(look)},16)}}catch(e){uc3Hata(e)}
   if(!ok)return ciz();if(k3Sek!==tab){k3Sek=tab;K3.cevir(.35)}b.hidden=false;d.style.visibility='hidden';
 }
 // A cowboy's lasso: the open loop, its knot and the tail, on a 48 by 48 square.
@@ -2817,7 +2819,7 @@ function profile(){
   const l=level(P.xp),a=xpAt(l),b=xpAt(l+1);
   $('lvt').textContent='Seviye '+l+', sonraki seviyeye '+(b-P.xp)+' puan';$('xp').style.width=(P.xp-a)/(b-a)*100+'%';
   stat('stats',[[P.w,'Galibiyet'],[P.l,'Yenilgi'],[P.bounty,'Başına ödül'],[sec(P.best),'En hızlı çekiş'],[P.gold,'Altın'],[P.own.length,'Eşya']]);
-  sprite($('big2'),{look:P.look});
+  sprite($('big2'),{look:P.look});k3Goster(P.look);
 }
 
 // ---- Friend duel. Everything travels as presence: each side publishes its own
@@ -3461,16 +3463,12 @@ function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(px(x),py(y),w*k+.7,h*k+.7)}
 function poly(p,c){g.fillStyle=c;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(px(x),py(y)):g.moveTo(px(x),py(y)));g.fill()}
 const SIGN=['Banka','Salon','Berber','Telgraf','Otel','Nalbur','Şerif','Fırın'],WALL=['#b8543a','#d98a4e','#93423a','#c86f45','#7b3b42','#e0a05e'];
 const TOWN=[];
-{let x=9,i=0;while(x<176){const w=9+((i*37)%5),h=Math.max(8,20-(i<3?(2-i)*3.5:0)-((i*13)%4));TOWN.push({x,w,h,i},{x:-x-w,w,h,i:i+3});x+=w+.6;i++}}
+// eight houses to each side, and then the same again: sixteen pictures are the whole town
+{let x=9,n=0;while(x<176){const i=n%8,w=9+((i*37)%5),h=Math.max(8,20-(i<3?(2-i)*3.5:0)-((i*13)%4));TOWN.push({x,w,h,i},{x:-x-w,w,h,i:(i+3)%8,sol:1});x+=w+.6;n++}}
 // Things that stand along the street: a drawing in its own units (feet at 0, y up), placed at x degrees.
 function prop(x,y,s,w,fn){if(px(x-w)>W||px(x+w)<0)return;g.save();g.translate(px(x),py(y));g.scale(k*s,-k*s);g.lineCap=g.lineJoin='round';fn((c,d)=>{g.fillStyle=c;g.fill(pathOf(d))},(c,w,d)=>{g.strokeStyle=c;g.lineWidth=w;g.stroke(pathOf(d))});g.restore()}
 // Tall shapes that rise behind the roofs.
-function skyline(){
-  if(st==='menu'){for(const x of[27,-52])KERPIC.su(x,1,1.16);for(const x of[41,-34])KERPIC.degir(x,1);for(const x of[53,-68])KERPIC.can(x,1);return}
-  for(const x of[27,-52])prop(x,1,.062,8,(F,S)=>{S('#4a2433',7,'M-34 0 L-26 150 M34 0 L26 150 M-32 40 L30 96 M32 40 L-30 96');F('#7b3b42','M-46 146 L46 146 L42 236 L-42 236Z');F('#93503f','M-46 146 L-14 146 L-12 236 L-42 236Z');F('#2b142040','M22 146 L46 146 L42 236 L20 236Z');S('#2b142077',5,'M-45 168 L45 168 M-44 210 L44 210');F('#4a2433','M-52 236 L52 236 L0 276Z')});
-  for(const x of[41,-34])prop(x,1,.066,8,(F,S)=>{S('#5a2c36',6,'M-26 0 L-5 214 M26 0 L5 214 M-22 44 L18 88 M22 44 L-18 88 M-14 120 L10 160 M14 120 L-10 160');const a=calm?.3:performance.now()/2600;g.save();g.translate(0,216);g.rotate(a);for(let i=0;i<12;i++){g.rotate(Math.PI/6);F(i%2?'#8a4a3a':'#a3603f','M-4 12 L4 12 L11 56 L-11 56Z')}g.restore();F('#4a2433','M8 0 M-7 209 L7 209 L7 223 L-7 223Z');F('#8c3b2a','M6 212 L58 204 L58 234 L6 220Z')});
-  for(const x of[53,-68])prop(x,1,.064,9,(F,S)=>{F('#a35a40','M-36 0 L36 0 L36 170 L-36 170Z');F('#2b142030','M14 0 L36 0 L36 170 L14 170Z');F('#5a2c36','M-44 170 L44 170 L0 252Z');F('#2b1420','M-18 118 L18 118 L18 146 Q0 166 -18 146Z');F('#ffc65c','M-11 126 L11 126 Q7 130 7 140 Q0 150 -7 140 Q-7 130 -11 126Z');S('#4a2433',6,'M0 250 L0 284 M-11 270 L11 270')});
-}
+function skyline(){for(const x of[27,-52])KERPIC.su(x,1,1.16);for(const x of[41,-34])KERPIC.degir(x,1);for(const x of[53,-68])KERPIC.can(x,1)}
 // the solid horse of the street, seen from its left side; one that stands is painted anew now and then, one that runs every time
 const SOKAK={'#7a4326':'#7a4630','#a8683a':'#a8703c'},atRes=new Map();let atResT=0;
 function sokakAt(c0){
@@ -3566,19 +3564,11 @@ const well=(F,S)=>{F('#6e303855','M-40 0 Q14 -8 72 0 Q14 7 -40 0Z');S('#4a2433',
 // The clock on the tower tells the player's own time.
 function farSky(){KERPIC.su(66,1);KERPIC.saat(77,1)}
 const farStreet=()=>[[82,-5.7,.09,4,lamp],[89,-6.2,.078,6,rail],[86.500,-6.900,.092,10,horse('#a8683a','#3a1f12','#6e3b6b')],[101,-6.500,.075,6,crates],[108,-5.700,.09,4,lamp],[114.500,-6.700,.08,7,well],[123,-6.500,.075,6,hay],[127.500,-6.900,.09,10,horse('#e6d6bd','#8a5a34','#a5302a')],[149,-6.500,.088,11,gate3],[161,-6.200,.088,6,rail],[171.600,-6.200,.088,6,rail],[182.200,-6.200,.088,6,rail]];
-// The four houses further along each have something of their own.
-function trims(b,l,base,t){
-  const at=(fx,y,fn)=>prop(l+b.w*fx,y,.08,14,fn);
-  if(b.i===4){rect(l-.5,base+b.h-7.9,b.w+1,.45,'#5a2c36');for(let i=0;i<=8;i++)rect(l-.4+i*(b.w+.6)/8,base+b.h-6.2,.22,1.8,'#5a2c36');rect(l-.5,base+b.h-6.2,b.w+1,.3,'#8a4a3a')} // Otel: a balcony
-  if(b.i===5)at(.5,t-1.6,(F,S)=>{S('#ffe0ae',7,'M-14 -6 Q-18 24 0 26 Q18 24 14 -6')}); // Nalbur: a horseshoe
-  if(b.i===6){at(.5,t+.9,F=>{let d='';for(let i=0;i<10;i++){const a=i*Math.PI/5,q=i%2?7:17;d+=(i?'L':'M')+(Math.sin(a)*q).toFixed(1)+' '+(Math.cos(a)*q).toFixed(1)}F('#ffc65c',d+'Z')});for(const f of[.1,.7])for(let i=1;i<4;i++)rect(l+b.w*f+b.w*.05*i-.08,base+3.7,.17,2,'#2b1420')} // Serif: a star and bars
-  if(b.i===7){rect(l+b.w*.76,t+3.6,1.7,3.6,'#7b3b32');rect(l+b.w*.76-.2,t+3.9,2.1,.6,'#4a2433');if(!calm){const n=performance.now()/2600;for(let i=0;i<4;i++){const q=(n+i/4)%1;g.globalAlpha=.42*(1-q);g.fillStyle='#fff0dc';g.beginPath();g.arc(px(l+b.w*.76+.8+q*2.2+Math.sin(q*5+i)*.4),py(t+4.3+q*6),(.5+q*1.1)*k,0,7);g.fill()}g.globalAlpha=1}} // Firin: a smoking chimney
-}
 // The town ends here: a gate, a fence, and the open desert behind it.
 const gate3=()=>KERPIC.kapi(.088);
-// ---- The adobe town of the home screen. Every house, the gate and the towers are painted once, plaster crack by plaster
+// ---- The adobe town, at home and in the duels fought there. Every house, the gate and the towers are painted once, plaster crack by plaster
 // crack, and kept as pictures; a frame only lays them down. Lengths are the scene's own, y goes up from the ground.
-let kerpT=0;
+let kerpT=0,kerpS=20; // kerpS: dots to a length of the scene, as the home screen has it. A nearer or farther look only stretches the pictures
 const KERPIC=(()=>{
   const C=new Map(),ko='#2b1420',tr='#7a4228',AD=['#e2b184','#d99a6a','#ecc79a','#dba679','#cf8b62','#e8bd8c','#d9a47c','#e5b588'],UST=['can','duz','can','duz','basamak','can','duz','can'];
   function kit(c,sd){
@@ -3620,8 +3610,8 @@ const KERPIC=(()=>{
       kar(L,w){K.L(L.map(([x,y])=>[x,y+w*.3]),w,'#f6f2fa');K.L(L.map(([x,y])=>[x,y-w*.12]),w*.3,'#c9cbe4');for(let i=1;i<L.length;i++){const[a,b]=L[i-1],[x,y]=L[i],n=Math.round(Math.hypot(x-a,y-b)/.9);for(let m=0;m<n;m++){const t=(m+r())/n;K.O(a+(x-a)*t,b+(y-b)*t-w*.1,.2+r()*.2,w*(.4+r()*.45),'#f6f2fa')}}}
     };return K}
   // a picture gw wide and gh high, x from the middle or from x0
-  const olc=()=>cv.width/W,tuval=(x0,gw,gh,ciz,sd)=>{const S=k*olc(),e=document.createElement('canvas');e.width=Math.ceil(gw*S);e.height=Math.ceil(gh*S);const c=e.getContext('2d');c.setTransform(S,0,0,-S,-x0*S,(gh-1.6)*S);ciz(kit(c,sd),c);return{c:e,x0,gw:e.width/S,gh:e.height/S,ust:gh-1.6}};
-  const EN=()=>[k,cv.width,W,yazi]+'';let en='',yazi=0; // yazi: signs painted before their letters came are painted again
+  const tuval=(x0,gw,gh,ciz,sd)=>{const S=kerpS,e=document.createElement('canvas');e.width=Math.ceil(gw*S);e.height=Math.ceil(gh*S);const c=e.getContext('2d');c.setTransform(S,0,0,-S,-x0*S,(gh-1.6)*S);ciz(kit(c,sd),c);return{c:e,x0,gw:e.width/S,gh:e.height/S,ust:gh-1.6}};
+  const EN=()=>[kerpS,yazi]+'';let en='',yazi=0; // yazi: signs painted before their letters came are painted again
   {const F=document.fonts,bak=()=>{if(!yazi&&F.check('20px Bevan')&&[...F].some(f=>/Bevan/.test(f.family)&&f.status==='loaded'))yazi=1};if(F){F.addEventListener?.('loadingdone',bak);F.ready.then(bak);F.load?.('20px Bevan').then(bak,()=>{})}}
   const al=(key,yap)=>{const n=EN();if(en!==n){en=n;C.clear()}key+=HV.h==='kar'?'k':'';let q=C.get(key);if(!q){if(C.size>70)C.clear();C.set(key,q=yap())}return q};
   const koy=(q,x,y,s=1)=>g.drawImage(q.c,px(x+q.x0*s),py(y+q.ust*s),q.gw*k*s,q.gh*k*s);
@@ -3670,7 +3660,7 @@ const KERPIC=(()=>{
       for(const x of[w*.04,w*.95]){if(i===2&&x>1)continue;P([[x-.34,.62],[x+.34,.62],[x+.46,1.35],[x-.46,1.35]],'#a84a30');B(x-.52,1.3,1.04,.17,'#c86a48');O(x,1.95,.28,.72,'#4f7a4a');O(x-.38,1.9,.15,.32,'#5f8a54');O(x+.36,2.1,.15,.32,'#5f8a54');O(x-.08,2.1,.05,.5,'#9ab87a66')}
       for(const x of[w*.345,w*.655])for(let j=0;j<6;j++)O(x+(j%2?.09:-.09),4.4-j*.24,.11,.17,j%3?'#c0302a':'#e0542e');
     },30+b.i);q.I=I;return q}
-  const evAl=(b,mir)=>al('e'+[b.i,b.w,b.h,mir],()=>ev(b,mir));
+  const evAl=b=>al('e'+[b.i,b.w,b.h,b.sol],()=>ev(b,b.sol));
   // panes and lanterns after dark: the upper ones shine as they were painted, the lower ones, which a horse may stand before, only glow
   function isik(q,x,y){for(const[a,b,w,h]of q.I){const X=px(x+a),Y=py(y+b+h),w_=w*k,h_=h*k,r=Math.max(w_,h_)*1.7,cx=X+w_/2,cy=Y+h_/2,al_=b<5;if(X>W+r||X+w_<-r)continue;const G=g.createRadialGradient(cx,cy,0,cx,cy,r);G.addColorStop(0,al_?'#ffb84a99':'#ffb84a5c');G.addColorStop(1,'#ffb84a00');g.fillStyle=G;g.fillRect(cx-r,cy-r,2*r,2*r);
     if(!al_){const S=q.c.width/q.gw,cz=(u,v,m,n)=>g.drawImage(q.c,(u-q.x0)*S,(q.ust-v-n)*S,m*S,n*S,px(x+u),py(y+v+n),m*k,n*k);cz(a,b,w,h);cz(a+w*.12,b+h,w*.76,w*.2)}}}
@@ -3688,13 +3678,13 @@ const KERPIC=(()=>{
   const cark=()=>al('cark',()=>tuval(-4.2,8.4,8.4+1.6,(K,c)=>{const{P,O}=K;c.translate(0,4.2);for(let i=0;i<14;i++){c.save();c.rotate(i*Math.PI/7);const q=mix(mix('#b8683f','#ffd9a0',K.r()*.25),ko,K.r()*.25);P([[-.24,.8],[.24,.8],[.74,3.75],[-.62,3.75]],ko);P([[-.18,.86],[.18,.86],[.64,3.66],[-.53,3.66]],q);P([[-.18,.86],[-.06,.86],[-.2,3.66],[-.53,3.66]],'#fff0d033');K.B(-.4,2.5,.85,.1,'#2b142066');c.restore()}c.strokeStyle='#4a2a26';c.lineWidth=.14;c.beginPath();c.arc(0,0,2.55,0,7);c.stroke();O(0,0,.62,.62,ko);O(-.05,.05,.42,.42,'#8a4a3a')},8));
   const varil=()=>al('varil',()=>tuval(-1.2,5,5.2,(K)=>K.varil(-1.2+1,0,1.8),9));
   return{
-    ev(b,l,base){const mir=l+b.w/2<HOME,q=evAl(b,mir);koy(q,l,base);if(HV.v==='gece'){const y=yaw;HVS.push(()=>{const o=yaw;yaw=y;isik(q,l,base);yaw=o})}
+    ev(b,l,base){const q=evAl(b);koy(q,l,base);if(HV.v==='gece'){const y=yaw;HVS.push(()=>{const o=yaw;yaw=y;isik(q,l,base);yaw=o})}
       if(b.i%8===7&&!calm){const n=performance.now()/2600;for(let i=0;i<4;i++){const q=(n+i/4)%1;g.globalAlpha=.42*(1-q);g.fillStyle='#fff0dc';g.beginPath();g.arc(px(l+b.w*.8+.85+q*2.2+Math.sin(q*5+i)*.4),py(base+b.h+3.9+q*6),(.5+q*1.1)*k,0,7);g.fill()}g.globalAlpha=1}},
     kapi(s){const q=kapi();g.save();g.scale(1/s,-1/s);g.drawImage(q.c,q.x0,-q.ust,q.gw,q.gh);g.restore()},su:(x,y,s)=>koy(su(),x,y,s),can:(x,y)=>koy(can(),x,y),varil:(x,y)=>koy(varil(),x,y),
     degir(x,y){koy(degir(),x,y);const q=cark(),X=px(x),Y=py(y+14.2),a=calm?.3:performance.now()/2600;g.fillStyle='#8c3b2a';g.beginPath();g.moveTo(X,Y-.25*k);g.lineTo(X+3.6*k,Y-.9*k);g.lineTo(X+3.6*k,Y+.9*k);g.lineTo(X,Y+.25*k);g.fill();g.save();g.translate(X,Y);g.rotate(a);g.drawImage(q.c,-4.2*k,-4.2*k,q.gw*k,q.gh*k);g.restore()},
     saat(x,y){koy(saat(),x,y);const d=new Date(),m=d.getMinutes()/60,h=(d.getHours()%12+m)/12,X=px(x),Y=py(y+11.3);g.strokeStyle=ko;g.lineCap='round';for(const[t,l,w]of[[h,.6,.2],[m,1,.12]]){g.lineWidth=w*k;g.beginPath();g.moveTo(X,Y);g.lineTo(X+Math.sin(t*6.283)*l*k,Y-Math.cos(t*6.283)*l*k);g.stroke()}},
     // what a walk down the street will want, one picture at a time while nobody moves it; true: something was painted
-    hazirla(){const n=C.size;for(const f of[...TOWN.filter(b=>b.x>-60&&b.x<=90).sort((a,b)=>Math.abs(a.x)-Math.abs(b.x)).map(b=>()=>evAl(b,b.x+b.w/2<HOME)),kapi,saat,su,degir,cark,can,varil]){f();if(C.size!==n)return true}return false}
+    hazirla(){const n=C.size;for(const f of[...TOWN.slice(0,16).map(b=>()=>evAl(b)),kapi,saat,su,degir,cark,can,varil]){f();if(C.size!==n)return true}return false}
   }})();
 // part 1 = sky, 2 = ground
 function skyGround(c,hz,part){
@@ -3765,31 +3755,13 @@ function scene(){
   for(const b of yr_?[]:rim?TOWNR:TOWN){
     if(st==='menu'&&b.x>90)continue; // at home the right side stops after eight houses
     if(px(b.x)>W+40||px(b.x+b.w)<-40)continue;
-    const base=-3-Math.min(4,Math.abs(b.x+b.w/2)*.09),t=base+b.h,c=WALL[b.i%6],l=b.x;
-    if(st==='menu'){KERPIC.ev(b,l,base);if(YN.hava&&HV.y)HE.push([px(l),b.w,t+.8,b.i]);continue}
-    poly([[l-.4,base],[l+b.w+1.5,base],[l+b.w+4,base-1.6],[l+1,base-1.6]],'#6e303855');
-    rect(l,t-3,b.w,b.h-3,c);
-    if(b.i%3===0)poly([[l-.4,t-3],[l-.4,t-.8],[l+b.w*.28,t-.8],[l+b.w*.5,t+1],[l+b.w*.72,t-.8],[l+b.w+.4,t-.8],[l+b.w+.4,t-3]],c);
-    else rect(l-.4,t,b.w+.8,3.2,c);
-    rect(l-.4,t-3,b.w+.8,.4,'#4a243388');
-    g.fillStyle='#2b142018';for(let y=t-4;y>base;y-=1.1)g.fillRect(px(l),py(y),b.w*k,1);
-    // shaded side away from the low sun
-    rect(l<0?l:l+b.w*.78,t-3,b.w*.22,b.h-3,'#2b142030');
-    rect(l+b.w*.12,t-3.7,b.w*.76,2.3,'#ffe0ae');
-    g.fillStyle='#4a2433';g.textAlign='center';g.textBaseline='middle';g.font=`${1.5*k}px Bevan,Georgia,serif`;
-    g.fillText(SIGN[b.i%8],px(l+b.w/2),py(t-4.85),b.w*.7*k);
-    if(b.h>12)for(const f of[.18,.6]){rect(l+b.w*f,base+b.h-7,b.w*.2,2.9,'#5a2c36');rect(l+b.w*f+.25,base+b.h-7.25,b.w*.2-.5,2.4,b.i%2?'#ffd27a':'#7b4a4a')}
-    rect(l-.3,base+5.6,b.w+.6,.8,'#5a2c36');rect(l-.3,base+4.8,b.w+.6,.35,'#2b142055');
-    rect(l+b.w*.4,base+4.2,b.w*.2,4.2,'#4a2433');rect(l+b.w*.1,base+3.7,b.w*.2,2,'#ffd27a');rect(l+b.w*.7,base+3.7,b.w*.2,2,'#5a2c36');
-    for(const f of[0,.33,.64,.97])rect(l+b.w*f-.1,base+5,.4,5,'#4a2433');
-    rect(l-.3,base,b.w+.6,.6,'#8a4a3a');
-    if(b.x>54)trims(b,l,base,t);
-    if(YN.hava){hvEv(b,l,base,t);if(HV.y)HE.push([px(l),b.w,t,b.i])}
+    const base=-3-Math.min(4,Math.abs(b.x+b.w/2)*.09),t=base+b.h,l=b.x;
+    KERPIC.ev(b,l,base);if(YN.hava&&HV.y)HE.push([px(l),b.w,t+.8,b.i]);
   }
   layer(.76);if(!yr_)street();
   // water barrels give the street depth; the left one stands clear of the player at home
   
-  layer(.82);if(st==='menu')for(const x of[-18,18.2])KERPIC.varil(x,-9.4);else for(const x of yr_?[]:[-19.1,17]){rect(x,-6,2.4,3.4,'#7b3b32');rect(x,-6.6,2.4,.3,'#2b1420');rect(x,-8.3,2.4,.3,'#2b1420');rect(x+1.7,-6,.7,3.4,'#2b142040')}
+  layer(.82);for(const x of yr_?[]:[-18,18.2])KERPIC.varil(x,-9.4);
   if(HV.y&&!YM&&!yr_)prop(st==='menu'?16.6:-5.9,st==='menu'?-7.4:-1.7,st==='menu'?.075:.05,9,noelAg);
   layer(.9);tumble();yaw=full;hvSon(HE);
   if(st==='menu'){const n=performance.now();if(!PERDE.bitti||n-rowMoved>600&&n-kerpT>180){kerpT=n;KERPIC.hazirla()}}
@@ -4327,7 +4299,7 @@ function draw(now){
 let chatSt='',keskin=0,sharp=2,slow=0,seen60=0;
 function size(){
   const d=Math.min(devicePixelRatio||1,sharp);W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);if(st==='menu')tabs();
-  k=clamp(Math.min(W/33,H/50),7,20)*(YM?YM.z:TREN||SON?.8:1);
+  k=clamp(Math.min(W/33,H/50),7,20);kerpS=Math.round(k*Math.min(devicePixelRatio||1,3)*50)/50;k*=(YM?YM.z:TREN||SON?.8:1);
 }
 let last=performance.now();
 // the small pink number at the top right: pictures a second, counted over half a second. Off until switched on in the settings
@@ -6093,7 +6065,10 @@ $('cg').onclick=()=>{const c=card;if(!c)return;if(c.bot!=null){if(energy()<1)ret
 $('iyes').onclick=()=>{const v=invite;if(!v)return;withMode(()=>{refused.add(v.peer+v.code);invite=null;card=null;tabs(true);v.code.length===5?joinDuo(v.code):joinRoom(v.code)})};
 $('ino').onclick=()=>{if(!invite)return;refused.add(invite.peer+invite.code);here({no:invite.code});invite=null;tabs(true)};
 // Tabs and windows come up from below, the way they go down under a finger. The saloon has its own doors.
+// the wall of the room ends at the top of the screen; it must not reach out above the page that slides
+const odaUst=()=>{if(!$('wear').hidden)$('wear').style.setProperty('--ut',$('wear').offsetTop+'px')};addEventListener('resize',odaUst);
 {const up=new MutationObserver(L=>{
+  odaUst();
   const seen=new Set();for(const m of L){const e=m.target;if(seen.has(e))continue;seen.add(e);if(m.oldValue===null||e.hidden||calm||st!=='menu')continue;
     for(const q of e.id==='card'?[e,$('cbig')]:[e])q.animate([{transform:`translateY(${e.classList.contains('tab')?e.offsetHeight:innerHeight-e.offsetTop}px)`},{transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.3,1)'})}
 });
@@ -6760,17 +6735,6 @@ function hvGunes(){
   g.fillStyle=R.g;g.beginPath();g.arc(x,y,r,0,7);g.fill();
   if(gece){g.fillStyle='#cfc8b8';for(const [a,b,c] of[[-.35,-.2,.2],[.3,.25,.26],[.2,-.45,.13],[-.2,.45,.12]]){g.beginPath();g.arc(x+a*r,y+b*r,c*r,0,7);g.fill()}}
   g.globalAlpha=1;
-}
-// Her evden: gece yanan pencereler, catida kar, yilbasi isiklari
-function hvEv(b,l,base,t){
-  if(HV.v==='gece'){
-    if(b.h>12)for(const f of[.18,.6])if(b.i%2||f<.5)HVP.push([px(l+b.w*f+.25),py(base+b.h-7.25),(b.w*.2-.5)*k,2.4*k]);
-    HVP.push([px(l+b.w*.1),py(base+3.7),b.w*.2*k,2*k]);if(b.i%3)HVP.push([px(l+b.w*.7),py(base+3.7),b.w*.2*k,2*k]);
-  }
-  if(HV.h==='kar'){const up=b.i%3?3.2:0,ust=b.i%3===0?t-.8:t;g.fillStyle='#f6f2fa';
-    if(b.i%3===0)poly([[l-.6,ust-.3],[l-.5,ust+.7],[l+b.w*.28,ust+.6],[l+b.w*.5,ust+2.5],[l+b.w*.72,ust+.6],[l+b.w+.6,ust+.7],[l+b.w+.6,ust-.3],[l+b.w*.73,ust-.1],[l+b.w*.5,ust+1.6],[l+b.w*.27,ust-.1]],'#f6f2fa');
-    else{g.beginPath();g.moveTo(px(l-.7),py(ust-.5));for(let i=0;i<=6;i++){const x=l-.7+(b.w+1.4)*i/6;g.lineTo(px(x),py(ust+.7+.25*Math.sin(i*2+b.i)))}for(let i=6;i>=0;i--){const x=l-.7+(b.w+1.4)*i/6;g.lineTo(px(x),py(ust-.35-.4*((i*7+b.i)%3)/2))}g.fill()}
-    rect(l-.4,base+6.2,b.w+.8,.55,'#f6f2fa')}
 }
 const AMPUL=['#ff5a4a','#ffd25e','#6fe08a','#7ab8ff'];
 function hvSusle(l,w,t,i){ // l: ekrandaki x. Sarkan isiklar, carpimdan sonra cizilir

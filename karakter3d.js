@@ -1034,7 +1034,7 @@ export function isYap(o){
   if(o.t==='at'){const a=Adam({at:{c:o.c,...(ATLAR[o.c]||ATLAR['#7a4630'])}});while(!a.adim());return a.paket()}
   if(PA&&performance.now()-paT>3e4)PA=null;
   if(o.t==='parca'){paT=performance.now();PA||=Adam();return PA.parcaPaket(o.k,o.D)}
-  if(o.t==='vitrin'||o.t==='resim'){if(o.t==='resim')ISCOK.n=18;const r=o.t==='resim'?resim(o.k,o.D,{...o.p,hep:1}):vitrin(o.D,o.p);if(!r)return null;const c=new OffscreenCanvas(r.w,r.h);c.getContext('2d').drawImage(r.c,0,r.sy,r.w,r.h,0,0,r.w,r.h);const P=c.transferToImageBitmap();return{P,tr:[P]}}
+  if(o.t==='vitrin'||o.t==='resim'){if(o.t==='resim')ISCOK.n=8;const r=o.t==='resim'?resim(o.k,o.D,{...o.p,hep:1}):vitrin(o.D,o.p);if(!r)return null;const c=new OffscreenCanvas(r.w,r.h);c.getContext('2d').drawImage(r.c,0,r.sy,r.w,r.h,0,0,r.w,r.h);const P=c.transferToImageBitmap();return{P,tr:[P]}}
 }
 
 // ==== oyun sahneleri: eski resmin olculeriyle (birim = figur/10) dik izdusum; donus tuvali oyunun kendi tuvaline basilir
@@ -1177,7 +1177,7 @@ const olc_=(o,a,b)=>Math.min(o*[1,1,1,.8][Math.min(kad,3)],1400/Math.max(a,b));
 let kad=0;export const hafif=n=>{kad=n};
 export const hazirmi=k=>!!ODA.get(k)?.ok;
 // birazdan binecek olanlar bellekten atilmaz ve bir kez kucucuk cizilir: ekran karti hepsini onceden tanir, ilk karede takilma olmaz
-dene.oda=()=>ODA;dene.isBitir=birak;dene.bel=dene_bel;let TUT=new Set();export const beklet=L=>{TUT=new Set(L)};
+dene.oda=()=>ODA;dene.isBitir=birak;dene.bel=dene_bel;let TUT=new Set();export const beklet=L=>{TUT=new Set(L)};export function bosalt(ms){const n=performance.now();for(const[k,e]of[...ODA])if(e.ok&&!TUT.has(k)&&n-e.t>ms){e.a.adam.removeFromParent();e.a.yok?.();ODA.delete(k);return}}
 export const sicak=k=>{const e=ODA.get(k);return !!e?.ok&&!!e.isi};
 export function isit(k,p){const e=ODA.get(k);if(!e?.ok||bozuk)return;e.t=performance.now();e.isi=1;cekO(e.a,p)}
 export const atSicak=c=>!!AHIR.get(c)?.isi;

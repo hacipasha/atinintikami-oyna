@@ -2291,14 +2291,14 @@ function resBos(c){const q=document.createElement('canvas');q.width=q.height=12;
 // the people of the street are painted whole on the second core, only the finished picture comes back
 const isciCizer=()=>!!GL2&&k3Yol===2&&st==='menu'&&K3.vitrinVar();let isBek=0;
 // how long a person's picture stands before the next is asked for: who stands and breathes needs fewer than who dances; longer while the phone is busy
-let isIst=-1e9;const isAra=cv=>(OYUN.has(cv)?28:80)*(uc3Dt>18.5?1.6:1);
-function isciden(lv,L,p){if(lv.bek||isBek>1)return;lv.bek=1;isBek++;isIst=lv.ist=performance.now();const k=uc3K(L);K3.resimIste(k,k3Bilgi(L),p).then(b=>{lv.bek=0;isBek--;if(!b)return;lv.bit?.r.c.close?.();lv.bit={L:k,r:{c:b,sy:0,w:b.width,h:b.height},kutu:p.kutu}},()=>{lv.bek=0;isBek--})}
+let isIst=-1e9;const isAra=cv=>(OYUN.has(cv)?28:LIVE.get(cv)?.f.rast?100:45)*(uc3Dt>18.5&&!hizOt?1.6:1); // hizOt: a phone held at 30 is not a busy one
+function isciden(lv,L,p,ara=0){if(lv.bek||isBek>1||lv.bit?.L===uc3K(L)&&performance.now()-lv.ist<ara)return;lv.bek=1;isBek++;isIst=lv.ist=performance.now();const k=uc3K(L);K3.resimIste(k,k3Bilgi(L),p).then(b=>{lv.bek=0;isBek--;if(!b)return;lv.bit?.r.c.close?.();lv.bit={L:k,r:{c:b,sy:0,w:b.width,h:b.height},kutu:p.kutu}},()=>{lv.bek=0;isBek--})}
 function portrait(cv){
   const lv=LIVE.get(cv),isc=isciCizer();if(!isc&&lv.uc&&k3Yol===2&&!uc3Bak(lv.f.look))return;
   if(isc&&lv.cizildi){const n=performance.now();if(lv.bit===lv.cbit&&(lv.uc||!RESIM.has(uc3K(lv.f.look)))&&(lv.bek||isBek>1||n-lv.ist<isAra(cv)))return} // nothing new to show and nothing to ask for
   const {f,w,hh,d,h}=LIVE.get(cv),old=g;g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,hh);
   const kk=Math.min(hh-14,h||999)/19.6,o=calm?null:oyunda(cv,kk*.18);
-  try{const f2=o?{...f,onk:o.K}:f;f2.uc=0;if(isc)f2.uc3lv=lv;const v=k3Yol<3&&!(isc?lv.bit?.L===uc3K(f.look):k3Yol===2&&K3.hazirmi(uc3K(f.look)));
+  try{const f2=o?{...f,onk:o.K}:f;f2.uc=0;f2.kes=lv;if(isc){f2.uc3lv=lv;lv.ara=isAra(cv)-4}const v=k3Yol<3&&!(isc?lv.bit?.L===uc3K(f.look):k3Yol===2&&K3.hazirmi(uc3K(f.look)));
     if(v){if(isc){figure(f2,w/2,hh-8,kk);f2.uc=0;g.clearRect(0,0,w,hh)}if(resCiz(f.look,w/2,hh-8,kk*.18))f2.uc=1;if(k3Yol===2&&!isc)uc3Bak(f.look)}else{figure(f2,w/2,hh-8,kk);if(f2.uc&&!o&&!f.rast&&cv.parentNode?.parentNode?.id==='row')resSakla(f.look,cv,w,hh,kk)}lv.uc=f2.uc;lv.cizildi=1;lv.cbit=lv.bit;if(f.rast){g.globalCompositeOperation='source-in';g.fillStyle='#17141a';g.fillRect(0,0,w,hh);g.globalCompositeOperation='source-over'}}finally{g=old}
 }
 // ---- What the people of the town do with their bodies: talk, laugh, dance, greet, drink and walk, on the same skeleton as in the duel.
@@ -2339,6 +2339,8 @@ function living(){
   if(calm||!(st==='menu'||st==='duo')||document.hidden||!LIVE.size)return;
   for(const cv of OYUN.keys()){const v=OYUN.get(cv);if(!cv.isConnected||!LIVE.has(cv)){OYUN.delete(cv);continue}if(!cv.clientWidth)continue;const b=cv.getBoundingClientRect();if(b.right<0||b.left>W){if(performance.now()-v.t0>v.ms)portrait(cv);continue}portrait(cv)}
   const L=[...LIVE.keys()];
+  // drawn on the second core everybody in view gets his new picture at once: one a frame made the breath of four people four times as coarse
+  if(isciCizer()){const n=L.length,t=turn++;for(let i=0;i<n;i++){const cv=L[(t+i)%n];if(!cv.isConnected){LIVE.delete(cv);continue}if(OYUN.has(cv)||!cv.clientWidth||cv.style.visibility==='hidden')continue;const b=cv.getBoundingClientRect();if(b.right<0||b.left>W)continue;portrait(cv)}return}
   for(let i=0;i<L.length;i++){
     const cv=L[turn++%L.length];
     if(!cv.isConnected){LIVE.delete(cv);continue}
@@ -2515,7 +2517,8 @@ function k3Bilgi(l){
 const K3V=15;
 // a second core of the phone sews the clothes: people, horses and the pictures of the shop are made there, so no picture of the game waits for them
 let isSon=0,isDen=0;
-function k3Isci(m){isSon=performance.now();isDen++;try{if(uc3Dus<2&&typeof Worker==='function'&&typeof OffscreenCanvas==='function')m.isci(new Worker('./is3d.js?v='+K3V,{type:'module'}),!uc3Dus)}catch{}}
+// one page thrown out does not cost the second core: without it the people are read back from the card, and the town falls to half its pictures
+function k3Isci(m){isSon=performance.now();isDen++;try{if(uc3Dus<3&&typeof Worker==='function'&&typeof OffscreenCanvas==='function')m.isci(new Worker('./is3d.js?v='+K3V,{type:'module'}),uc3Dus<2)}catch{}}
 function k3Yukle(){
   if(k3Yol)return;if(uc3Dus>4)return uc3Yok();k3Yol=1;const al=n=>import('./karakter3d.js?v='+K3V+(n?'&d='+n:'')).catch(e=>{if(n>3)throw e;return new Promise(r=>setTimeout(r,400*2**n)).then(()=>al(n+1))});
   al(0).then(m=>{m.arac(K3KIT());m.kur($('big3'),()=>!$('big3').hidden&&!$('big3').closest('.tab').hidden&&st==='menu',uc3Yok);if(GL2)m.ortak(GL2);K3=m;k3Yol=2;k3Isci(m);m.hafif(uc3Kad);uc3Iz(1);if(k3Acik()&&k3Son)k3Goster(k3Son)}).catch(e=>{console.warn('uc3',e);uc3Yok()})
@@ -2531,6 +2534,7 @@ let uc3Kare=0,uc3T=0,uc3N=-1e9,uc3Kad=0;let uc3Son=0;
 // a page the phone threw out leaves this mark behind: next time the solid people start lighter, after three times they stay away for a day
 const uc3Iz=v=>{try{v?localStorage.setItem('duel-3dz',v):localStorage.removeItem('duel-3dz')}catch{}};
 let uc3Dus=0;try{const[a,n,t]=(localStorage.getItem('duel-3dy')||'0,0,0').split(',').map(Number);uc3Dus=Date.now()-t<864e5?n:0;if(localStorage.getItem('duel-3dz')){uc3Dus++;localStorage.setItem('duel-3dy','0,'+uc3Dus+','+Date.now());localStorage.removeItem('duel-3dz')}}catch{}
+if(uc3Dus)setTimeout(()=>{try{if(!document.hidden)localStorage.setItem('duel-3dy','0,'+(uc3Dus-1)+','+Date.now())}catch{}},12e4); // two minutes without trouble take one mark away again
 uc3Kad=Math.min(3,uc3Dus);addEventListener('pagehide',()=>uc3Iz(0));document.addEventListener('visibilitychange',()=>uc3Iz(!document.hidden&&k3Yol===2?1:0));
 let uc3Dok=0;addEventListener('pointerdown',()=>uc3Dok=performance.now(),true);addEventListener('pointermove',()=>uc3Dok=performance.now(),true);
 const uc3K=L=>L.join()+',',uc3Bak=(L,hep)=>{ // is the model of this look there? builds one piece of it at a time
@@ -2582,12 +2586,12 @@ let UC3AL=null; // set: the picture is not laid down but handed over
 function uc3(f,ox,oy,u,dir=0){
   const L=f.look,lv=g!==GL2&&f.uc3lv;if(k3Yol!==2||!lv&&!uc3Bak(L,f.hep||st!=='menu'))return false;
   const yan=dir!==0,geri=!yan&&f.geri,wp=L[7]||0,T=g.getTransform(),K=yan?f.kem||(f.run!=null?kemYuru(f.run/6.283,1):poz(f,1))||kemDur():(f.hung?null:f.onk||poz(f))||onDur(),a=(f.up||0)*(K.dus?0:Math.max(0,1-(f.fall||0)*4));
-  const [breath,lid]=f.live&&!f.fall&&!calm?life(f):[0,0],dus=!!K.dus||K.ky<30,ters=geri||dir<0,B=dus?[-138,-12,62,134]:[-50,-9,50,134],kutu=f.kutu||(ters?[-B[2],B[1],-B[0],B[3]]:B);let r;
+  const [breath,lid]=f.live&&!f.fall&&!calm?life(f):[0,0],dus=!!K.dus||K.ky<30,ters=geri||dir<0,B=dus?[-138,-12,62,134]:[-50,-9,50,134],B2=ters?[-B[2],B[1],-B[0],B[3]]:B,ks=g!==GL2&&f.kes,kutu=f.kutu||(ks?[Math.max(B2[0],-ox/u-1),Math.max(B2[1],(oy-ks.hh)/u-1),Math.min(B2[2],(ks.w-ox)/u+1),Math.min(B2[3],oy/u+1)]:B2);let r; // ks: only what the canvas shows is painted
   // in town nobody hurries: each person is modelled anew some 20 times a second, not all in the same frame
   const simdi=performance.now(),px=Math.hypot(T.a,T.b)*u,ck=f.uc3c?.r.c.ol?null:f.uc3c,yatti=K.dus&&K.t>2.2,cok=st!=='menu'&&(uc3Son>2||TREN||SON)&&!(f.flash>0)&&!(f.hurt>0)&&(!dus||yatti),yavas=st==='menu'&&f.live&&!f.fall||cok;
   if(yavas&&ck&&ck.L===uc3K(L)&&(cok?Math.abs(ck.px/px-1)<uc3Pay():ck.px===px)&&ck.geri===geri&&ck.dir===dir&&ck.kn===uc3Kad&&(cok&&(TREN||SON)?!(SON&&!yatti&&simdi-ck.t>45&&uc3Kare<(uc3Dt<20?3:uc3Dt<30?2:0)||uc3Hak(f,simdi-ck.t,yatti?600:px<1.6?110:60)):simdi-ck.t<(cok&&yatti?600:cok&&px<1.6?110:uc3Kad?90:60)||simdi-ck.t<120&&uc3Kare>=(st==='menu'||TREN?1:2)||cok&&simdi-ck.t<(uc3Kare>=2?700:330)&&uc3Kare>=1))r=ck.r;
   else if(!ck&&TREN?.goz&&(TREN.t<.1||uc3Bol()))return true; // the riders in front come first
-  else try{const pr={K,yan,dir,geri,a,run:f.run!=null,flash:f.flash||0,beyaz:f.hurt>.5,wp,breath,lid,el:elKipir(f),px:Math.hypot(T.a,T.b)*u,kutu,gozsuz:f.gozsuz,golge:st==='menu'||uc3Son<2,sapkaKal:f.dusS<0||[99,9,15].includes(it(L,'hat')[3])};if(lv){isciden(lv,L,pr);const b=lv.bit;if(b?.L!==uc3K(L))return false;r=b.r}else{uc3Kare++;r=K3.resim(uc3K(L),null,pr)}if(lv);else if(r&&r.c.doku3){if(g!==GL2)r={...r,c:K3.oku(r),sy:0};else if(yavas){r.c.tut=1;if(ck)ck.r.c.tut=0;f.uc3c={r,L:uc3K(L),px,geri,dir,kn:uc3Kad,t:simdi}}}else if(r&&yavas){const cv=ck?.r.c||document.createElement('canvas');if(cv.width!==r.w||cv.height!==r.h){cv.width=r.w;cv.height=r.h}else cv.getContext('2d').clearRect(0,0,r.w,r.h);cv.getContext('2d').drawImage(r.c,0,r.sy,r.w,r.h,0,0,r.w,r.h);r={...r,c:cv,sy:0};f.uc3c={r,L:uc3K(L),px,geri,dir,kn:uc3Kad,t:simdi}}}catch(e){uc3Hata(e)}
+  else try{const pr={K,yan,dir,geri,a,run:f.run!=null,flash:f.flash||0,beyaz:f.hurt>.5,wp,breath,lid,el:elKipir(f),px:Math.hypot(T.a,T.b)*u,kutu,gozsuz:f.gozsuz,golge:st==='menu'||uc3Son<2,sapkaKal:f.dusS<0||[99,9,15].includes(it(L,'hat')[3])};if(lv){isciden(lv,L,pr,lv.ara);const b=lv.bit;if(b?.L!==uc3K(L))return false;r=b.r}else{uc3Kare++;r=K3.resim(uc3K(L),null,pr)}if(lv);else if(r&&r.c.doku3){if(g!==GL2)r={...r,c:K3.oku(r),sy:0};else if(yavas){r.c.tut=1;if(ck)ck.r.c.tut=0;f.uc3c={r,L:uc3K(L),px,geri,dir,kn:uc3Kad,t:simdi}}}else if(r&&yavas){const cv=ck?.r.c||document.createElement('canvas');if(cv.width!==r.w||cv.height!==r.h){cv.width=r.w;cv.height=r.h}else cv.getContext('2d').clearRect(0,0,r.w,r.h);cv.getContext('2d').drawImage(r.c,0,r.sy,r.w,r.h,0,0,r.w,r.h);r={...r,c:cv,sy:0};f.uc3c={r,L:uc3K(L),px,geri,dir,kn:uc3Kad,t:simdi}}}catch(e){uc3Hata(e)}
   if(!r)return false;f.uc=1;uc3N=simdi;
   if(!yan&&!f.hung&&!f.yalin){const c=Math.cos(K.yat),n=Math.sin(K.yat);g.fillStyle='#4a182a55';g.beginPath();g.ellipse(ox+(geri?-1:1)*(K.px*(1-c)+K.kx*c-(K.ky+8)*n)*u,oy,(24+22*n)*u,3.500*u,0,0,7);g.fill()}
   if(geri&&f.flash>.2)star(ox+8*u,oy-(wp?71.5:64)*u,14.4*u*f.flash);
@@ -4402,8 +4406,17 @@ function hzlAdim(){
   try{for(let i=0;HZL.length;i++){const j=HZL[0],gec=j.vs&&t-tSt>700;if(!gec&&(performance.now()-t>5||i&&(j.vs||j.agir)))break;if(j.f())continue;HZL.splice(HZL.indexOf(j),1);if(!gec&&(j.vs||j.agir))break}}catch(e){HZL.shift();uc3Hata(e)}
 }
 let perT=0;
+// The town at rest: only the windmill, the clock and the horses stir, far off. It is painted some 15 times a second then, and what the
+// card saves goes to the people; some 30 times with music (its sparks), snow, rain or dust. Pushed along, or with a tumbleweed about, every frame is painted.
+let kasT=-1e9,kasX=-1;
+function kasabaDurur(now){
+  if(st!=='menu'||tab!=='town'||TREN||!PERDE.bitti||!GL2)return false;
+  const x=$('row').scrollLeft,oynar=x!==kasX||performance.now()-rowMoved<250||weed;kasX=x;
+  if(!oynar&&now-kasT<(tune||YN.hava&&HV.h!=='acik'?30:62))return true;kasT=now;return false;
+}
 function draw(now){
   if(!PERDE.bitti&&PERDE.p<1&&st==='menu'&&!TREN){if(now-perT<400){KERPIC.hazirla();return}perT=now} // behind the closed curtain the town is painted only now and then: the time goes into getting ready
+  if(kasabaDurur(now))return;
   if(ortulu()){if(now-ortuT<1000||cDon)return}ortuT=now; // once a second all the same: a card that lost its picture has it back
   if(st==='holster'&&vsTam&&now-vsTam>900&&now-vsTam<6e3&&!duo&&!TUR&&!YM)return; // the VS picture covers everything: its time goes into getting ready
   $('hud').classList.toggle('giris',st==='fight'&&girer());
@@ -4452,7 +4465,7 @@ function draw(now){
 // Sharpness drops by itself on a phone that cannot keep up, so aiming stays smooth.
 let chatSt='',keskin=0,sharp=2,slow=0,seen60=0;
 function size(){
-  const d=Math.min(devicePixelRatio||1,sharp);W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);if(st==='menu')tabs();
+  const d=Math.min(devicePixelRatio||1,sharp);W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;cv.width=W*d;cv.height=H*d;kasT=-1e9;g.setTransform(d,0,0,d,0,0);if(st==='menu')tabs();
   k=clamp(Math.min(W/33,H/50),7,20);kerpS=Math.round(k*Math.min(devicePixelRatio||1,3)*50)/50;k*=(YM?YM.z:TREN||SON?.8:1);
 }
 let last=performance.now();

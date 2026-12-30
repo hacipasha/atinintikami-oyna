@@ -230,6 +230,8 @@ body:has(#menu:not([hidden])>#prof:not([hidden])) #cb:not(.up){top:78px;bottom:a
 #tabs small{display:block;margin-top:1px;font-size:11px;line-height:1.1;font-weight:400;color:#7ddc8a}
 /* The one you tapped stands on the sheet, as you do over your own profile; the street clears for them. */
 #cbig{position:fixed;left:50%;width:240px;margin-left:-120px;z-index:4;pointer-events:none}body:has(#card:not([hidden])) :is(#town>*,#rank){visibility:hidden}#rank:not([hidden])~#card .stats{grid-template-columns:repeat(2,minmax(0,1fr))}#card.view #cg{display:none}#card.view .two{grid-template-columns:1fr}body:has(:is(#town,#rank):not([hidden])) #card{box-shadow:none}body:has(#card:not([hidden])) #inn>:is(h1,#innx){visibility:hidden}
+@media(max-width:350px){#evs .evp .two button,#evs .evp button{padding-inline:4px;font-size:12px}}
+@media(max-height:760px){#rank h1{margin-top:14px;font-size:24px}.wanted canvas{height:72px}.wanted>div:nth-child(2) canvas{height:92px}.wanted{padding:10px 14px 8px}#rank .note{min-height:62px;padding:8px 80px 10px 20px;display:grid;align-items:center}#list{padding-bottom:12px}#ranked{padding-bottom:78px}}
 @media(max-height:640px){.wanted canvas{height:64px}.wanted>div:nth-child(2) canvas{height:86px}.wanted{padding:10px 14px 8px}#rank h1{margin-top:16px;font-size:24px}#card{gap:9px;padding:14px 18px 14px}#card h2{font-size:28px}#card button{min-height:44px;padding:8px 12px}}
 #inn{isolation:isolate;z-index:0;background:#24111b;pointer-events:auto;position:relative}#inr{flex:1;min-height:0;width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain}#inr::-webkit-scrollbar{display:none}
 #inw{position:relative;height:100%;aspect-ratio:900/560;margin:0 auto;overflow:hidden}#inw>svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}#inw .front{z-index:20}#inw .tbl{z-index:82}
@@ -311,7 +313,7 @@ body:has(#login:not([hidden])) #cb{display:none}
 .tq canvas{position:static!important;display:block}
 .tq h2{font-size:27px;white-space:nowrap}.tq .hd h2{overflow:hidden;text-overflow:ellipsis}@media(max-width:350px){.tq h2{font-size:22px}}
 /* online-css son */
-#evs{inset:0;margin:auto;width:min(100% - 56px,330px);height:fit-content;max-height:88%;padding:14px 16px 14px;gap:10px;border-radius:14px;font-size:13px;line-height:1.4}
+#evs{inset:50% 0 auto;translate:0 -50%;margin:0 auto;width:min(100% - 56px,330px);align-content:start;max-height:88%;padding:14px 16px 14px;gap:10px;border-radius:14px;font-size:13px;line-height:1.4}
 #evs h2{font-size:22px}#evs .ev{grid-template-columns:69px minmax(0,1fr);gap:12px}#evs .evl{gap:8px;padding-right:10px}#evs .evl button{width:58px;padding:4px 2px 6px;border-radius:9px;font-size:10.5px}#evs .evl svg,#evs #tkup{width:42px;height:42px}
 #evs .evp{gap:7px}#evs .evp h3{font-size:17px}#evs .evp dl{gap:18px;margin:0}#evs .evp dt{font-size:11px}#evs .evp dd{font-size:14px}#evs .evp .dn{font-size:11.5px}#evs .evb{gap:8px}#evs button{font-size:14px}#evs .evb button,#evs>button{min-height:44px;padding-top:7px;padding-bottom:7px}#evs .evb [data-bot]{font-size:12px}
 /* turnuva-css */
@@ -426,7 +428,7 @@ body:has(#ymh.cek:not([hidden])) #ammo{visibility:hidden}
 #wear .chips{margin:0;padding:0 4px;gap:0;min-height:50px;background:linear-gradient(var(--ti) 0 5px,var(--ta) 5px 44px,var(--tk) 44px)}@media(min-width:900px){#wear .chips{justify-content:center}}
 #wear .chips button{height:50px;padding:0 12px 6px;background:none;border-radius:0;color:#ffe9c4;opacity:.78;font-size:16px}#wear .chips button:active{transform:none}#wear .chips button[aria-pressed=true]{opacity:1;background:linear-gradient(#fff6e2 0 5px,#f6dfae 5px 44px,#b98d5e 44px);color:#2c1511}
 /* the shelves: one board behind every row, the empty ones too */
-#wear .grid{--sr:calc(var(--im) + var(--rf) + 10px);gap:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:var(--sr);min-height:0;overflow-y:auto;align-content:start;touch-action:pan-y;scrollbar-width:none;background:local 0 0/100% var(--sr) linear-gradient(#170a0a80,#170a0a00 26px calc(var(--im) + 10px),var(--ti) calc(var(--im) + 10px) calc(var(--im) + 14px),var(--ta) calc(var(--im) + 14px) calc(100% - 4px),var(--tk) calc(100% - 4px))}@media(min-width:620px){#wear .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+#wear .grid{--sr:calc(var(--im) + var(--rf) + 10px);gap:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:var(--sr);min-height:0;overflow-y:auto;align-content:start;touch-action:pan-y;scrollbar-width:none;overscroll-behavior:contain;position:relative;isolation:isolate}#wear .grid::before{content:"";position:absolute;z-index:-1;left:0;top:0;width:100%;height:max(100%,calc(var(--sat,1)*var(--sr)));pointer-events:none;background:0 0/100% var(--sr) linear-gradient(#170a0a80,#170a0a00 26px calc(var(--im) + 10px),var(--ti) calc(var(--im) + 10px) calc(var(--im) + 14px),var(--ta) calc(var(--im) + 14px) calc(100% - 4px),var(--tk) calc(100% - 4px))}@media(min-width:620px){#wear .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
 #wear .grid button{display:flex;flex-direction:column;align-items:center;min-height:0;padding:10px 0 0;background:none;border-radius:0;color:#fff0d2}#wear .grid button:active{transform:none}#wear .grid canvas{flex:none;width:var(--im);height:var(--im);margin:0;border-radius:0;background:none}#wear .grid .adk{margin:0}#wear .grid .adk i{right:0;bottom:2px}
 #wear .grid .raf{flex:none;width:100%;height:var(--rf);padding:4px 5px;display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1.12;overflow:hidden}#wear:not(.shop) .raf{font-size:14px}
 #wear .grid button[aria-pressed=true]{background:radial-gradient(70px 72px at 50% calc(var(--im)*.62 + 6px),#ffd98a80,#ffd98a00)}#wear .grid button[aria-pressed=true] .raf{background:linear-gradient(#fff6e2 0 4px,#f6dfae 4px calc(100% - 4px),#b98d5e calc(100% - 4px));color:#2c1511}
@@ -911,6 +913,7 @@ const SANDIK=['data:image/webp;base64,UklGRihXAABXRUJQVlA4WAoAAAAQAAAALwIALwIAQU
 </script>
 <script src="hesap.js"></script>
 <script>
+const saat0=performance.now.bind(performance); // the true clock: performance.now() stands still while the phone lies on its side, so no loop may wait for it
 {
 /*<gl2d>*/(function(){var module;/*
 
@@ -2417,6 +2420,9 @@ function innEnter(){
 }
 function innOut(){doorShut();for(const n of guys.values()){clearTimeout(n.bt);if(n.el.contains($('innk')))$('inw').append($('innk'));n.l.remove();n.el.remove()}guys.clear()}
 function stat(id,L){$(id).innerHTML=L.map(q=>`<div><b>${q[0]}</b>${q[1]}</div>`).join('')}
+// the shelves are a part of what scrolls: a phone moves the goods at once and paints a scroller's own background a moment later
+function rafSay(){const e=$('items'),n=getComputedStyle(e).gridTemplateColumns.split(' ').length;e.style.setProperty('--sat',Math.ceil(e.children.length/n))}
+addEventListener('resize',()=>{if(tab==='shop'||tab==='wear')rafSay()});
 function go2(t){if(t!=='ranked')unseek();tqStop();bkDur();$('dost').hidden=true;$('evs').hidden=$('set').hidden=$('tows').hidden=true;const was=tab;tab=t;tryOn=null;k3Sek='';if(fit&&t!=='wear'&&t!=='shop'){fit=null;toast('Kaydetmediğin değişiklik geri alındı.')}card=null;engOpen=false;if(t==='rank')by='w';if(t==='shop'&&part==='skin')part='hat';tabs();$('items').scrollTop=0;if(was!==t&&(was==='inn'||t==='inn')){if(was==='inn')innOut();here();chatBtn()}}
 // Draws whichever tab is open. live = only people changed, so leave the other tabs alone.
 function tabs(live){
@@ -2457,8 +2463,8 @@ function wardrobe(){
   $('items').innerHTML=L.map(([x,i])=>{const et=shop?part==='gear'?x[1]+' altın':has(part,i)?(now[n]===i?(P.look[n]!==i?'Seçili':part==='wep'?'Elinde':'Üstünde'):x[1]?'Sende':'Ücretsiz'):x[1]+' altın':x[0];return`<button data-i="${i}" aria-label="${x[0]}${shop?', '+et:''}" aria-pressed="${part==='gear'?tryOn?.[1]===i:look[n]===i}">${part==='gear'?adet(P[GEARS[i]]):'<canvas></canvas>'}<span class="raf">${et}</span></button>`}).join('');
   // a suit has its own tie and trousers: the small pictures show these without it, the man himself keeps his coat on
   const tk=TAKIM[it(look,'coat')[3]],ck=KEYS.indexOf('coat'),soy=l=>TAKIM[it(l,'coat')[3]]&&giy(l,part)!==it(l,part)?l.map((v,m)=>m===ck?0:v):l,gizli=tk&&soy(look)!==look;
-  adSigdir();esyaIs=[];L.forEach(([x,i],j)=>thumb($('items').children[j].querySelector('canvas'),soy(now.map((v,m)=>m===n?i:v)),i));
-  {const t=performance.now(),b=$('items').getBoundingClientRect(),gor=esyaIs.filter(([c])=>{const r=c.getBoundingClientRect();return r.bottom>b.top&&r.top<Math.min(b.bottom||1e4,innerHeight)});esyaIs=[...gor,...esyaIs.filter(x=>!gor.includes(x))];while(gor.length&&performance.now()-t<220){const[cv,p,l]=gor.shift(),c=esyaYap(p,l,1);if(!c)break;esyaBas(cv,c);esyaIs.shift()}} // those in sight at once
+  rafSay();adSigdir();esyaIs=[];L.forEach(([x,i],j)=>thumb($('items').children[j].querySelector('canvas'),soy(now.map((v,m)=>m===n?i:v)),i));
+  {const t=saat0(),b=$('items').getBoundingClientRect(),gor=esyaIs.filter(([c])=>{const r=c.getBoundingClientRect();return r.bottom>b.top&&r.top<Math.min(b.bottom||1e4,innerHeight)});esyaIs=[...gor,...esyaIs.filter(x=>!gor.includes(x))];while(gor.length&&saat0()-t<220){const[cv,p,l]=gor.shift(),c=esyaYap(p,l,1);if(!c)break;esyaBas(cv,c);esyaIs.shift()}} // those in sight at once
   const buy=$('buy'),x=tryOn&&PART[part].i[tryOn[1]];
   const own=!tryOn||part!=='gear'&&has(part,tryOn[1]),lack=x?x[1]-P.gold:0,dirty=!!fit&&fit.join()!==P.look.join();
   buy.hidden=shop&&!tryOn&&!dirty;buy.classList.toggle('save',own);
@@ -2598,7 +2604,7 @@ function k3Goster(look){
   const prof=tab==='prof',b=$('big3'),d=$(prof?'big2':'big');if(b.parentNode!==d.parentNode){b.hidden=true;d.after(b)}
   k3Son=look;const ciz=()=>{b.hidden=true;d.style.visibility=''};
   k3Yukle();if(k3Yol!==2)return ciz();
-  let ok=false;try{const t=performance.now();do{ok=K3.giydir(k3Bilgi(look),{kaldir:!prof&&(part==='gun'||part==='wep')?1:0})}while(!ok&&performance.now()-t<12);if(!ok){if(b.hidden)ciz();return setTimeout(()=>{if(k3Son===look&&k3Acik()&&(tab==='prof')===prof)k3Goster(look)},16)}}catch(e){uc3Hata(e)}
+  let ok=false;try{const t=saat0();do{ok=K3.giydir(k3Bilgi(look),{kaldir:!prof&&(part==='gun'||part==='wep')?1:0})}while(!ok&&saat0()-t<12);if(!ok){if(b.hidden)ciz();return setTimeout(()=>{if(k3Son===look&&k3Acik()&&(tab==='prof')===prof)k3Goster(look)},16)}}catch(e){uc3Hata(e)}
   if(!ok)return ciz();if(k3Sek!==tab){k3Sek=tab;K3.cevir(.35)}b.hidden=false;d.style.visibility='hidden';
 }
 // A cowboy's lasso: the open loop, its knot and the tail, on a 48 by 48 square.
@@ -4366,7 +4372,7 @@ $('fps').onclick=()=>{if(!$('yp').hidden)$('ypx').click();else if(st==='menu'&&!
 function fpsSay(now){if(!fpsAc)return;if(!fpsT||now-fpsT>2000){fpsT=now;fpsN=0;return}fpsN++;if(now-fpsT>=500){$('fps').textContent=Math.round(fpsN*1000/(now-fpsT));fpsT=now;fpsN=0}}
 // The game is played upright only. A phone turned on its side sees a sign instead; against bots the clock stands still meanwhile.
 // The screen itself is asked, not the shape of the window: with the keyboard open an upright window is wide too.
-const saat0=performance.now.bind(performance);let saatKay=0,saatDur=0;performance.now=()=>(saatDur||saat0())-saatKay;
+let saatKay=0,saatDur=0;performance.now=()=>(saatDur||saat0())-saatKay;
 const yanMi=()=>innerWidth>innerHeight&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600&&(screen.orientation?.type?screen.orientation.type.startsWith('landscape'):Math.abs(window.orientation||0)===90);
 function dikBak(){
   const y=yanMi();if($('dik').hidden===!y)return;$('dik').hidden=!y;

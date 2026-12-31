@@ -2596,7 +2596,7 @@ let UC3AL=null; // set: the picture is not laid down but handed over
 function uc3(f,ox,oy,u,dir=0){
   const L=f.look,lv=g!==GL2&&f.uc3lv;
   // before the bell there is time: a model that is not there yet is made on the second core and steps in a moment later, nothing waits for it
-  if(k3Yol===2&&(st==='holster'||SON&&SON.t<-.3||YM&&YM.t<-.3)&&g===GL2&&!K3.bitti()&&!K3.hazirmi(uc3K(L)))try{if(!K3.hazirla(uc3K(L),k3Bilgi(L)))return true}catch(e){uc3Hata(e)}
+  if(k3Yol===2&&(st==='holster'||st==='wait'||TREN&&girer()||SON&&SON.t<-.3||YM&&YM.t<-.3)&&g===GL2&&!K3.bitti()&&!K3.hazirmi(uc3K(L)))try{if(!K3.hazirla(uc3K(L),k3Bilgi(L)))return true}catch(e){uc3Hata(e)}
   if(k3Yol!==2||!lv&&!uc3Bak(L,f.hep||st!=='menu'))return false;
   const yan=dir!==0,geri=!yan&&f.geri,wp=L[7]||0,T=g.getTransform(),K=yan?f.kem||(f.run!=null?kemYuru(f.run/6.283,1):poz(f,1))||kemDur():(f.hung?null:f.onk||poz(f))||onDur(),a=(f.up||0)*(K.dus?0:Math.max(0,1-(f.fall||0)*4));
   const [breath,lid]=f.live&&!f.fall&&!calm?life(f):[0,0],dus=!!K.dus||K.ky<30,ters=geri||dir<0,B=dus?[-138,-12,62,134]:[-50,-9,50,134],B2=ters?[-B[2],B[1],-B[0],B[3]]:B,ks=g!==GL2&&f.kes,kutu=f.kutu||(ks?[Math.max(B2[0],-ox/u-1),Math.max(B2[1],(oy-ks.hh)/u-1),Math.min(B2[2],(ks.w-ox)/u+1),Math.min(B2[3],oy/u+1)]:B2);let r; // ks: only what the canvas shows is painted
@@ -3467,7 +3467,7 @@ function step(now,dt){
   const m=mode==='motion'&&raw;
   if(st==='holster'){
     const ok=now-tSt>vsSure();
-    if(net)netHolster(ok,now);else if(ok)toWait(now);
+    if(net)netHolster(ok,now);else if(ok&&!(now-tSt<4e3&&HZL.some(j=>j.vs)))toWait(now); // the VS picture is waited for
   }else if(st==='wait'){
     if(pulled)drawGun(now,true);
     else if(now>bellAt)ring(now);
@@ -4424,14 +4424,14 @@ const ortulu=()=>st==='menu'&&!TREN&&(ORTULU[tab]||!$('yp').hidden&&!ypTur.inclu
 let HZL=[],hzSt='';
 function hzlKur(){
   const cift=WEAPON.indexOf(me.w)===1,ad=cift?['L0','R0','L.25','L.5','L.75','L1','Rf']:['a0','a1','a2','a3','a4','o.25','o.5','o.75','o1'],S=it(hand(),'skin')[2],C=it(hand(),'coat')[2],gl=c=>c&&GL2?.isit(c);
-  for(const f of duo?duo.foes:TREN||YM?[]:[foe])if(f?.look)HZL.push({agir:1,f(){const h=k3Yol!==2||K3.hazirmi(uc3K(f.look));if(!h&&st==='holster')return 1;if(h)silOf(f.look)}});
+  for(const f of duo?duo.foes:TREN||YM?[]:[foe])if(f?.look)HZL.push({agir:1,f(){const h=k3Yol!==2||K3.hazirmi(uc3K(f.look));if(!h&&st==='holster')return 2;if(h)silOf(f.look)}});
   for(const n of ad){ELI[n]?.im.decode?.().catch(()=>{});let z,o;HZL.push({f(){z||=elIs(n,S,C);const r=z.next();if(!r.done)return 1;o=r.value}},{agir:1,f(){gl(o?.c)}});if(!cift&&n[0]==='a')HZL.push({agir:1,f(){gl(o?.tetik)}})}
   for(const n in COLTI)if((cift?'cplrf':'hdsoe').includes(n[0]))HZL.push({f(){gl(coltOf(n)?.c)}});
 }
 function hzlAdim(){
   if(st!==hzSt){hzSt=st;if(st!=='holster')vsTam=0;if(st==='holster')hzlKur();else if(st==='menu')HZL=[]}
   if(!HZL.length||st==='signal'||st==='fight'&&!girer())return;const t=performance.now();
-  try{for(let i=0;HZL.length;i++){const j=HZL[0],gec=j.vs&&t-tSt>700;if(!gec&&(performance.now()-t>5||i&&(j.vs||j.agir)))break;if(j.f())continue;HZL.splice(HZL.indexOf(j),1);if(!gec&&(j.vs||j.agir))break}}catch(e){HZL.shift();uc3Hata(e)}
+  try{for(let i=0;HZL.length;i++){const j=HZL[0];if(performance.now()-t>5||i&&(j.vs||j.agir))break;const r=j.f();if(r===2)break;if(r)continue;HZL.splice(HZL.indexOf(j),1);if(j.vs||j.agir)break}}catch(e){HZL.shift();uc3Hata(e)}
 }
 let perT=0;
 // The town at rest: only the windmill, the clock and the horses stir, far off. It is painted some 15 times a second then, and what the
@@ -7521,7 +7521,7 @@ function gozAdim(now){
 }
 let vsNo=0,vsTam=0;
 function vsAc(){
-  GZ=null;vsTam=0;const kal=HZL.filter(j=>!j.vs);HZL=[];let kez=0;const kim=foe?.look;if(kim)HZL.push({vs:1,f(){return k3Yol===2&&st==='holster'&&!gozVarmi(kim)&&++kez<240&&!gozHazir(kim)?1:0}}); // his model first, a piece a frame
+  GZ=null;vsTam=0;const kal=HZL.filter(j=>!j.vs);HZL=[];const kim0=performance.now(),kim=[foe?.look,foe&&vsVar()&&vsBilgi(true).look].filter(Boolean);if(kim.length)HZL.push({vs:1,f(){return k3Yol===2&&st==='holster'&&performance.now()-kim0<3e3&&kim.map(l=>gozVarmi(l)||gozHazir(l)).includes(false)?2:0}}); // the models first, his and mine: nothing is painted before they are there
   if(!vsVar()||!foe)return;hvBak();const d=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight,yat=w>h,U=Math.min(w,yat?h*1.05:h*.62,520),box=$('vs');box.innerHTML='';
   const L=yat?[[w*.56,0],[w*.44,h]]:[[0,h*.545],[w,h*.455]],
   // every picture is painted in steps, one a frame, and comes in when it is done: the game never stands still for it

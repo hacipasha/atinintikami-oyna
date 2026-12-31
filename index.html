@@ -2149,7 +2149,7 @@ function town(all){
   dostSync();
   if(st==='menu')tabs(true);
 }
-$('row').addEventListener('scroll',()=>{rowMoved=performance.now();document.querySelectorAll('.tbub').forEach(b=>b.remove())},{passive:true});
+$('row').addEventListener('scroll',()=>{rowMoved=performance.now();gitme();document.querySelectorAll('.tbub').forEach(b=>b.remove())},{passive:true});
 roomReady.then(room=>{
   if(!room){$('count').textContent='Çevrimdışısın, botlar burada';return}
   lobby=room;here();biletCiz();settled=1;setTimeout(townSettle,2500);
@@ -2233,9 +2233,11 @@ function laflar(k){
   }
 }
 let hayatVer=0,dftN=0;
+// Who was just walking off stays as long as the street is pushed along: the next one can only step in once it rests, and a place must not stand empty.
+function gitme(){for(const b of $('row').querySelectorAll('.git')){b.classList.remove('git');const c=b.querySelector('canvas');if(OYUN.get(c)?.k==='yol')OYUN.delete(c)}}
 function hayat(){
   if(st!=='menu'||document.hidden||gate)return;const H=HAYAT;ilerle();
-  for(const o of H.olay.splice(0)){if(o.k==='git'){const e=rowEl(o.i);if(tab==='town'&&!calm&&e){e.classList.add('git');oyna(e.querySelector('canvas'),'yol',{px:70,dir:-1,ms:750})}}else if(o.w)setTimeout(()=>konus(o.i,o.t,o.m,o.g),o.w);else konus(o.i,o.t,o.m,o.g)}
+  for(const o of H.olay.splice(0)){if(o.k==='git'){const e=rowEl(o.i);if(tab==='town'&&!calm&&e&&performance.now()-rowMoved>500){e.classList.add('git');oyna(e.querySelector('canvas'),'yol',{px:70,dir:-1,ms:750})}}else if(o.w)setTimeout(()=>konus(o.i,o.t,o.m,o.g),o.w);else konus(o.i,o.t,o.m,o.g)}
   const b=Math.floor(ortak()/16000);if(tab==='inn'&&b!==innLine){innLine=b;innKeeper(INNKEEP[b%INNKEEP.length])}
   if(hayatVer===H.ver)return;hayatVer=H.ver;if(tab==='rank'&&!card&&dftN!==H.dft.length){dftN=H.dft.length;ranks()}
   if(tab==='town'){if(performance.now()-rowMoved<500){hayatVer--;return}row()}else if(tab==='inn')innDraw();
@@ -2361,7 +2363,7 @@ function row(){
   const R=$('row'),x=R.scrollLeft,ilk=!ROWEL.size,yeni=[],kal=new Set(),olcu=innerHeight+'x'+innerWidth;if(olcu!==rowSize){rowSize=olcu;ROWEL.clear()}
   const N=L.map((p,i)=>{
     const id=p.rast?'rast':p.me?'me':p.bot!=null?'b'+p.bot:p.peer,ky=JSON.stringify([p.name,p.look,p.sub,p.busy,p.rp==null?-1:rankOf(p.rp)]),v=ROWEL.get(id);kal.add(id);
-    if(v?.ky===ky){v.b.onclick=()=>rowTap(p);return v.b}
+    if(v?.ky===ky){v.b.onclick=()=>rowTap(p);v.b.classList.remove('git');return v.b}
     const bk=uc3K(p.look),esk=v?.bk===bk?v.b.querySelector('canvas'):null,b=document.createElement('button'),c=esk||document.createElement('canvas'),t=document.createElement('span'),m=document.createElement('small');
     b.className=p.rast?'rast':p.me?'me':p.on?'on':'';const q=document.createElement('div');const z=document.createElement('u');z.textContent=p.name;q.append(z);q.className='nm';m.textContent=p.sub;t.append(q);if(p.rp!=null)q.insertAdjacentHTML('beforeend',medal(rankOf(p.rp)));t.append(m);b.append(c,t);
     if(p.rast){const e=document.createElement('em');e.className='sign';e.append(document.createElement('b'));b.append(e)}
@@ -3554,6 +3556,9 @@ function sokakAt(c0){
     if(q.c.doku3&&g===GL2){if(!r)atRes.set(c,r={});if(r.cv?.doku3)r.cv.tut=0;r.cv=q.c;q.c.tut=1;r.k=[q.w,q.h,q.x0/w,q.y0/h,(q.x1-q.x0)/w,(q.y1-q.y0)/h]}else{if(q.c.doku3)q={...q,c:K3.oku(q),sy:0};if(!r||r.cv.doku3)atRes.set(c,r={...r,cv:document.createElement('canvas'),k:null});r.cv.width=w;r.cv.height=h;r.cv.getContext('2d').drawImage(q.c,0,q.sy,q.w,q.h,q.x0,q.y0,q.x1-q.x0,q.y1-q.y0)}r.m=m;r.t=atResT=now;r.kos=kos;uc3N=now}
   g.fillStyle='#6e303855';g.beginPath();g.ellipse(59,-1,50,4,0,0,7);g.fill();g.save();g.scale(1,-1);r.k?g.drawImage(r.cv,0,0,r.k[0],r.k[1],59-75.25+r.k[2]*150.5,-2.37*43+1+r.k[3]*103.2,r.k[4]*150.5,r.k[5]*103.2):g.drawImage(r.cv,59-75.25,-2.37*43+1,150.5,103.2);g.restore();return true;
 }
+// every horse of the walk is modelled while the street rests, one at a time, far off the screen: the first sight of one must not stop a push
+const SOKAKL=[['#7a4326',.094],['#d9c2a0',.092],['#33262e',.092],['#a8683a',.092],['#e6d6bd',.09]];
+function sokakOn(){if(g!==GL2||!GL2)return;const q=SOKAKL.find(([c])=>!atRes.has(SOKAK[c]||c));if(!q)return;g.save();g.translate(-9*W,0);g.scale(k*q[1],-k*q[1]);try{sokakAt(q[0])}finally{g.restore()}}
 const horse=(c,mane,cloth)=>(F,S)=>{if(!sokakAt(c))ESKI2?.at(c,mane,cloth,F,S)};
 const cactus=(F,S)=>{F('#6e303855','M-10 0 Q20 -5 44 0 Q20 5 -10 0Z');S('#2b4a3a',17,'M0 4 L0 74 M-28 34 L-28 52 M-28 34 Q-26 26 0 26 M27 44 L27 64 M27 44 Q25 36 0 36');S('#4c7a55',12,'M0 5 L0 74 M-28 35 L-28 52 M-28 35 Q-26 27 0 27 M27 45 L27 64 M27 45 Q25 37 0 37');S('#7fa56a',2,'M-3 8 L-3 74 M-30 36 L-30 52 M25 46 L25 64')};
 let GIT=null,KOS=1; // how far the horse or wagon being drawn has come, in metres; null: it stands
@@ -3643,7 +3648,7 @@ const farStreet=()=>[[82,-5.7,.09,4,lamp],[89,-6.2,.078,6,rail],[86.500,-6.900,.
 const gate3=()=>KERPIC.kapi(.088);
 // ---- The adobe town, at home and in the duels fought there. Every house, the gate and the towers are painted once, plaster crack by plaster
 // crack, and kept as pictures; a frame only lays them down. Lengths are the scene's own, y goes up from the ground.
-let kerpT=0,kerpS=20; // kerpS: dots to a length of the scene, as the home screen has it. A nearer or farther look only stretches the pictures
+let kerpT=0,isN=0,kerpS=20; // kerpS: dots to a length of the scene, as the home screen has it. A nearer or farther look only stretches the pictures
 const KERPIC=(()=>{
   const C=new Map(),ko='#2b1420',tr='#7a4228',AD=['#e2b184','#d99a6a','#ecc79a','#dba679','#cf8b62','#e8bd8c','#d9a47c','#e5b588'],UST=['can','duz','can','duz','basamak','can','duz','can'];
   function kit(c,sd){
@@ -3831,7 +3836,8 @@ const KERPIC=(()=>{
     degir(x,y){koy(degir(),x,y);const q=cark(),X=px(x),Y=py(y+14.2),a=calm?.3:performance.now()/2600;g.fillStyle='#8c3b2a';g.beginPath();g.moveTo(X,Y-.25*k);g.lineTo(X+3.6*k,Y-.9*k);g.lineTo(X+3.6*k,Y+.9*k);g.lineTo(X,Y+.25*k);g.fill();g.save();g.translate(X,Y);g.rotate(a);g.drawImage(q.c,-4.2*k,-4.2*k,q.gw*k,q.gh*k);g.restore()},
     saat(x,y){koy(saat(),x,y);const d=new Date(),m=d.getMinutes()/60,h=(d.getHours()%12+m)/12,X=px(x),Y=py(y+11.3);g.strokeStyle=ko;g.lineCap='round';for(const[t,l,w]of[[h,.6,.2],[m,1,.12]]){g.lineWidth=w*k;g.beginPath();g.moveTo(X,Y);g.lineTo(X+Math.sin(t*6.283)*l*k,Y-Math.cos(t*6.283)*l*k);g.stroke()}},
     // what a walk down the street will want, one picture at a time while nobody moves it; true: something was painted
-    hazirla(){const n=C.size;for(const f of[...TOWN.slice(0,16).map(b=>()=>evAl(b)),kapi,saat,su,degir,cark,can,varil]){f();if(C.size!==n)return true}return false}
+    hazirla(){const n=C.size;for(const f of[...TOWN.slice(0,16).map(b=>()=>evAl(b)),kapi,saat,su,degir,cark,can,varil]){f();if(C.size!==n)return true}
+      if(GL2&&C.size){const L=[...C.values()],q=L[isN++%L.length];GL2.isit(q.c)}return false}
   }})();
 // part 1 = sky, 2 = ground
 function skyGround(c,hz,part){
@@ -3918,7 +3924,7 @@ function scene(){
   layer(.82);for(const x of yr_?[]:[-18,18.2])KERPIC.varil(x,-9.4);
   if(HV.y&&!YM&&!yr_)prop(st==='menu'?16.6:-5.9,st==='menu'?-7.4:-1.7,st==='menu'?.075:.05,9,noelAg);
   layer(.9);tumble();yaw=full;hvSon(HE);
-  if(st==='menu'){const n=performance.now();if(!PERDE.bitti||n-rowMoved>600&&n-kerpT>180){kerpT=n;KERPIC.hazirla()}}
+  if(st==='menu'){const n=performance.now();if(!PERDE.bitti||n-rowMoved>600&&n-kerpT>180){kerpT=n;KERPIC.hazirla()||PERDE.bitti&&sokakOn()}}
 }
 function person(f){
   if(tozda(f)){f.live=true;return tozCiz(f)}
@@ -6959,7 +6965,7 @@ function hvSon(E){
 // Yagis ve toz: silahtan once, insanlarin onunde, seyrek; nisani kapatmaz
 function hvYagis(now){
   if(!YN.hava||HV.h==='acik')return;const t=calm?0:now/1000,az=st==='fight'||st==='signal'||st==='wait';g.save();
-  if(HV.h==='kar'){g.fillStyle='#ffffff';for(let i=0,n=az?55:95;i<n;i++){const z=.4+seed(i)*.8,v=34*z+16,x=(seed(i+50)*W*1.2+Math.sin(t*.7+i)*16*z+t*9*z-yaw*k*.25*z)%(W*1.1),y=(seed(i+90)*H+t*v)%(H+10);g.globalAlpha=.45+.45*seed(i+7);g.beginPath();g.arc(x<0?x+W*1.1:x,y,1+1.9*z,0,7);g.fill()}}
+  if(HV.h==='kar'){g.fillStyle='#ffffff';for(let i=0,n=az?55:95;i<n;i++){const z=.4+seed(i)*.8,v=34*z+16,x=(seed(i+50)*W*1.2+Math.sin(t*.7+i)*16*z+t*9*z-yaw*k*.25*z)%(W*1.1),y=(seed(i+90)*H+t*v)%(H+10);g.globalAlpha=.45+.45*seed(i+7);benek(x<0?x+W*1.1:x,y,1+1.9*z)}}
   else if(HV.h==='yagmur'){g.strokeStyle='#cfe0f0';g.lineWidth=1.2;g.globalAlpha=az?.28:.42;g.beginPath();for(let i=0,n=az?60:110;i<n;i++){const v=760+seed(i)*380,x=(seed(i+50)*W*1.25-t*70+1e6*W)%(W*1.25),y=(seed(i+90)*H+t*v)%(H+30)-20;g.moveTo(x,y);g.lineTo(x-2.5,y+15+seed(i+9)*9)}g.stroke()}
   else{for(let i=0;i<9;i++){const v=60+seed(i)*90,r=W*(.22+seed(i+3)*.3),x=((seed(i+50)*W*2+t*v)%(W+2*r))-r,y=H*(.35+seed(i+90)*.55),G=g.createRadialGradient(x,y,0,x,y,r);G.addColorStop(0,az?'#e6b06a22':'#e6b06a3d');G.addColorStop(1,'#e6b06a00');g.fillStyle=G;g.fillRect(x-r,y-r,2*r,2*r)}
     g.strokeStyle='#f3d2a0';g.lineWidth=1.3;g.globalAlpha=az?.22:.4;g.beginPath();for(let i=0;i<40;i++){const v=420+seed(i)*420,x=(seed(i+50)*W*1.2+t*v)%(W*1.2)-W*.1,y=seed(i+90)*H+Math.sin(t*2+i)*8;g.moveTo(x,y);g.lineTo(x+16+seed(i)*22,y+1)}g.stroke()}

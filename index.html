@@ -4422,9 +4422,18 @@ let perT=0;
 // The town at rest: only the windmill, the clock and the horses stir, far off. It is painted some 15 times a second then, and what the
 // card saves goes to the people; some 30 times with music (its sparks), snow, rain or dust. Pushed along, or with a tumbleweed about, every frame is painted.
 let kasT=-1e9,kasX=-1;
+// The phone slides the people by itself, sixty times a second or more, but tells the page where they are in whole dots and now and then a picture late.
+// Painted straight from that number the houses and horses tremble. A spring without a swing (25 ms) follows it instead: even steps, parts of a dot, no overshoot.
+const KAY={x:0,v:0,t:-1e9};
+function kasabaX(now){
+  const z=$('row').scrollLeft,dt=(now-KAY.t)/1000;if(!dt)return KAY.x;KAY.t=now;
+  if(dt<0||dt>.2||Math.abs(z-KAY.x)>400){KAY.x=z;KAY.v=0;return z} // just come to town, or put somewhere else at once
+  const w=40,e=Math.exp(-w*dt),d=KAY.x-z,q=(KAY.v+w*d)*dt;KAY.x=z+(d+q)*e;KAY.v=(KAY.v-w*q)*e;
+  if(Math.abs(KAY.x-z)<.05&&Math.abs(KAY.v)<3){KAY.x=z;KAY.v=0}return KAY.x;
+}
 function kasabaDurur(now){
   if(st!=='menu'||tab!=='town'||TREN||!PERDE.bitti||!GL2)return false;
-  const x=$('row').scrollLeft,oynar=x!==kasX||performance.now()-rowMoved<250||weed;kasX=x;
+  const x=kasabaX(now),oynar=x!==kasX||performance.now()-rowMoved<250||weed;kasX=x;
   if(!oynar&&now-kasT<(tune||YN.hava&&HV.h!=='acik'?30:62))return true;kasT=now;return false;
 }
 function draw(now){
@@ -4439,7 +4448,7 @@ function draw(now){
   if(OLUM&&st==='lost')return olumCiz(performance.now());
   if(dyT&&foe&&(st==='lost'||st==='end')){sx=sy=0;return death(performance.now())}
   sx=sy=0;
-  if(st==='menu'){if(tab==='town'){const R=$('row'),far=(R.scrollWidth-R.clientWidth)/k;yaw=R.scrollLeft/k*Math.min(1,STREET/(far||1))+HOME}pitch=-2} // the street moves with the people, as far as it is built
+  if(st==='menu'){if(tab==='town'){const R=$('row'),far=(R.scrollWidth-R.clientWidth)/k;yaw=kasabaX(now)/k*Math.min(1,STREET/(far||1))+HOME}pitch=-2} // the street moves with the people, as far as it is built
   const over=(st==='fight'||st==='won'||st==='watch')&&swing(meHang),w0=W,h0=H;
   if(over){const D=Math.hypot(W,H)*1.02;g.save();g.translate(W/2,H/2);g.rotate(Math.PI*over.h+over.w*.05);g.translate(-D/2,-D/2);W=H=D}
   if(TREN)trenScene(now);else if(st==='menu'&&tab!=='town')sokakArka();else scene();

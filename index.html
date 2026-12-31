@@ -2267,7 +2267,7 @@ function sprite(cv,f,h){
 // Standing people breathe: their pictures are repainted in turn, one a frame, and only those in view.
 const LIVE=new Map();let turn=0;
 // The solid picture of everybody who has stood in the street is kept, also for the next visit: it stands in while his model is away.
-const RESIM=new Map(),RESV='6';let resDb=null;
+const RESIM=new Map(),RESV='7';let resDb=null;
 // Pictures kept on the phone stay packed (RESK) and are opened only for somebody who stands there; no more than RESN lie open at a time. All of
 // them open at once took more memory than a phone gives a page.
 const RESK=new Map(),RESN=8,RESA=new Set();
@@ -2296,7 +2296,7 @@ function resYap(L){if(RESIM.has(uc3K(L)))return true;{const b=RESB.get(uc3K(L));
 // a picture that came out empty is not kept
 function resBos(c){const q=document.createElement('canvas');q.width=q.height=12;const z=q.getContext('2d');z.drawImage(c,0,0,12,12);const d=z.getImageData(0,0,12,12).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>40)n++;return n<8}
 // the people of the street are painted whole on the second core, only the finished picture comes back
-const isciCizer=()=>!!GL2&&k3Yol===2&&st==='menu'&&K3.vitrinVar();let isBek=0;
+const isciCizer=()=>!!GL2&&k3Yol===2&&(st==='menu'||st==='duo')&&K3.vitrinVar();let isBek=0;
 // how long a person's picture stands before the next is asked for: who stands and breathes needs fewer than who dances; longer while the phone is busy
 let isIst=-1e9;const isAra=cv=>(OYUN.has(cv)?28:LIVE.get(cv)?.f.rast?100:45)*(uc3Dt>18.5&&!hizOt?1.6:1); // hizOt: a phone held at 30 is not a busy one
 function isciden(lv,L,p,ara=0){if(lv.bek||isBek>1||lv.bit?.L===uc3K(L)&&performance.now()-lv.ist<ara)return;lv.bek=1;isBek++;isIst=lv.ist=performance.now();const k=uc3K(L);K3.resimIste(k,k3Bilgi(L),p).then(b=>{lv.bek=0;isBek--;if(!b)return;lv.bit?.r.c.close?.();lv.bit={L:k,r:{c:b,sy:0,w:b.width,h:b.height},kutu:p.kutu}},()=>{lv.bek=0;isBek--})}
@@ -2521,7 +2521,7 @@ function k3Bilgi(l){
   const v=q=>giy(l,q),c=it(l,'coat'),f=v('scarf'),i=q=>l[KEYS.indexOf(q)]||0,tk=TAKIM[c[3]],r=x=>[x[2],x[3]],pap=tk&&f[3]===4;
   return{ten:it(l,'skin')[2],sac:i('hair'),sacC:HAIR[i('hair')],kas:i('kas'),kasC:'#2b1420',sakal:i('beard'),puro:i('puro'),kadin:i('body'),wep:i('wep'),gun:i('gun'),
     palto:r(c),tk,pap:pap?[f[2],f[3],f[4]===2]:null,fular:pap?['',99]:r(f),puan:f[4]===2,sapka:r(it(l,'hat')),pan:r(v('pants')),ayak:r(it(l,'boots')),kemer:r(v('belt'))}}
-const K3V=17;
+const K3V=18;
 // a second core of the phone sews the clothes: people, horses and the pictures of the shop are made there, so no picture of the game waits for them
 let isSon=0,isDen=0;
 // one page thrown out does not cost the second core: without it the people are read back from the card, and the town falls to half its pictures
@@ -2551,7 +2551,10 @@ const uc3K=L=>L.join()+',',uc3Bak=(L,hep)=>{ // is the model of this look there?
 // pictures that are painted once wait here until the model of their look is there
 const uc3Is=[],UC3AT=['#5b3324','#7a4630','#8a8090','#a8703c','#33262e','#d9c2a0'];
 function uc3Sonra(look,ciz){if(k3Yol<3&&uc3Is.length<160)uc3Is.push([look,ciz])}
+const duoLar=()=>duo.seat<0?[]:[0,1,2,3].filter(i=>duo.G.seats[i]&&i!==duo.seat).sort((a,b)=>(side(a)===side(duo.seat))-(side(b)===side(duo.seat))).map(seatLook).filter(Boolean);
 function uc3Kur(){ // now and then, between two frames of the menu
+  if(k3Yol===2&&st==='duo'&&duo&&!document.hidden){ // the lobby of the two against two: those who will stand there are made ready while they wait
+    const L=duoLar();if(L.length&&performance.now()-uc3T>20){K3.beklet(L.map(uc3K));const l=L.find(l=>!K3.sicak(uc3K(l)));if(l)try{uc3Isit(l,!K3.isVar())}catch(e){uc3Hata(e)}uc3T=performance.now()}return}
   if(k3Yol!==2||st!=='menu'||document.hidden||K3.cevriliyor())return;
   if(!K3.isVar()&&isDen<4&&performance.now()-isSon>3e4)k3Isci(K3); // the second core was lost: once more
   if(TQ){const l=uc3On();if(l&&performance.now()-uc3T>20){try{uc3Isit(l,!K3.isVar())}catch(e){uc3Hata(e)}uc3T=performance.now()}if(l)return} // in the lobby there is little time: those who play are made ready first
@@ -2591,7 +2594,10 @@ function havuzAl(L){for(const f of L){const i=HAVUZ.indexOf(f);if(i>=0)HAVUZ.pus
 function uc3Hafif(){const n=performance.now();if(n-uc3N>400||k3Yol!==2||uc3Kad>0)return false;if(n-uc3T<1600)return true;K3.hafif(++uc3Kad);return true}
 let UC3AL=null; // set: the picture is not laid down but handed over
 function uc3(f,ox,oy,u,dir=0){
-  const L=f.look,lv=g!==GL2&&f.uc3lv;if(k3Yol!==2||!lv&&!uc3Bak(L,f.hep||st!=='menu'))return false;
+  const L=f.look,lv=g!==GL2&&f.uc3lv;
+  // before the bell there is time: a model that is not there yet is made on the second core and steps in a moment later, nothing waits for it
+  if(k3Yol===2&&(st==='holster'||SON&&SON.t<-.3||YM&&YM.t<-.3)&&g===GL2&&!K3.bitti()&&!K3.hazirmi(uc3K(L)))try{if(!K3.hazirla(uc3K(L),k3Bilgi(L)))return true}catch(e){uc3Hata(e)}
+  if(k3Yol!==2||!lv&&!uc3Bak(L,f.hep||st!=='menu'))return false;
   const yan=dir!==0,geri=!yan&&f.geri,wp=L[7]||0,T=g.getTransform(),K=yan?f.kem||(f.run!=null?kemYuru(f.run/6.283,1):poz(f,1))||kemDur():(f.hung?null:f.onk||poz(f))||onDur(),a=(f.up||0)*(K.dus?0:Math.max(0,1-(f.fall||0)*4));
   const [breath,lid]=f.live&&!f.fall&&!calm?life(f):[0,0],dus=!!K.dus||K.ky<30,ters=geri||dir<0,B=dus?[-138,-12,62,134]:[-50,-9,50,134],B2=ters?[-B[2],B[1],-B[0],B[3]]:B,ks=g!==GL2&&f.kes,kutu=f.kutu||(ks?[Math.max(B2[0],-ox/u-1),Math.max(B2[1],(oy-ks.hh)/u-1),Math.min(B2[2],(ks.w-ox)/u+1),Math.min(B2[3],oy/u+1)]:B2);let r; // ks: only what the canvas shows is painted
   // in town nobody hurries: each person is modelled anew some 20 times a second, not all in the same frame
@@ -2722,9 +2728,11 @@ function board(){
   return L.map(c=>({...c,v:val(c)})).filter(c=>c.v>0).sort((a,b)=>up?a.v-b.v:b.v-a.v).slice(0,100);
 }
 // span = how many figure units fit in the height, low = the unit at the bottom edge
+let bustT=0; // a face that is not there yet is fetched from the card, which holds everything up a moment: one at a time, not eight in one picture
 function bust(cv,look,span=49,low=65){ // the whole hat fits in, the head fills the round, little of the coat
 
   const w=cv.clientWidth,h=cv.clientHeight,d=TAMD(),u=h/span,k=look+'';if(!w||!h)return;
+  if(k3Yol<3&&!RESIM.has(uc3K(look))){const n=performance.now();if(n<bustT){if(!cv.uc3){cv.width=w*d;cv.height=h*d}cv.uc3=k;setTimeout(()=>{if(cv.isConnected&&cv.uc3===k)bust(cv,look,span,low)},bustT-n+2);return}bustT=n+45}
   if(k3Yol<3&&!resYap(look)){uc3Sonra(look,()=>{if(cv.isConnected&&cv.uc3===k)bust(cv,look,span,low)});if(!cv.uc3){cv.width=w*d;cv.height=h*d}cv.uc3=k;return} // the old face stays until the new one is there
   cv.uc3=k;cv.width=w*d;cv.height=h*d;const old=g;g=cv.getContext('2d');g.scale(d,d);if(k3Yol>2||!resCiz(look,w/2,h+low*u,u))figure({look},w/2,h+low*u,u*100/18);g=old;cv.tam=k;
 }
@@ -3547,8 +3555,9 @@ function prop(x,y,s,w,fn){if(px(x-w)>W||px(x+w)<0)return;g.save();g.translate(px
 function skyline(){for(const x of[27,-52])KERPIC.su(x,1,1.16);for(const x of[41,-34])KERPIC.degir(x,1);for(const x of[53,-68])KERPIC.can(x,1)}
 // the solid horse of the street, seen from its left side; one that stands is painted anew now and then, one that runs every time.
 // Between two pushes of the street the standing ones wait: modelling one costs more than the whole street
+let atsiz=false; // the dark sheet behind the tournament: horses would not be seen there, and fetching them from the card holds up the picture
 const SOKAK={'#7a4326':'#7a4630','#a8683a':'#a8703c'},atRes=new Map();let atResT=0;
-function sokakAt(c0){
+function sokakAt(c0){if(atsiz)return true;
   if(k3Yol!==2)return false;const c=SOKAK[c0]||c0,now=performance.now();if(!K3.atVar(c)){if(st==='menu')return false;try{K3.atHazir(c,1)}catch(e){uc3Hata(e);return false}}
   const T=g.getTransform(),m=Math.min(260,Math.ceil(Math.hypot(T.a,T.b)*43/20)*20),w=Math.ceil(3.5*m),h=Math.ceil(2.4*m),kos=GIT!=null;let r=atRes.get(c);
   if(!r||kos||r.m!==m||r.kos||r.cv.ol||!!r.cv.doku3!==(g===GL2&&!!GL2)||!calm&&now-atResT>110&&now-r.t>300&&now-rowMoved>1200){
@@ -4415,7 +4424,7 @@ const ortulu=()=>st==='menu'&&!TREN&&(ORTULU[tab]||!$('yp').hidden&&!ypTur.inclu
 let HZL=[],hzSt='';
 function hzlKur(){
   const cift=WEAPON.indexOf(me.w)===1,ad=cift?['L0','R0','L.25','L.5','L.75','L1','Rf']:['a0','a1','a2','a3','a4','o.25','o.5','o.75','o1'],S=it(hand(),'skin')[2],C=it(hand(),'coat')[2],gl=c=>c&&GL2?.isit(c);
-  for(const f of duo?duo.foes:TREN||YM?[]:[foe])if(f?.look)HZL.push({agir:1,f(){if(k3Yol!==2||K3.hazirmi(uc3K(f.look)))silOf(f.look)}});
+  for(const f of duo?duo.foes:TREN||YM?[]:[foe])if(f?.look)HZL.push({agir:1,f(){const h=k3Yol!==2||K3.hazirmi(uc3K(f.look));if(!h&&st==='holster')return 1;if(h)silOf(f.look)}});
   for(const n of ad){ELI[n]?.im.decode?.().catch(()=>{});let z,o;HZL.push({f(){z||=elIs(n,S,C);const r=z.next();if(!r.done)return 1;o=r.value}},{agir:1,f(){gl(o?.c)}});if(!cift&&n[0]==='a')HZL.push({agir:1,f(){gl(o?.tetik)}})}
   for(const n in COLTI)if((cift?'cplrf':'hdsoe').includes(n[0]))HZL.push({f(){gl(coltOf(n)?.c)}});
 }
@@ -5744,7 +5753,7 @@ function biletAl(){
 let turZemin=null;
 function turCiz(now){
   const t=TUR,G=t.q.G,M=G.m,key=cv.width+'x'+cv.height;
-  if(turZemin?.key!==key){const s=g,f=foe,y=yaw,p=pitch,c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;g=c.getContext('2d');g.setTransform(cv.width/W,0,0,cv.width/W,0,0);foe=null;yaw=20;pitch=-6;try{scene()}finally{foe=f;yaw=y;pitch=p}const D=g.createLinearGradient(0,0,0,H);D.addColorStop(0,'#2b1420f2');D.addColorStop(.45,'#3a1a28d9');D.addColorStop(1,'#2b1420f7');g.fillStyle=D;g.fillRect(0,0,W,H);g=s;c.key=key;turZemin=c}
+  if(turZemin?.key!==key){const s=g,f=foe,y=yaw,p=pitch,c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;g=c.getContext('2d');g.setTransform(cv.width/W,0,0,cv.width/W,0,0);foe=null;yaw=20;pitch=-6;atsiz=true;try{scene()}finally{atsiz=false;foe=f;yaw=y;pitch=p}const D=g.createLinearGradient(0,0,0,H);D.addColorStop(0,'#2b1420f2');D.addColorStop(.45,'#3a1a28d9');D.addColorStop(1,'#2b1420f7');g.fillStyle=D;g.fillRect(0,0,W,H);g=s;c.key=key;turZemin=c}
   g.drawImage(turZemin,0,0,W,H);const S=Math.min(1.15,W/390,H/760),don=calm?.2:now/9000;
   if(t.bitti){const T0=(now-t.t0)/1000;kupa(W/2,H*.235,1.2*S,.2+don);if(!calm)for(let i=0;i<64;i++){const v=36+seed(i)*46,x=seed(i+5)*W+Math.sin(T0*1.6+i)*14,y=((seed(i+90)*(H+80)+T0*v)%(H+80))-40;g.save();g.translate(x,y);g.rotate(T0*(1+seed(i+7)*2)+i);g.fillStyle=['#ffc65c','#d8412f','#8fd0c4','#ffe9c4'][i%4];g.globalAlpha=.9;g.fillRect(-3,-5*Math.abs(Math.cos(T0*2+i)),6,10*Math.abs(Math.cos(T0*2+i)));g.restore()}return}
   const w=i=>M&&M[i].w>=0?M[i].w:null,L=M?turSuren():[];

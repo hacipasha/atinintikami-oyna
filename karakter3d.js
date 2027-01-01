@@ -1154,7 +1154,6 @@ function iste(n,o){if(isAc>1)return;isAc++;ISTE.set(n,1);sor(o).then(p=>{isAc--;
 // gardirop: 1 bekleniyor, 0 burada yapilsin
 function parcaIste(k,q,D){const n=k+q,p=GELEN.get(n);if(p){if(p!==1)GELEN.delete(n);return p==='yok'?0:p}GELEN.set(n,1);sor({t:'parca',k,D}).then(p=>{GELEN.set(n,p);if(GELEN.size>12)for(const[a,v]of GELEN)if(v!==1){GELEN.delete(a);break}},()=>{if(IS)GELEN.set(n,'yok')});return 1}
 export const vitrinVar=()=>!!isGL;
-export const vitrinIste=(D,p)=>sor({t:'vitrin',D,p});
 // kasabadaki kisiler: butun resim iscide cizilir
 export const resimIste=(k,D,p)=>sor({t:'resim',k,D,p});
 export const isVar=()=>!!IS;
@@ -1167,7 +1166,7 @@ export function isYap(o){
   if(o.t==='at'){const a=Adam({at:{c:o.c,...(ATLAR[o.c]||ATLAR['#7a4630'])}});while(!a.adim());return a.paket()}
   if(PA&&performance.now()-paT>3e4)PA=null;
   if(o.t==='parca'){paT=performance.now();PA||=Adam();return PA.parcaPaket(o.k,o.D)}
-  if(o.t==='vitrin'||o.t==='resim'){if(o.t==='resim')ISCOK.n=8;const r=o.t==='resim'?resim(o.k,o.D,{...o.p,hep:1}):vitrin(o.D,o.p);if(!r)return null;const c=new OffscreenCanvas(r.w,r.h);c.getContext('2d').drawImage(r.c,0,r.sy,r.w,r.h,0,0,r.w,r.h);const P=c.transferToImageBitmap();return{P,tr:[P]}}
+  if(o.t==='resim'){ISCOK.n=8;const r=resim(o.k,o.D,{...o.p,hep:1});if(!r)return null;const c=new OffscreenCanvas(r.w,r.h);c.getContext('2d').drawImage(r.c,0,r.sy,r.w,r.h,0,0,r.w,r.h);const P=c.transferToImageBitmap();return{P,tr:[P]}}
 }
 
 // ==== oyun sahneleri: eski resmin olculeriyle (birim = figur/10) dik izdusum; donus tuvali oyunun kendi tuvaline basilir
@@ -1276,7 +1275,7 @@ const cizici=()=>{if(ORT){const c=ORT.canvas;ORT.ver();const oz=new T.WebGLRende
   const oz=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});oz.setClearColor(0,0);oz.debug.checkShaderErrors=false;oz.shadowMap.enabled=true;oz.shadowMap.type=T.PCFShadowMap;oz.setPixelRatio(1);oz.setSize(256,256,false);oz.setScissorTest(true);oz.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(benim(oz))yeniden()});return oz};
 const benim=c=>c===oz;
 let kayip=0,kayT=0;
-function yeniden(){const n=performance.now();if(n-kayT>6e4)kayip=0;kayT=n;if(!ORT)oz=null;if(++kayip>6){bozuk=2;return}bozuk=1;for(const v of ODA.values())v.a.adam.removeFromParent();ODA.clear();VA?.adam.removeFromParent();VA=null;for(const v of AHIR.values())v.adam.removeFromParent();AHIR.clear();/* aglarin verisi yuklenince birakilmisti: yeniden kurulurlar */if(!ORT)setTimeout(()=>{if(bozuk===1)bozuk=0},250)}
+function yeniden(){const n=performance.now();if(n-kayT>6e4)kayip=0;kayT=n;if(!ORT)oz=null;if(++kayip>6){bozuk=2;return}bozuk=1;for(const v of ODA.values())v.a.adam.removeFromParent();ODA.clear();for(const v of AHIR.values())v.adam.removeFromParent();AHIR.clear();/* aglarin verisi yuklenince birakilmisti: yeniden kurulurlar */if(!ORT)setTimeout(()=>{if(bozuk===1)bozuk=0},250)}
 export const bitti=()=>bozuk===2;
 function kurO(){
   if(os){oz=cizici();return}
@@ -1319,9 +1318,6 @@ export function isitAt(c){const A=AHIR.get(c);if(!A||bozuk)return;if(!oz)kurO();
 export function resim(k,D,p){
   if(!hazirla(k,D,p.hep))return null;if(!oz)kurO();if(bozuk)return null;return cekO(ODA.get(k).a,p);
 }
-// esya resimleri: hep ayni kisi, yalniz degisen parcasi yeniden dikilir; cok hizli
-let VA=null;
-export function vitrin(D,p){if(bozuk||!AR)return null;if(!oz)kurO();VA||=Adam();VA.giydir(D);VA.adam.visible=true;try{return cekO(VA,p)}finally{VA.adam.visible=false}}
 function cekO(A,p){
   const [x0,y0,x1,y1]=p.kutu,s=olc_(p.px,x1-x0,y1-y0),w=Math.max(2,Math.ceil((x1-x0)*s)),h=Math.max(2,Math.ceil((y1-y0)*s));
   const c=oz.domElement;tuvalBoy(w,h);for(const v of AHIR.values())v.adam.visible=false;

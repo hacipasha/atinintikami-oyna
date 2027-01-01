@@ -2282,7 +2282,7 @@ function konus(i,text,k,g){
   document.querySelectorAll('.tbub').forEach(b=>{if(b.dataset.g===String(g)||Math.abs(+b.dataset.x-x)<172)b.remove()});
   const b=document.createElement('div');b.className='tbub';b.setAttribute('aria-hidden','true');b.dataset.g=g;b.dataset.x=x;b.textContent=text;b.style.left=clamp(x,90,innerWidth-90)-up.left+'px';b.style.bottom=up.bottom-q.top+2+'px';T.append(b);setTimeout(()=>b.remove(),3000);kipir(e,k);
 }
-function kipir(e,k){if(k)oyna(e.querySelector('canvas'),['','konus','gul','dans'][k])}
+let kipN=0;function kipir(e,k){if(k)oyna(e.querySelector('canvas'),k===1?['konus','konusSol'][kipN++%2]:['','','gul','dans'][k])}
 const SAYINGS=['Elin titremesin de.','Bugün hava düello havası.','Var mısın bir ele?','Zil çalmadan çekme sakın!','Benden hızlısı yok bu kasabada.','Bakma öyle, çekerim.','Atım nerede benim?','Bu kasaba ikimize dar.','Şapkan güzelmiş.','Gözünü kırpma.','Bir kahveye oynayalım mı?','Dün üç kişiyi devirdim.','Tozlu günler bunlar.','Tabancan paslanmasın.','Kaçan korkaktır!','Hadi bakalım, göster kendini.','Dereceliye giriyorum, gelen var mı?','Ölümsüz\'ü yenen var mı?','Rulette bir daha oynamam.','Bugün üç kurşun da ıskaladı beni.','Güneş batıyor, eller kılıfa.','Trenin düdüğünü duydun mu?','Çizmelerim yeni, basma.','Şerif nerede yine?','Bir düello, bir kahve.','Sıralamada adımı gördün mü?'];
 function people(){
   return[{me:1,name:nameOf(),look:P.look,sub:'Sen',rp:P.rp},
@@ -2342,7 +2342,7 @@ function portrait(cv){
 }
 // ---- What the people of the town do with their bodies: talk, laugh, dance, greet, drink and walk, on the same skeleton as in the duel.
 // OYUN: canvas -> {k, t0, ms} or, for a walk, {k:'yol', px to go, dir: -1 or 1 sideways, 0 towards us or away}; they always face us
-const OYUN=new Map(),OYUNMS={konus:2400,gul:1700,dans:4000,selam:2000,icki:2400};
+const OYUN=new Map(),OYUNMS={konus:2800,konusSol:2800,gul:1700,dans:4000,selam:2000,icki:2400};
 function oyna(cv,k,ek){
   if(calm||!cv)return;const v=OYUN.get(cv),now=performance.now();if(k!=='yol'&&v?.k==='yol'&&now-v.t0<v.ms)return;
   OYUN.set(cv,{k,t0:now,ms:OYUNMS[k],p:v?.k==='yol'?v.p:0,...ek});
@@ -2354,11 +2354,15 @@ function oyunda(cv,u){
     const yol=o.px/u,h=clamp((yol/o.ms*1000-80)/90,0,1),p=Math.max(1,Math.round(yol/(o.dir?YANYOL(h):ADIMYOL(h))*2))/2*q; // whole steps, so that he ends on both feet
     return{K:kemKar(onDur(),o.dir?onYuru(.3+p*o.dir,h,o.dir):onKarsi(.3+p,h),w)};
   }
-  return{K:kemKar({...onDur(),bd:0,kadeh:0},{bd:0,kadeh:0,...HAREKET[o.k](T,o.ms/1000)},w)};
+  return{K:kemKar({...onDur(),bd:0,by:0,kadeh:0},{bd:0,by:0,kadeh:0,...HAREKET[o.k](T,o.ms/1000)},w)};
 }
+// konusmanin vurgusu: yumusak inis kalkislar, aralari esit degil; donus: basi yanindakine cevirir, sonuna dogru geri gelir
+const vur=t=>Math.max(0,Math.sin(t*4.600))**1.500*(.65+.35*Math.sin(t*1.700+.8)),donus=(t,T)=>ease(.06,.2,t/T)*(1-ease(.78,.95,t/T));
+const basla_=(t,bs,by,bd,kx)=>({...onDur(),el:[.3,0,0],kx,ky:43.600,sk:.016*Math.sin(t*1.900),bs,by,bd,N:onBacak(kx,43.600,-1,-7,9),F:onBacak(kx,43.600,1,-7,9),kn:[.04,-.03,1,1],kf:[.05,-.03,1,1]});
 const HAREKET={
-  // weight on one leg, a hand that talks along, small nods
-  konus(t){const a=Math.sin(t*5.200),b=Math.sin(t*3.100+.6),kx=-1.500;return{...onDur(),el:[.4,clamp(.52+.42*a,0,1),0],kx,ky:43.500,sk:.022+.012*b,bs:.035*a-.02,bd:.9*Math.max(0,Math.sin(t*6.300)),N:onBacak(kx,43.500,-1,-6.800,9),F:onBacak(kx,43.500,1,-7.600,9),kn:[.05,-.04,.98,.97],kf:[.3+.06*b,.78+.4*a,.95,.74]}},
+  // konusma yalniz basiyla: kollar yaninda; yanindakine doner, onaylar, basini iki yana sallar. Ikincisi obur yana, sallamadan, daha cok onaylar
+  konus(t,T){const d=donus(t,T),s=ease(.5,.6,t/T);return basla_(t,.04*d,.4*d*(1-s)+.2*s*Math.sin(t*7.500),.9*vur(t)*(1-s),.7)},
+  konusSol(t,T){const d=donus(t,T);return basla_(t,-.04*d,-.38*d,.95*vur(t),-.7)},
   // head back, the shoulders shake, the hand goes to the belly
   gul(t){const a=Math.sin(t*31),z=.6+.4*Math.sin(t*2.600),kx=.4,ky=42.900+.45*a*z;return{...onDur(),el:[.35+.3*a*z,0,0],kx,ky,sk:.035*Math.sin(t*3.400),bs:-.09+.05*Math.sin(t*3.400)+.018*a,bd:-.7+.5*a*z,N:onBacak(kx,ky,-1,-7.200,9),F:onBacak(kx,ky,1,-7.200,9),kn:[.13+.03*a,-.06,.97,.96],kf:[.42+.04*a,-1.500,.86,.74]}},
   // side to side on the beat: one foot bears him, the other taps; an arm goes up, then the other hand answers
@@ -2644,7 +2648,7 @@ function k3Bilgi(l){
   const v=q=>giy(l,q),c=it(l,'coat'),f=v('scarf'),i=q=>l[KEYS.indexOf(q)]||0,tk=TAKIM[c[3]],r=x=>[x[2],x[3]],pap=tk&&f[3]===4;
   return{ten:it(l,'skin')[2],sac:i('hair'),sacC:HAIR[i('hair')],kas:i('kas'),kasC:'#2b1420',sakal:i('beard'),puro:i('puro'),kadin:i('body'),wep:i('wep'),gun:i('gun'),
     palto:r(c),tk,pap:pap?[f[2],f[3],f[4]===2]:null,fular:pap?['',99]:r(f),puan:f[4]===2,sapka:r(it(l,'hat')),pan:r(v('pants')),ayak:r(it(l,'boots')),kemer:r(v('belt'))}}
-const K3V=21;
+const K3V=22;
 // a second core of the phone sews the clothes: people, horses and the pictures of the shop are made there, so no picture of the game waits for them
 let isSon=0,isDen=0;
 // one page thrown out does not cost the second core: without it the people are read back from the card, and the town falls to half its pictures

@@ -1203,7 +1203,7 @@ function dur(A,p){
   const br=p.breath||0;KEM.bel.scale.set(1+br*.35,1+br,1+br*.35);
   const kal=KEM.kalca,sirt=yan?-K.sk-.03*fl:0;kal.position.set(yan?0:K.kx/10,4.7+(K.ky-(yan?43.7:44))/10,yan?K.kx/10:0);
   KEM.bel.rotation.set(sirt,0,yan?0:K.sk+.03*fl);if(yan&&K.ky<30)kal.rotation.x=-K.sk*.75,KEM.bel.rotation.x=-K.sk*.25;
-  KEM.bas.rotation.set(yan?-K.bs:(K.bd||0)*.11,0,yan?0:K.bs);KEM.bas.position.y-=(K.bd||0)/14;
+  KEM.bas.rotation.set(yan?-K.bs:(K.bd||0)*.11,yan?0:K.by||0,yan?0:K.bs);KEM.bas.position.y-=(K.bd||0)/14;
   // bacaklar
   for(const s of['R','L']){const m=m2(s),yakin=yan?(p.dir>0)===(s==='R'):s==='R',B=yakin?K.N:K.F,ay='ayak'+s;let h,q,kut;
     if(yan){h=V(m*(A.etek?.45:.57),.72+(B[1]-8)/10,B[0]/10-.02);q=qA.setFromEuler(EU.set(-B[2],m*.22,0,'YXZ')).clone();kut=V(m*.12,.02+Math.max(0,.6-K.ky/40),1)}

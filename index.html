@@ -291,8 +291,8 @@ body:has(#menu:not([hidden])>:is(#card,#evs,#set,#eng,#inv,#tows,#tara,#bkb,#dos
 :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 body:has(#login:not([hidden])) #cb{display:none}
 /* An iPhone blurs the top of a page unless something solid is fixed there; the clock's strip takes this colour too. */
-#strip{display:none}.iosapp #strip{display:block;position:fixed;z-index:5;top:0;left:0;right:0;height:max(12px,var(--st));background:#2c1511}
-.iosapp #top{padding-top:max(18px,var(--st) + 7px)}.iosapp #hud{padding-top:max(22px,var(--st) + 10px)}.iosapp #cb.up{top:max(26px,var(--st) + 12px)}.iosapp #duo,.iosapp #login,.iosapp #friend{padding-top:max(12px,var(--st))}
+#strip{display:none}.iosapp #strip{display:block;position:fixed;z-index:5;top:0;left:0;right:0;height:max(4px,var(--st));background:#2c1511}
+.iosapp #top{gap:0}.iosapp #top .pow{margin-left:auto;padding-right:2px}.iosapp #top{padding-top:max(9px,var(--st) + 4px)}.iosapp #hud{padding-top:max(13px,var(--st) + 8px)}.iosapp #cb.up{top:max(17px,var(--st) + 10px)}.iosapp #duo,.iosapp #login,.iosapp #friend{padding-top:max(12px,var(--st))}
 :root{--tb:max(0px,var(--sb) - 24px)}
 #top{padding-top:max(10px,var(--st) - 3px)}#tabs{padding-bottom:var(--tb)}#hud{padding-top:max(14px,var(--st) + 2px)}#toast{top:calc(64px + max(10px,var(--st) - 3px))}
 #cb{bottom:calc(64px + var(--tb))}#cb:not(.up){width:44px;height:44px}#cb.hi:not(.up){bottom:calc(63px + var(--tb))}#town #row{padding-bottom:58px!important}#cb.up{top:max(20px,var(--st) + 4px);bottom:auto}body:has(#menu:not([hidden])>:is(#prof,#wear.shop):not([hidden])) #cb:not(.up){top:calc(68px + max(10px,var(--st) - 3px));bottom:auto}
@@ -2573,10 +2573,10 @@ function esyaCiz(cv,p,i,look,en,boy,tip,ol){
     else if(p==='gun'||p==='wep'){const q=look[7]||0,dik=tip&&boy>en*1.3,z=dik?Math.min(boy*.9,en*[1.35,1.6][q]):Math.min(en,boy),a0=dik?[.4,.36][q]:[.6,.72][q],f=gunPic('y'+q,look,z*[.9,1.12][q]);if(tip){g.save();g.translate(en/2,boy/2);for(const[a,b]of(q?[[-.2,0],[.22,0]]:[[-.05,-.07],[.2,-.02]]).map(([u,v])=>[(u*Math.sin(a0)+v*Math.cos(a0))*z,(-u*Math.cos(a0)+v*Math.sin(a0))*z])){cz2('#5a2c17',`M${a-4} ${b-4}h8v8h-8z`,1.600);cz2('#8a5233',`M${a-3} ${b-5.500}h6v4h-6z`)}g.restore()}
       if(f){const h=z*[.9,1.12][q],w=h*f.width/f.height;g.translate(en/2,boy/2);g.rotate(a0);if(!q)g.scale(-1,-1);if(tip){g.shadowColor='#1c0c0888';g.shadowBlur=5*d;g.shadowOffsetY=3*d}g.drawImage(f,-w/2,-h/2,w,h)}}
     else if(!T){if(p==='scarf'&&tip)askiCiz(en/2,28,en*.66,p);else yokCiz(en/2,tip==='rf'?boy*.56:boy/2,Math.min(en,boy)*.24)}
-    else{const[x,y,w0,h0,ox,oy]=T,k=Math.min(ol,(en-3)/(w0/ESY.d),(boy-(tip==='as'?31:3))/(h0/ESY.d)),w=w0/ESY.d*k,h=h0/ESY.d*k;let X=(en-w)/2,Y=(boy-h)/2;
+    else{const kis=p==='pants'||p==='scarf'&&PART.scarf.i[i][3]===6,[x,y,w0,h0,ox,oy]=T,k=Math.min(ol,(en-3)/(w0/ESY.d),(boy-(tip==='as'?31:3))/(h0/ESY.d)),w=w0/ESY.d*k,h=h0/ESY.d*k;let X=(en-w)/2,Y=(boy-h)/2;
       if(tip==='rf'){Y=alt-h;golge(en/2,w)}
-      if(tip==='as'){const a=ox/ESY.d*k,b=oy/ESY.d*k;X=Math.max(1,Math.min(en-w-1,en/2-a));Y=Math.max(p==='pants'?22:19,28-b);askiCiz(X+a,Y+b,p==='pants'?w*.9:p==='scarf'?Math.min(62,en*.64):w*.62,p)}
-      g.save();if(tip){g.shadowColor='#1c0c08'+(tip==='as'?'80':'55');g.shadowBlur=6*d;g.shadowOffsetY=3*d;g.shadowOffsetX=(tip==='as'?2:0)*d}g.drawImage(S,x,y,w0,h0,X,Y,w,h);g.restore();if(tip==='as'&&p==='pants')mandalCiz(X+ox/ESY.d*k,Y+2,w*.72)}
+      if(tip==='as'){const a=ox/ESY.d*k,b=kis?2:oy/ESY.d*k;X=Math.max(1,Math.min(en-w-1,en/2-a));Y=Math.max(kis?22:19,28-b);askiCiz(X+a,Y+b,kis?w*.9:p==='scarf'?Math.min(62,en*.64):w*.62,kis?'pants':p)}
+      g.save();if(tip){g.shadowColor='#1c0c08'+(tip==='as'?'80':'55');g.shadowBlur=6*d;g.shadowOffsetY=3*d;g.shadowOffsetX=(tip==='as'?2:0)*d}g.drawImage(S,x,y,w0,h0,X,Y,w,h);g.restore();if(tip==='as'&&kis)mandalCiz(X+ox/ESY.d*k,Y+2,w*.72)}
   }finally{g=old}return true}
 // gardirobun bolum dugmeleri: her birinde o bolumde ustunde olan esyanin kucuk resmi. Bolum bossa ilk esyasinin soluk golgesi durur
 const IKB={kas:[50,22],belt:[62,36],beard:[54,34],puro:[56,30]},IKN=new Map();let ikT=0,ikD=0;
@@ -4591,6 +4591,12 @@ function size(){
   k=clamp(Math.min(W/33,H/50),7,20);kerpS=Math.round(k*Math.min(devicePixelRatio||1,3)*50)/50;k*=(YM?YM.z:TREN||SON?.8:1);
 }
 let last=performance.now();
+// saatin arkasi telefonundur, rengini ustteki ince seritten alir: serit acik ekranin ust kenariyla ayni renkte durur, sayfa saatin arkasina uzaniyor gibi gorunur
+if(document.documentElement.classList.contains('iosapp'))setInterval(()=>{if(document.hidden)return;
+  // kasabanin ust kenari her vakit ve havada olculdu: acik, kar, yagmur, toz
+  const S={wear:'#683745',inn:'#431f1a',rank:'#3d1c17',ranked:'#5a2a1d',team:'#3d1c17'},U={gunbatimi:['#3c3f3a','#3f3e3d','#312b2c','#4d3f31'],gece:['#1d111e','#241725','#251922','#2e1c1f'],safak:['#422c38','#432e3a','#33242c','#4f312e'],ogle:['#3c4548','#3f4146','#312c31','#4e4238']};
+  let c='#2c1511';try{c=!$('menu').hidden?tab==='shop'?'#2a1a16':S[tab]?mix(S[tab],'#24100d',.72):U[HV.v][['acik','kar','yagmur','toz'].indexOf(HV.h)]||c:!$('hud').hidden&&!YM?hvDur(1)[0][1]:c}catch{}
+  const e=$('strip');if(e.dataset.c!==c){e.dataset.c=c;e.style.background=c;document.querySelector('meta[name=theme-color]').content=c}},250);
 // the small pink number at the top right: pictures a second, counted over half a second. Off until switched on in the settings
 let fpsAc=false,fpsN=0,fpsT=0;try{fpsAc=localStorage.getItem('duel-fps')==='on'}catch{}
 document.body.append($('fps'));$('fps').hidden=!fpsAc;

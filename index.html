@@ -2354,15 +2354,16 @@ function oyunda(cv,u){
     const yol=o.px/u,h=clamp((yol/o.ms*1000-80)/90,0,1),p=Math.max(1,Math.round(yol/(o.dir?YANYOL(h):ADIMYOL(h))*2))/2*q; // whole steps, so that he ends on both feet
     return{K:kemKar(onDur(),o.dir?onYuru(.3+p*o.dir,h,o.dir):onKarsi(.3+p,h),w)};
   }
-  return{K:kemKar({...onDur(),bd:0,by:0,kadeh:0},{bd:0,by:0,kadeh:0,...HAREKET[o.k](T,o.ms/1000)},w)};
+  return{K:kemKar({...onDur(),bd:0,by:0,ag:0,kadeh:0},{bd:0,by:0,ag:0,kadeh:0,...HAREKET[o.k](T,o.ms/1000)},w)};
 }
-// konusmanin vurgusu: yumusak inis kalkislar, aralari esit degil; donus: basi yanindakine cevirir, sonuna dogru geri gelir
-const vur=t=>Math.max(0,Math.sin(t*4.600))**1.500*(.65+.35*Math.sin(t*1.700+.8)),donus=(t,T)=>ease(.06,.2,t/T)*(1-ease(.78,.95,t/T));
-const basla_=(t,bs,by,bd,kx)=>({...onDur(),el:[.3,0,0],kx,ky:43.600,sk:.016*Math.sin(t*1.900),bs,by,bd,N:onBacak(kx,43.600,-1,-7,9),F:onBacak(kx,43.600,1,-7,9),kn:[.04,-.03,1,1],kf:[.05,-.03,1,1]});
+// donus: basi yavasca yanindakine cevirir, sonuna dogru geri getirir
+const donus=(t,T)=>ease(.02,.26,t/T)*(1-ease(.72,.97,t/T));
+// agiz hece hece acilir, hizi degisir, arada kisa bir nefes
+const agzi=t=>+(t>.15&&t<2.45&&Math.abs(t-1.35)>.13&&Math.sin(t*17+2.200*Math.sin(t*2.900))>-.1);
 const HAREKET={
-  // konusma yalniz basiyla: kollar yaninda; yanindakine doner, onaylar, basini iki yana sallar. Ikincisi obur yana, sallamadan, daha cok onaylar
-  konus(t,T){const d=donus(t,T),s=ease(.5,.6,t/T);return basla_(t,.04*d,.4*d*(1-s)+.2*s*Math.sin(t*7.500),.9*vur(t)*(1-s),.7)},
-  konusSol(t,T){const d=donus(t,T);return basla_(t,-.04*d,-.38*d,.95*vur(t),-.7)},
+  // konusma: govde hic kipirdamaz, bas yavasca yanindakine doner ve agiz oynar. One egilme yok: karsidan bakinca bas buyuyup kuculuyor gibi durur
+  konus:(t,T)=>({...onDur(),by:.24*donus(t,T),ag:agzi(t)}),
+  konusSol:(t,T)=>({...onDur(),by:-.24*donus(t,T),ag:agzi(t)}),
   // head back, the shoulders shake, the hand goes to the belly
   gul(t){const a=Math.sin(t*31),z=.6+.4*Math.sin(t*2.600),kx=.4,ky=42.900+.45*a*z;return{...onDur(),el:[.35+.3*a*z,0,0],kx,ky,sk:.035*Math.sin(t*3.400),bs:-.09+.05*Math.sin(t*3.400)+.018*a,bd:-.7+.5*a*z,N:onBacak(kx,ky,-1,-7.200,9),F:onBacak(kx,ky,1,-7.200,9),kn:[.13+.03*a,-.06,.97,.96],kf:[.42+.04*a,-1.500,.86,.74]}},
   // side to side on the beat: one foot bears him, the other taps; an arm goes up, then the other hand answers
@@ -2648,7 +2649,7 @@ function k3Bilgi(l){
   const v=q=>giy(l,q),c=it(l,'coat'),f=v('scarf'),i=q=>l[KEYS.indexOf(q)]||0,tk=TAKIM[c[3]],r=x=>[x[2],x[3]],pap=tk&&f[3]===4;
   return{ten:it(l,'skin')[2],sac:i('hair'),sacC:HAIR[i('hair')],kas:i('kas'),kasC:'#2b1420',sakal:i('beard'),puro:i('puro'),kadin:i('body'),wep:i('wep'),gun:i('gun'),
     palto:r(c),tk,pap:pap?[f[2],f[3],f[4]===2]:null,fular:pap?['',99]:r(f),puan:f[4]===2,sapka:r(it(l,'hat')),pan:r(v('pants')),ayak:r(it(l,'boots')),kemer:r(v('belt'))}}
-const K3V=22;
+const K3V=23;
 // a second core of the phone sews the clothes: people, horses and the pictures of the shop are made there, so no picture of the game waits for them
 let isSon=0,isDen=0;
 // one page thrown out does not cost the second core: without it the people are read back from the card, and the town falls to half its pictures

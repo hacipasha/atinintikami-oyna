@@ -1239,12 +1239,33 @@ function dur(A,p){
     if(two){const g=V(1.45,.0,0).applyMatrix4(W),x=V(1,0,0).transformDirection(W),y=V(0,1,0).transformDirection(W),yn=x.clone().cross(y).multiplyScalar(-1),q=qB.setFromRotationMatrix(SOLEL(y.clone().negate(),yn.clone(),y.clone().negate().cross(yn))).clone(),wr=g.clone().addScaledVector(yn,.52).addScaledVector(y,-.34);uzan(A,['omuzL','dirsekL','bilekL'],wr,V(.6,-1,-.2),ZN,q,yan?1:nisan);parmakKoy(A,'L',1,[.75,1.0,.6],[-.2,.1,.2])}
     A.adam.updateMatrixWorld(true);silahKoyS(A,W);
   }else{const q=clamp(K.t/.62,0,1);W=yan?mA.makeRotationX(-1.52*q*q).clone().multiply(DIK).clone():new T.Matrix4().makeRotationZ(-(1.52+YATIK)*q*q).multiply(YANQ);if(yan)W.setPosition(-1.7,2.2*Math.cos(1.52*q*q)+.15,.5-2.2*Math.sin(1.52*q*q));else W.setPosition(-1.5+2.2*Math.sin(1.5*q*q),2.2*Math.cos(1.5*q*q)+.15,-.75)}
+  if(K.tabut)tabutDur(A,wp);
   // butun govde devrilir
   if(!yan&&K.yat){const c=Math.cos(K.yat),n=Math.sin(K.yat),x=K.px/10;KEM.kok.rotation.z=K.yat;KEM.kok.position.set(x-x*c,-x*n+.32*n,0)}
   A.adam.updateMatrixWorld(true);if(K.dus&&W)silahKoyS(A,W);
   if(K.sapka&&!p.sapkaKal){const[x,y,r]=K.sapka,b=KEM.sapka;mA.makeTranslation(yan?0:x/10,y/10,yan?x/10:0).multiply(yan?mB.makeRotationX(-r):mB.makeRotationZ(r)).multiply(mC.makeTranslation(0,-.4,0));mB.copy(A.adam.matrixWorld).multiply(mA);mC.copy(b.parent.matrixWorld).invert().multiply(mB).decompose(b.position,b.quaternion,b.scale)}
   if(yan&&!wp)KEM.silah.scale.multiplyScalar(.86);
   goz(A,(p.lid||0)>.5||!!(K.dus&&K.t>1.35));for(const g of A.agiz)g.visible=!yan&&(K.ag||0)>.5;A.adam.updateMatrixWorld(true);
+}
+// ---- karsilasma ekrani (tabutcu dukkani): sirtustu, kollari gogsunde. Altipatlar gogse yatik, sol el kemerde; cifte iki elle capraz tutulur
+function tabutDur(A,wp){
+  const el=(s,h,kut,q)=>uzan(A,['omuz'+s,'dirsek'+s,'bilek'+s],h,kut,ZN,q);
+  if(!wp){const W=silahW(-.35,5.95,1.5,-.92,1.5);el('R',BILEK.clone().applyMatrix4(W),V(-.9,-1,.1),silahEl(W));A.KEM.bilekR.scale.set(1.16,1.16,1.16);parmakKoy(A,'R',-1,[.95,1.25,.75],[.15,.55,.5],[.45,1.05,.5]);
+    el('L',V(1.05,5,1.2),V(.9,-.3,-.5),Qt().setFromEuler(new T.Euler(-.35,-.95,-.45,'YXZ')));parmakKoy(A,'L',1,[.75,.9,.5],[.1,.4,.4]);return}
+  const W=silahW(-1.02,4.72,1.28,-1.02,1.42);el('R',BILEK.clone().applyMatrix4(W),V(-.9,-.8,-.2),silahEl(W));parmakKoy(A,'R',-1,[1,1.3,.8],[.3,.6,.5]);
+  const g=V(1.45,0,0).applyMatrix4(W),x=V(1,0,0).transformDirection(W),y=V(0,1,0).transformDirection(W),yn=x.clone().cross(y).multiplyScalar(-1),q=Qt().setFromRotationMatrix(SOLEL(y.clone().negate(),yn.clone(),y.clone().negate().cross(yn)));
+  el('L',g.addScaledVector(yn,.52).addScaledVector(y,-.34),V(.9,-1,-.1),q);parmakKoy(A,'L',1,[.75,1,.6],[-.2,.1,.2]);A.adam.updateMatrixWorld(true);silahKoyS(A,W)
+}
+// dukkanin isigi: tepede fener (p.los: hangi yaninda), asagida mumlar, sag ustten ay. Kenar cizgisi yok, golge basamaksiz: resim sahneyle ayni kumastan olsun. Cizim bitince her sey eski haline doner
+const YUK=V(0,1,0),LOSR=Uint8Array.from({length:64},(_,i)=>{const n=i/63*2-1;return 255*Math.pow(clamp((n+.28)/1.28,0,1),1.15)});
+function losAc(y,az){
+  const H=os.children.find(o=>o.isHemisphereLight),c=OG.shadow.camera,B=basamak.image.data,b0=B.slice(),e=[OG,OD].map(l=>[l.color.clone(),l.intensity]),h=[H.color.clone(),H.groundColor.clone(),H.intensity],kv=KENAR.visible;
+  B.set(LOSR);basamak.needsUpdate=true;KENAR.visible=false;
+  OG.color.set('#ffc48c');OG.intensity=3.6;OG.position.set(y*5.5,15,12).applyAxisAngle(YUK,az);OG.target.position.set(0,6,0);
+  OD.color.set('#86a8ff');OD.intensity=2.2;OD.position.set(-11*y,10,7).applyAxisAngle(YUK,az);
+  H.color.set('#8288b0');H.groundColor.set('#c8743a');H.intensity=1.2;
+  Object.assign(c,{left:-4.6,right:4.6,top:6.4,bottom:-6.4});c.updateProjectionMatrix();
+  return()=>{B.set(b0);basamak.needsUpdate=true;KENAR.visible=kv;[OG,OD].forEach((l,i)=>{l.color.copy(e[i][0]);l.intensity=e[i][1]});H.color.copy(h[0]);H.groundColor.copy(h[1]);H.intensity=h[2];Object.assign(c,{left:-7,right:7,top:7,bottom:-7});c.updateProjectionMatrix()};
 }
 const silahKoyS=(A,W)=>{A.SM=SMd;silahKoy(A,W);A.adam.updateMatrixWorld(true)};
 // telefon arka planda ekran kartini geri alabilir: cizici ve modeller yeniden kurulur. Ust uste cok olursa birakilir
@@ -1327,9 +1348,9 @@ function cekO(A,p){
   const c=oz.domElement;tuvalBoy(w,h);for(const v of AHIR.values())v.adam.visible=false;
   if(A.adam.parent!==os)os.add(A.adam);for(const v of ODA.values())v.a.adam.visible=v.a===A;dur(A,p);
   kup.visible=p.K.kadeh>.3;if(kup.visible){const q=V(1.5,4.1,.12).sub(A.KEM.bilekL.userData.w).applyMatrix4(A.KEM.bilekL.matrixWorld);kup.position.copy(q).add(V(-.05,-.35,.1));kup.rotation.set(0,0,Math.max(0,p.K.kadeh-1)*1.1)}
-  const az=p.geri?Math.PI:p.yan?-(p.dir||1)*Math.PI/2:0,cx=Math.sin(az),cz_=Math.cos(az);ok.left=x0/10;ok.right=x1/10;ok.top=y1/10-6;ok.bottom=y0/10-6;ok.updateProjectionMatrix();ok.position.set(cx*30,6,cz_*30);ok.up.set(0,1,0);ok.lookAt(0,6,0);
+  const az=p.don||(p.geri?Math.PI:p.yan?-(p.dir||1)*Math.PI/2:0),cx=Math.sin(az),cz_=Math.cos(az);ok.left=x0/10;ok.right=x1/10;ok.top=y1/10-6;ok.bottom=y0/10-6;ok.updateProjectionMatrix();ok.position.set(cx*30,6,cz_*30);ok.up.set(0,1,0);ok.lookAt(0,6,0);
   OG.position.set(Math.sin(az-.75)*15,15.5,Math.cos(az-.75)*15);OG.target.position.set(p.K.dus?-cz_*2:0,5,0);OD.position.set(cx*20,8,cz_*20);OG.castShadow=kad<3&&!!p.golge;
-  if(p.gozsuz)for(const q of[...A.goz,...A.kapak,...A.agiz])q.visible=false;os.overrideMaterial=p.beyaz?BEYAZ:null;const son=cizdir(ok,w,h);
+  if(p.gozsuz)for(const q of[...A.goz,...A.kapak,...A.agiz])q.visible=false;os.overrideMaterial=p.beyaz?BEYAZ:null;const los=p.los?losAc(p.los,az):0;let son;try{son=cizdir(ok,w,h)}finally{if(los)los()}
   const nokta=v=>{v.project(ok);return[x0+(v.x+1)/2*(x1-x0),y0+(v.y+1)/2*(y1-y0)]};
   return{...son,namlu:nokta(A.namlu.clone().applyMatrix4(mA.copy(A.KEM.silah.matrixWorld).multiply(mB.makeTranslation(1.42,-3.86,-.3)).multiply(SMd))),puro:A.puro?nokta(A.puro.clone().sub(A.KEM.bas.userData.w).applyMatrix4(A.KEM.bas.matrixWorld)):null};
 }
